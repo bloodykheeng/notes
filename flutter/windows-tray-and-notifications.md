@@ -65,11 +65,30 @@ proven line for field PCs), `window_manager` (already used for the custom title 
 - Start with Windows on by default (a facility PC comes back connected after a power cut), started with `--hidden`, so
   it opens in the tray: `main(List<String> args)` passes the args; skip `show()` at start when hidden.
 - No tray available (a locked-down PC): catch, turn prevent-close off, behave as a normal window.
-- **One copy at a time** (`windows_single_instance`, a named pipe, first thing in `main`): an app hidden in the tray is
-  invisible, so people double-click the shortcut again; a second copy would open the same database and run a second
-  sync loop. The second launch hands over to the running one, which comes to the front (`onSecondWindow` shows the
-  window and puts it back on the taskbar), and exits. One pipe name for every build that shares the data folder (our
-  test and production builds do).
+- **One copy at a time, decided in the Windows runner, not in Dart.** An app hidden in the tray is invisible, so
+  people open it again from the Start menu; a second copy would open the same database and run a second sync loop.
+  - **Do not use the `windows_single_instance` plugin** (tried on MRDRS, removed 28 Nov 2026). Its pipe reader is a
+    Dart isolate in an endless native (FFI) loop; Dart cannot stop an isolate inside native code, so **every exit of
+    the app hung**: the process stayed in Task Manager "not responding", holding its files and its lock, and even
+    `taskkill /F` reported "no running instance" while it stayed listed. The second copy exits from Dart after the
+    engine started and hung the same way. It looked fine in a quick test (the second copy "went away" from the
+    taskbar) and was caught only by counting processes.
+  - **Do this instead** (the standard Win32 pattern): at the top of `wWinMain` in `windows/runner/main.cpp`, before
+    Flutter starts, `EnumWindows` for a window of class `FLUTTER_RUNNER_WIN32_WINDOW` with the app's title that answers
+    `SendMessageTimeout(WM_NULL, SMTO_ABORTIFHUNG, 1000 ms)`. If found: `AllowSetForegroundWindow`,
+    `PostMessage(RegisterWindowMessage("APP_SHOW_WINDOW"))` (skip for a `--hidden` Start-with-Windows launch) and
+    `return` (Flutter never ran in this copy). If only a stuck copy exists, start normally, so the app can always
+    open. In `FlutterWindow::MessageHandler`, turn that registered message into a `MethodChannel` call ("show"), and in
+    Dart call the tray's show (which also restores the taskbar button the tray hid).
+  - Test it by counting processes (`Get-CimInstance Win32_Process -Filter "Name='app.exe'"`), not by looking at the
+    taskbar: open, open again, open with `--hidden`, close with the X, open again; always one process, responding.
+- **Any isolate in an endless FFI loop blocks the app's exit**, whatever the plugin. Prefer native code in the runner
+  or OS callbacks over Dart polling loops in FFI.
+- **After `flutter build apk`, the next `flutter build windows` can fail** with `C1083: Cannot open source file
+  ...\windows\flutter\ephemeral\cpp_client_wrapper\*.cc`: the wrapper sources are gone but the build stamps say they
+  were unpacked. Fix: `rm -rf windows/flutter/ephemeral .dart_tool/flutter_build` before each Windows build.
+- **A stuck process locks the exe and DLLs** (`LNK1104`, `MSB3073` in INSTALL): rename them aside (Windows allows
+  renaming files in use), then build; a sign-out or restart clears the stuck process.
 - Checked on a laptop: the menu, the tooltip with the sync state, the X hiding the window with the process still
   running, Start with Windows registered as `uhfmris.exe --hidden` under `HKCU...CurrentVersionRun`.
 - **Rebuilding while it sits in the tray fails** (`MSB3073 ... INSTALL.vcxproj`, exit code 1): the X no longer stops

@@ -192,3 +192,8 @@ UI-thread freeze); add to it as Track A (the fix) and Track B (the rebuild) go o
     had no socket at all and the app's permissions dialog loaded once, so both showed a change only after reopening.
     Now: the console joins a private `console` channel and refreshes its queries on the signal; app dialogs that load
     once reload on table updates when nothing is unsaved. Rule in who-i-am-and-how-i-work.md section 7.
+35. **Count processes before calling a Windows single-instance feature done.** The plugin used for "one MRDRS at a
+    time" made every exit of the app hang (a Dart isolate stuck in a native loop): stuck "not responding" copies piled
+    up, holding the database and the lock. It was found only by launching twice and counting processes just before
+    the upload; the taskbar looked fine. Now decided natively in the runner before Flutter starts. How:
+    [../flutter/windows-tray-and-notifications.md](../flutter/windows-tray-and-notifications.md).

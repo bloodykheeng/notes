@@ -262,6 +262,28 @@ Every build error seen so far, with its fix: [flutter-build-troubleshooting.md](
   the docs are), `docs/*.md` per settled pattern, `docs/decisions.md`, handoffs in `.claude/handoffs/`.
 - Old packages upgraded on a schedule, one at a time, reading the changelog, tests green after each.
 
+## 8a. Stepping into a teammate's app (seen on Letshego, 28 Nov 2026)
+
+When I am added to another developer's app repo to help (their agent may be weaker, their habits different), check
+these before planning anything. Each one was true of a real app that "worked on the developer's phone":
+
+- **Which branch holds the work?** `main` had only the initial commit; everything was on a branch named after the
+  previous developer, with every commit called "letshego". List branches and their last commit (`git log -1
+  --format='%an %ci' origin/<b>`); our work goes on our own branch made from theirs, never on theirs.
+- **Take a baseline on your Flutter before changing anything** (`pub get`, `analyze`, `test`) and compare with the
+  version their CI pins: 2 known test failures became 10 on a newer stable, and `pub get` rewrote the lock file.
+- **"X is not working" may mean "X is not there".** "Reverb in the app isn't working well": the app had no Reverb
+  client at all. "Push not working on iPhone": no `GoogleService-Info.plist`. Grep for the package before debugging.
+- **Addresses in the code:** a `config.dart` hard-coding the test server for dev and staging, with an `env/` folder
+  that held only three keys. Move every address to the flavour's env file.
+- **"Offline" claimed, half built:** writes queued in an outbox, but nothing downloaded the person's work, and the
+  notes said "sync client-side only". Ask what was meant and classify each task
+  ([../ai-agents/offline-and-online-explaining-to-clients.md](../ai-agents/offline-and-online-explaining-to-clients.md)).
+- **Two lists of the same client's changes can disagree** (the teammate's sheet asked for fields to become mandatory
+  that the client wanted optional). The owner's notes from the meeting decide; map the teammate's ids to one tracker.
+- **Leave the teammate's agent a written working agreement** in their repo (branch and commit rules, env files,
+  architecture direction, the quality gate, who decides): it cannot read our workspace or these notes.
+
 ## 9. Anti-patterns seen (do not repeat)
 
 Phone-specific mistakes (status bar, Back with a nested navigator, pickers on touch, squeezed dialogs and

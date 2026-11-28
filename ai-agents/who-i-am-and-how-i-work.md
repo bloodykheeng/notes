@@ -118,6 +118,12 @@ Working:
 - **Add, create and new buttons sit on the right** of a list's toolbar or a header, on phones too (most people are
   right-handed): use the shared button helper, never a header slot that lands on the left.
 - **A bug in one place: search for the same pattern everywhere** before calling it fixed.
+- **A message I will paste into WhatsApp** is plain text with `•` bullets and `*bold*`, in a code box in the reply and
+  saved as a dated `.txt` in the project's `deployment/` folder; never Markdown lists (they vanish on paste). How:
+  [whatsapp-messages-easy-to-copy.md](whatsapp-messages-easy-to-copy.md).
+- **Before switching projects:** a hand-off note (goal, what was done, state of every repo and server, what is open,
+  gotchas), everything committed and pushed, and anything the agent started (dev servers, apps, background jobs)
+  stopped.
 - **Every list shows the newest first by default**: tables, cards, lists inside a record (a visit's diagnoses, notes,
   lab results), record pickers, exports, in the app and the web console alike. The record someone just made must be
   on top, not on page 20 of 100. The unsorted state of a 3-state column sort *is* that default, so put it in the query

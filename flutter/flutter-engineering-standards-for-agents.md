@@ -81,7 +81,8 @@ as its own step.
   copy-pasted service per table.
 - The rules in [flutter-offline-desktop-and-mobile.md](flutter-offline-desktop-and-mobile.md) §1 to §4: local store
   + outbox + server, server-clock cursor, tombstones, additive schema changes, ids made on the device (UUID v7), UTC
-  on the wire, business days with a fixed offset, device tokens, no secrets in the build, hashed passwords.
+  on the wire, always a date and time (never a bare date) shown and picked in the user's own time zone (`toLocal()`),
+  business days counted on the server, device tokens, no secrets in the build, hashed passwords.
 - **Typed columns** (numbers as numbers, instants as `DateTime`), not strings for everything.
 - **Money in whole units** (UGX `int`), never `double`.
 - **Balances are derived from movements** (stock, payments), never a column edited on several devices.
@@ -110,9 +111,10 @@ minutes measured), so batch table changes into one build.
   link with a comment why; a Dart non-null foreign key also says `NOT NULL` in SQL. Health records are deleted softly
   and refused in the screens when they have records, never cascaded away. (Found on a real app: 80 foreign keys,
   none with ON DELETE.)
-- **Dates:** a `DateTimeColumn` stored as Unix time is an instant (keep `store_date_time_values_as_text: false`); a
-  calendar day (date of birth) is written as the business day's start with a fixed-offset helper, never midnight in
-  the device's zone; text dates, where they exist, keep one format (`yyyy-MM-dd`, `HH:mm`) until they can be typed.
+- **Dates:** every one is a date and time, a `DateTimeColumn` stored as Unix time (keep
+  `store_date_time_values_as_text: false`), sent in UTC and shown and picked in the user's own time zone; a date of
+  birth is the moment picked, like any other. No fixed-offset helpers or forced zones on the device (the owner, 29 Nov
+  2026). Old text dates, where they exist, keep one format until they are moved to instants.
 - **Queries live in DAOs**, never in screens; screens call a repository or DAO method.
 - **Run build_runner alone** on a modest PC (close browsers), `--low-resources-mode` if memory is short, and
   `dart run build_runner watch` while editing tables so each change is a small incremental build.

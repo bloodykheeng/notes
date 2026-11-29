@@ -58,20 +58,24 @@ First decide **which features are offline at all**: [../ai-agents/offline-and-on
 
 The server rules are in the dates note. On the device:
 
-1. **On the wire, instants in UTC with `Z`**: `t.toUtc().toIso8601String()`, one helper, every field (NICE trap 14:
-   `DateTime.now().toIso8601String()` has no zone and reads 3 hours late). Calendar days by nature (date of birth)
-   go as a bare `YYYY-MM-DD`.
-2. **From the wire:** `DateTime.parse(...)` gives a UTC instant; `.toLocal()` for display only.
+1. **Always a date and time, never a bare date; on the wire in UTC with `Z`**: `t.toUtc().toIso8601String()`, one
+   helper, every field (NICE trap 14: `DateTime.now().toIso8601String()` has no zone and reads 3 hours late). A date of
+   birth too: the moment the person picked, sent in UTC.
+2. **Shown and picked in the device's own time zone**, the platform's job, not ours: `DateTime.parse(...)` gives a UTC
+   instant, `.toLocal()` shows it in the user's zone, and a picker's choice is a local `DateTime` turned `.toUtc()` to
+   send. Someone in the UK sees and picks UK times; a phone in Kampala shows Kampala times. **No fixed-offset helper,
+   no `timezone` package forcing a zone, no hand-made day maths on the device** (the owner, 29 Nov 2026, after an agent
+   proposed "the start of the Kampala day" twice, on MRDRS and on Letshego).
 3. **In the local database:** drift stores `DateTime` as a Unix timestamp by default (an instant). Keep it; don't
-   switch to text dates casually.
-4. **"Today", "this month", a report's day or month boundaries: the business day, not the device's.** `DateTime(year,
-   month, 1)` and `DateTime.now().day` follow the device's zone setting, and a fresh Windows install is often not on
-   East Africa Time. Use one helper with the fixed offset (Uganda is +3 all year, no daylight saving):
-   `startOfDay`, `startOfMonth`, `dayOf(instant)`. Unit-test it at 00:30 and 23:30 Kampala on a month's first and
-   last day.
-5. **A wrong-clock / wrong-zone banner:** compare the device's clock with `server_time` on each sync (over 5 minutes
-   off) and check `DateTime.now().timeZoneOffset` is +3 h; otherwise show "Set this computer/phone to East Africa Time
-   and the correct time".
+   switch to text dates.
+4. **A picker works in the person's local time; the app converts the choice to UTC and sends UTC** (the first
+   moment of the first day, the last moment of the last day, `.toUtc()`); the server uses those instants directly
+   and the results, back in UTC, are shown with `toLocal()`. **Figures asked
+   with no dates ("today", "this month") are worked out by the server in the business zone** (`BUSINESS_TIMEZONE`,
+   e.g. `Africa/Kampala`), converted to UTC, then queried. The device never recomputes business days and never sends
+   a zone name. Rule table: [../ai-agents/dates-and-timezones-with-an-ai-agent.md](../ai-agents/dates-and-timezones-with-an-ai-agent.md) §1.
+5. **A wrong-clock banner:** compare the device's clock with `server_time` on each sync and say "This phone's clock is
+   N minutes off: set the correct time" when it is over 5 minutes off. The zone is the user's choice, never refused.
 6. **Four times on every synced record, never mixed up:** `created_at` (made on the device; the server must accept and
    keep it, or a record made at 8 am and synced at 3 pm reads "created 3 pm" on every device after the next pull),
    `edited_at` (last edit on a device; "newest edit wins" compares these, device clock with device clock), `synced_at`

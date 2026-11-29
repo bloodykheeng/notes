@@ -12,6 +12,27 @@ touching any date, filter, report or chart.
 2. **"A day" is the business timezone's day**, from one config key (`BUSINESS_TIMEZONE`), never the server's,
    never the viewer's. It decides where today, a month, a report range starts and ends.
 3. **The viewer's timezone is display only.** The browser and the phone convert UTC to local by themselves.
+
+   **Which zone, when** (the owner's rule, 29 Nov 2026, checked against Stripe's and Square's reporting docs):
+
+   | What | Zone |
+   | --- | --- |
+   | Everything a person sees or picks in the browser or the app: times shown, **date pickers**, a date of birth, export titles and file names | **the person's local time**. The picker works in local time; **the frontend converts the choice to UTC and sends UTC**; results come back in UTC and the UI shows them in local time (Luxon, `toLocal()`; Moment did the same) |
+   | **Dates a frontend sends** (a report's Pick days, a list's From and To) | **UTC**, converted by the frontend (the first moment of the first day and the last moment of the last day, as picked). **The API uses them directly** as the query's bounds: no zone conversion on the server |
+   | Dashboard figures and charts computed on the API **when no dates were sent** ("Today", "This month", month to date, NICE's sell-in cards) | **the business zone** from `.env` (`BUSINESS_TIMEZONE=Africa/Kampala`): the API works out the period's start and end in that zone, **converts them to UTC**, and queries with the UTC values. The owner's exact figures, whatever zone the server is hosted in |
+   | Grouping a chart by day, week or month on the API | **the business zone** |
+   | What the server runs on its own: crons, scheduled sends, the nightly auto-close | **the business zone** (`->timezone(config('app.business_timezone'))` on the schedule) |
+   | Storage, the wire, the database session | **UTC** (`app.timezone=UTC`, `DB_TIMEZONE=+00:00`). **East Africa Time (or any local time) is never sent to the database** |
+
+   - In short: picker in local time → frontend converts to UTC → API and database in UTC → results back in UTC → UI
+     shows local time. If no dates came, the API works out the period in the business zone, converts it to UTC,
+     then queries.
+   - The app never forces a zone, never sends a zone name for this, and does no business-day maths of its own.
+   - Sources: [Square, reporting time handling](https://developer.squareup.com/docs/reporting-api/cubes/time) (UTC
+     for global totals, the location's zone for business days), [Stripe, time zone in reports](https://support.stripe.com/questions/time-zone-customization-changes-to-reports),
+     [Microsoft, dates and times in reporting](https://learn.microsoft.com/en-us/xandr/invest/dates-and-times-in-reporting),
+     [HubSpot thread](https://community.hubspot.com/t/select-time-zone-for-exported-reports/148282) (exports forced
+     into the company zone gave global teams wrong meeting times).
 4. **Clients send unambiguous values:** an instant with `Z` or an offset (`2026-11-04T10:00:00.000Z`), or a
    bare date for a whole day (`2026-11-04`). Never a naive `2026-11-04 13:00:00`.
 5. **A bare date means the whole business day; anything with a time is used exactly.** End date
@@ -121,11 +142,12 @@ timezone-free: leave them alone.
     counts the 31st's invoices in November. A calendar date takes a business day (`'2026-11-01'`). Make the guard test
     fail on it (a UTC `21:00:00`/`20:59:59` bound to a `DATE` column), and prove it by planting one.
 
-16. **A Flutter app that works out "today" or "this month" in the device's zone.** `DateTime(year, month, 1)` and
-    `DateTime.now().day` follow the PC's or phone's timezone setting. A fresh Windows install is often not on
-    East Africa Time, so visits between 00:00 and 03:00 land on the wrong day and DHIS2 month edges move (MRDRS,
-    20 Nov 2026, found in review). Compute business days with a fixed-offset helper (Uganda is +3 all year) and
-    show a banner when the device's zone or clock is wrong. Detail:
+16. **A Flutter app doing its own business-day maths.** MRDRS's device-side reports cut DHIS2 months with
+    `DateTime(year, month, 1)` (20 Nov 2026, found in review). The fix is not a fixed-offset helper on the device (an
+    agent proposed that twice and the owner refused it, 29 Nov 2026): **the device stores and sends UTC instants,
+    always a date and time (a date of birth too), and shows and picks them in the user's own time zone (`toLocal()`)**;
+    figures cut by business day or month are computed on the server, in its business timezone. A wrong clock (not a
+    zone) gets a banner. Detail:
     [../flutter/flutter-offline-desktop-and-mobile.md](../flutter/flutter-offline-desktop-and-mobile.md) §3.
 17. **An agent planned a sync API without the session pin** (MRDRS, 20 Nov 2026): the project's
     `config/database.php` had no `timezone` key and every synced table used `timestamps()`; the agent wrote a whole

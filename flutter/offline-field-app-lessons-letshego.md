@@ -143,7 +143,25 @@ The client page read the clients, leads and visits tables in full to find one pe
 request appeared seconds late. Read one person's rows by indexed column, all at once (`Future.wait`), and list what
 belongs to them (their loans, their visits) from the database for that person, never from a list page in memory.
 
-## 16. Agent habits
+## 16. A check-in that looks accepted, then is refused
+
+The app saved the check-in, showed the visit in progress, and only then asked the server, which refused it (7.9 km
+from the lead's place, 50 m allowed); the officer had already checked out. Online, let the server answer **before**
+showing the visit; offline, refuse at once what the phone can already judge (the lead's point and ring are on it).
+A refused check-in must also drop anything queued on it (its check-out), or it waits to be sent for ever.
+
+## 17. Flaky widget tests with sqflite: the lock-warning timer
+
+"A Timer is still pending even after the widget tree was disposed" in 1 full run of 2, never alone: sqflite starts a
+10 s `lockWarningDuration` timeout for every query until it gets the lock; on a widget test's fake clock a query still
+waiting at the end leaves it pending. Whether one is waiting depends on machine load. Fix the cause: in the test
+setup `sqflite_utils.lockWarningCallback = null` (`package:sqflite/utils/utils.dart`; the public
+`setLockWarningInfo` cannot switch it off). A probe query inside `tester.runAsync` is **not** a fix: opening the
+database waits on the fake clock and the run hangs ("Reentrant call to runAsync"). And a test that waits a fixed
+200 ms for real I/O is a coin toss: await the work's own future. Prove a flake fixed with several full runs in a row,
+not one.
+
+## 18. Agent habits
 
 - Writing multi-line Dart or Python through a Bash heredoc failed again and again on quotes; write the script with
   the file tool and run it.

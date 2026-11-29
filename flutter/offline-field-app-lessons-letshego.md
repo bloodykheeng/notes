@@ -125,7 +125,25 @@ colour for words and accents (Material's dark theme guidance). Check every scree
 `flutter_test` hazard). A cache write the screen does not need should not be awaited by it (`unawaited(...)` with its
 own error handler): faster on the phone too.
 
-## 14. Agent habits
+## 14. App versions (as MRDRS), and retiring an old build
+
+- The version lives in `pubspec.yaml` (`1.0.3+7`) and is bumped for every build handed out.
+- Flutter 3.x passes it into every build as `FLUTTER_BUILD_NAME` / `FLUTTER_BUILD_NUMBER` (`flutter_tools`
+  `flutter_command.dart`), so `String.fromEnvironment` reads it: **no `package_info_plus` needed** (MRDRS used the
+  package; both read the same values).
+- Show it on sign-in and in the profile; send `X-App-Version` / `X-App-Platform` on every call through one shared
+  client; the API records it at sign-in (support sees who runs what).
+- Retire builds with a **hard minimum** (the API answers 426 Upgrade Required, the app shows one "Update the app"
+  dialog, unsent work stays) and nudge with a **soft latest** (returned by the status call, a line in the profile):
+  Firebase Remote Config's `minimum_version` pattern, Clerk's minimum app version. Compare the version name only.
+
+## 15. A record page reads one person, not whole tables
+
+The client page read the clients, leads and visits tables in full to find one person; with years of data the loan
+request appeared seconds late. Read one person's rows by indexed column, all at once (`Future.wait`), and list what
+belongs to them (their loans, their visits) from the database for that person, never from a list page in memory.
+
+## 16. Agent habits
 
 - Writing multi-line Dart or Python through a Bash heredoc failed again and again on quotes; write the script with
   the file tool and run it.

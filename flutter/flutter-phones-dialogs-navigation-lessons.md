@@ -148,6 +148,22 @@ time. Read it with [flutter-engineering-standards-for-agents.md](flutter-enginee
 - **Test with `adb`, carefully**: `adb shell input keyevent 4` (Back) closes the keyboard when it is open but leaves
   the screen when it is not; a custom keypad (code entry) takes taps, not `input text`.
 
+## 9b. Lists, maps and data that grow for years (Letshego, 29 Nov 2026)
+
+- **Read the phone's database a page at a time**: `SELECT … LIMIT ? OFFSET ?` plus `SELECT COUNT(*)` with the same
+  `WHERE`, five rows a page by default, the next page as the end comes near, "Showing X of Y" at the foot. Search,
+  filters and sort go into the SQL, never into Dart over a full list. A new search keeps the old rows on screen until
+  the new ones arrive (no flicker).
+- **Maps page too**: a pager under the map (per page 5 by default, the reader picks up to a few hundred, Previous /
+  Next, "1 to 5 of 1,025"), pins clustered; never every record at once.
+- **Long pick lists** (a person's routes): show the chosen ones and 30 more, a search finds the rest.
+- **Never rewrite a whole cache table from what is in memory**: a screen holding one page wrote it back over the full
+  download (the Plan tab said "20 of 20"). Update the one record (`upsert`); only a full download replaces.
+- **Load-test with years of data** before calling a screen done: seed it on the server, clear the app's data, sign in,
+  and watch the first download, every list, the map, the bell and Home.
+- **Show the outbox**: a dot on the person (online / offline / waiting) and a sheet of records not yet sent with the
+  server's reason; download progress as "how much of how much".
+
 ## 10. Data that two pages create
 
 - When page A creates rows for page B (a lab test creates its fee), the reverse must work too (a lab fee added under

@@ -100,6 +100,10 @@ Each of these was proposed, argued briefly, settled by me, and recorded in `deci
 | Officers could visit and do KYC but not capture prospects or make leads | "The RO can do all the sales agent can, give him his place" | An officer gets every agent action in their own place (Add prospect, Prospect map, Make lead, targets) |
 | After a visit the plan opened a plain one-screen record | "Open the same tabbed page as the mockup; they may visit again" | One record per lead, during and after a visit (mockup M9): Check in outside a visit, Check out during one |
 | "Letshego" printed under a logo that already says it, and the header and card both said "Letshego Field Sales Uganda" | "Repeated many times, ugly" | Say a name once on a screen |
+| Lists drew every row the phone held; no search or filters on Leads; "X of Y" missing | "Every list paged like an infinite query, 5 by default, SQLite should paginate like standard apps" | One shared pattern: SQL page + count, five at a time, search / Filters / sort, Showing X of Y; build it once and use it everywhere |
+| The map drew up to 300 pins at once | "Put a paginator under the map, choose per page" | Maps page their pins like lists (5 by default, the reader picks more) |
+| Shipped without trying years of data | "Suppose someone worked two years: load tests" | A seeder for years of work (`letshego:load-test`); it found a cache rewrite that wiped the downloaded plans |
+| No sign of being offline or of records not yet sent | "A dot on the user; know records not synced" | Show connection and the outbox on the person; never say "All synced" while records wait |
 
 ## 5. Patterns worth reusing (where they live in Letshego)
 

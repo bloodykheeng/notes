@@ -92,6 +92,14 @@ Each of these was proposed, argued briefly, settled by me, and recorded in `deci
 | Browser tests failing on a database seeded two weeks earlier | (data aged) | Seeded "yesterday" data ages: reseed before blaming code; specs search by full name, not a common first name |
 | Ran `migrate:fresh` while Reverb was running | Presence stopped working | Reverb polls the cache table: restart it (and the queue worker) after a rebuild |
 | Reran a failing browser test in a loop, output cut by grep/tail, and called it "timing" | "Stop rerunning, find the root cause" (with ChatGPT's review) | Read error-context, then measure (DOM samples, request timings) before any change; the causes were six orphaned `composer dev` stacks, OPcache off (352 ms against 32), reCAPTCHA still fetched in every local sign-in, and `MAIL_HOST=localhost` costing 2 s per code email (build playbook §14, §16) |
+| "Use a different account" on the code step sent the password again ("Checking…", then the code once more) | "There's a bug, and I think it's in many places" | Each step of a two-step form is its own `<form key>`: React otherwise reuses the elements and the Back button became the Sign in button mid-click (`nextjs/two-step-forms-need-their-own-keys.md`) |
+| App inputs stayed typeable while a form sent | "Disable the inputs when loading, be wise" | One shared wrapper locks every form's inputs while it sends (`BusyForm`), sign-in to check-out; fix it where everything funnels through |
+| Back threw a half-typed form away | (seen on the phone) | Back on a typed form asks Discard / Keep editing (`LeaveGuard`), never mid-save; a form that keeps drafts itself (KYC) needs none |
+| A one-line name took the tap to expand itself, so tapping a client's name opened nothing | (seen on the phone) | A tap-to-expand text takes the tap only when it is really cut off |
+| "ID number" whatever the ID | "Be wise and creative: NIN, passport number..." | Labels name the thing chosen; one helper per side (`IdDocument.numberLabel`, `idNumberLabel`) |
+| Officers could visit and do KYC but not capture prospects or make leads | "The RO can do all the sales agent can, give him his place" | An officer gets every agent action in their own place (Add prospect, Prospect map, Make lead, targets) |
+| After a visit the plan opened a plain one-screen record | "Open the same tabbed page as the mockup; they may visit again" | One record per lead, during and after a visit (mockup M9): Check in outside a visit, Check out during one |
+| "Letshego" printed under a logo that already says it, and the header and card both said "Letshego Field Sales Uganda" | "Repeated many times, ugly" | Say a name once on a screen |
 
 ## 5. Patterns worth reusing (where they live in Letshego)
 

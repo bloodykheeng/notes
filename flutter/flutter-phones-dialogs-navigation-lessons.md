@@ -130,6 +130,24 @@ time. Read it with [flutter-engineering-standards-for-agents.md](flutter-enginee
   `getCurrentPosition` with a time limit), refuse a fix outside the country's box, show the accuracy, keep typing for
   a PC without a sensor.
 
+- **Lock the inputs while a form sends** (Letshego, 29 Nov 2026: "someone can still type in, which is ugly"):
+  one wrapper around the inputs (not the submit button, which keeps its spinner) that closes the keyboard
+  (`FocusManager.instance.primaryFocus?.unfocus()` when busy turns on), `ExcludeFocus` + `IgnorePointer` so nothing
+  takes a tap or Tab, and a fade so it reads as locked. Sign-in fields take `enabled: false` (their own grey fill).
+  Letshego's `lib/widgets/busy_form.dart`.
+- **Back never loses typed work**: `PopScope(canPop: false)` and in `onPopInvokedWithResult` pop at once when nothing
+  was typed, ask "Discard what you typed?" (Keep editing / Discard) when something was, and do nothing while it
+  sends. Read "typed" with a function at the moment of Back, not at build. `Navigator.pop` after a save is not
+  stopped. A form that keeps its own draft on the phone needs no guard. Letshego's `lib/widgets/leave_guard.dart`.
+- **`autovalidateMode: AutovalidateMode.onUserInteraction`** on a form, or a failed Save leaves "Enter the 9
+  digits" under a number that is now right.
+- **A tap-to-expand text inside a tappable row** must take the tap only when it is really cut off (read
+  `RenderParagraph.didExceedMaxLines` after the frame), or tapping the name, the obvious spot, does nothing.
+- **Labels name what was chosen**: the ID number field reads "NIN", "Passport number" or "Driving licence number"
+  after the type is picked.
+- **Test with `adb`, carefully**: `adb shell input keyevent 4` (Back) closes the keyboard when it is open but leaves
+  the screen when it is not; a custom keypad (code entry) takes taps, not `input text`.
+
 ## 10. Data that two pages create
 
 - When page A creates rows for page B (a lab test creates its fee), the reverse must work too (a lab fee added under

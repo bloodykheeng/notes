@@ -1,0 +1,132 @@
+# An offline field app on slow networks: what went wrong on Letshego, and the rules (Flutter)
+
+Letshego's field app (Flutter, Android first, Nov 2026) is used by sales agents and officers in villages: slow 2G/3G,
+cheap phones, no network for hours, location sometimes off. Each section below is something found **on the phone**
+(Galaxy over adb), the cause, and the rule. Read with [first-download-with-progress.md](first-download-with-progress.md)
+(MRDRS, the first time we built this) and [flutter-phones-dialogs-navigation-lessons.md](flutter-phones-dialogs-navigation-lessons.md).
+
+**The habit that found most of these:** test the field's bad days on the device, not the happy path in a test:
+sign out and sign in again, force-close in the middle of a download, cut the server (`adb reverse --remove tcp:8000`),
+airplane mode (`adb shell cmd connectivity airplane-mode enable`), location off, dark mode. Then read `adb logcat`
+for `E flutter` before guessing.
+
+## 1. Signing out must not leave an encrypted file without its key
+
+- **Seen:** sign out, sign in again: the first-download screen sat on "Starting..." for ever.
+- **Cause:** sign-out cleared secure storage (which holds each person's database key) but left the person's
+  encrypted SQLite file. The next sign-in made a new key for the old file: `SqliteException(26): file is not a
+  database`, thrown before the screen's `try`, so nothing showed.
+- **Rules:** a per-person encrypted file is deleted together with its key (sign-out, forced sign-out). Opening with
+  no key deletes any file left there first; opening that fails with code 26 deletes it and starts a new one (it holds
+  only what the server can send again; unsent work must live where sign-out cannot wipe it unseen). Every step of a
+  gate screen is inside its error handling and says what it is doing ("Opening the phone's storage...").
+
+## 2. One open at a time
+
+- **Seen:** after a force-close at 64% the download began again from 0.
+- **Cause:** the app root and the download screen both opened the database at start-up, at the same moment. Each
+  saw "no key", each made one, the file was written with one and the other was saved. The next start could not read
+  it, threw it away, and downloaded everything again.
+- **Rule:** opening the encrypted database is single-flight (a chained future: the second caller waits for the
+  first and gets the same open database). Look for this whenever "it starts over" after a restart.
+
+## 3. Download progress people can trust (MRDRS said it first; it was missed again)
+
+A bar alone, or "Starting...", is not progress. Show, and update after every page:
+
+- `64% · 2,049 of 3,206 records` (the server's first probe sends counts per kind);
+- `Now: your journey plans, page 3`;
+- `1.7 MB received of about 3.0 MB · under a minute left` (size so far is real; the whole and the time are
+  estimates from bytes per record and records per second so far, said as "about"); hide the size below 1 KB;
+- after a resume, **count what is already stored** for the kind it stopped in, so the bar never jumps back;
+- hold **"Ready, 100%"** for under a second before opening the app;
+- "Waiting for the internet. It carries on by itself from where it stopped." when the network drops.
+
+## 4. Page size that follows the line
+
+A fixed 200 records a request is safe on 2G and slow on Wi-Fi. Double the next page when one comes back in under 2 s
+(up to 1,000), halve it when one takes over 8 s (down to 50). Each page is stored and its cursor saved before the next
+is asked, so a cut costs one page. Measured: 3,206 records, 3.6 MB of JSON, done in under a minute on Wi-Fi.
+
+## 5. Maps offline: flutter_map 8 throws its cached tile away when it cannot reach the server
+
+- **Seen:** offline, maps were grey even where they had been opened before.
+- **Cause:** flutter_map 8's built-in cache (`BuiltInMapCachingProvider`) treats a tile past its server's freshness
+  time as stale and asks again; with no network that request throws and it draws a **transparent** tile, not the copy
+  it has (`image_provider.dart`, the `ClientException` branch).
+- **Fix:** a small `MapCachingProvider` wrapper: offline, hand back the kept tile as fresh; always keep a tile fresh
+  for at least 14 days (fewer re-checks on paid data); store in the app's support folder (the OS may empty its cache
+  folder), up to 500 MB. Show "Offline: the map shows places opened before; the pins are all here." Pins and lines
+  always draw.
+- **Not done, on purpose:** downloading areas ahead. OpenStreetMap's tile policy forbids it (over 250 tiles at zoom 13+
+  "for offline or later usage"). Places open online once are kept.
+
+## 6. Never sign out over unsent work
+
+- **Seen:** the person signed out offline; the prospects they had saved were gone (sign-out cleared the database).
+- **Rule:** Sign out is refused while anything has not reached the server: "1 not sent yet. Signing out clears this
+  phone... Send it first", with **See what is waiting**. The way out of a record the server keeps refusing is a
+  **Delete** on that record in Waiting to send (with what can only go with it: a check-in's waiting KYC, a KYC's or an
+  application's photos), never a "sign out anyway".
+
+## 7. A record saved offline must open
+
+- **Seen:** a prospect saved offline could not be opened, and the row gave no touch feedback.
+- **Cause:** `onTap: id == null ? null : ...` (no server id yet). A null `onTap` also disables the ripple.
+- **Rule:** every row opens. A record not sent yet opens its own page (read, correct, delete); the server-only parts
+  (history, decisions) say they start once it is sent.
+
+## 8. Correct and delete, offline where it is safe
+
+- People make mistakes: name, phone, email, location on a prospect; ID, amount, place on a lead; the KYC; a loan
+  application. Each gets an Edit.
+- **Not sent yet:** edited on the phone, offline; it goes as corrected (and a refused one is retried).
+- **Already sent:** corrected online (`PUT`), because a blind offline change could undo someone else's on the dashboard.
+- **Delete:** not sent yet, off the phone; sent, only a prospect still with nothing pointing at it, by the person who
+  captured it (a lead or later is dropped instead, so its history stays). The API checks it, not the app.
+
+## 9. Location only when the person taps, and say what is wrong
+
+- Automatic GPS on a form opening fails silently when location is off or permission refused, and leaves no way to
+  clear and capture again.
+- **Rule:** a **Capture location** button; then latitude, longitude, `GPS ±16 m · good / fair / weak`, **Capture again**
+  and **Clear**. No fix means a reason and its fix: location off, **Turn on location** (opens the phone's settings);
+  not allowed, **Allow location** (asks again); blocked for good, **Open app settings**; no fix in 20 s, **Try again**
+  outside. Returning from settings tries again by itself. Maps' own "you are here" dot never asks for permission.
+  Check-in reads the GPS only when Check in is pressed and refuses with the same reasons.
+- `geolocator`: `isLocationServiceEnabled`, `checkPermission`/`requestPermission` (`denied` vs `deniedForever`),
+  `openLocationSettings`, `openAppSettings`.
+
+## 10. History offline
+
+The History tab read only the server. Keep each page read (a phone table, page 1 replacing the rest) and show it
+offline with a note; a client never opened online gets a history built from the records on the phone (captured, lead,
+visits, KYC, applications), marked "Not sent yet" where so.
+
+## 11. Dark mode: no big bright surfaces
+
+The yellow hero card glared in a dark room. On dark screens use a deep tone of the brand colour with the bright
+colour for words and accents (Material's dark theme guidance). Check every screen in both modes on the phone.
+
+## 12. Touch feedback and empty space
+
+- An InkWell ripple on a white card is nearly invisible and a quick tap navigates before it shows. Add React
+  Native's TouchableOpacity: dim to 70% and shrink slightly while pressed, through a `Listener` (it never takes the
+  tap), with a 70 ms delay and a cancel on movement so scrolling does not flash rows, and a minimum visible time.
+  Put it in the shared list's item builder so every list gets it.
+- Empty and finished states get a small raised illustration drawn in code (no image to download), springing in once:
+  **never an endless animation** (battery on cheap phones, and `pumpAndSettle` never settles in widget tests).
+- Long lists get a **back to the top** button after about a screen and a half; above the tab bar on a tab, lower on a
+  pushed screen.
+
+## 13. Tests that hang
+
+`pumpAndSettle` timed out after a provider began writing a page to sqflite inside a widget test (the real-DB-in-
+`flutter_test` hazard). A cache write the screen does not need should not be awaited by it (`unawaited(...)` with its
+own error handler): faster on the phone too.
+
+## 14. Agent habits
+
+- Writing multi-line Dart or Python through a Bash heredoc failed again and again on quotes; write the script with
+  the file tool and run it.
+- When the user asks for something "like MRDRS", open the MRDRS note first and copy what it settled, item by item.

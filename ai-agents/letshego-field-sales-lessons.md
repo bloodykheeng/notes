@@ -133,6 +133,11 @@ API (`letshego-laravel`):
 
 ## 6. Process lessons
 
+- **The field app's bad days are tested on the phone** (30 Nov 2026): sign out and in, force-close mid-download, cut
+  the server, airplane mode, location off, dark mode, then `adb logcat`. Each thing found there, with its rule, is in
+  [../flutter/offline-field-app-lessons-letshego.md](../flutter/offline-field-app-lessons-letshego.md). When I say
+  "like MRDRS", open the MRDRS note first and copy what it settled.
+
 - **Brainstorm rounds pay for themselves:** after a client presentation, collect my notes, read any documents as
   ideas, propose what to take with reasons, agree, then write one plan file and build it in steps, each landing API,
   web, mobile guide, manual and docs together.

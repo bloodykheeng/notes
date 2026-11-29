@@ -171,6 +171,11 @@ What fixed it, and the rule:
 - The app's `dart:io` client sends `Accept-Encoding: gzip` and unpacks by itself; the **server** must compress JSON
   (nginx: `gzip_types application/json`, off by default).
 
+**Letshego, 30 Nov 2026, the same mistakes again and two new ones:** a bare "Starting..." with no numbers (rule 3
+was missed: show records of total, what is coming, MB received of about the whole and time left), sign-out deleting the
+key but not the encrypted file, and two opens at once each making a key. Read
+[offline-field-app-lessons-letshego.md](offline-field-app-lessons-letshego.md) §1 to §4 before building a download.
+
 ## Checklist
 
 - [ ] One full pass on the sign-in screen; nobody goes in before it is done.

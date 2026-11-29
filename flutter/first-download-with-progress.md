@@ -157,6 +157,20 @@ What fixed it, and the rule:
 - **A slow, flaky line:** time a few requests with `curl -w "connect %{time_connect} total %{time_total}"` before
   blaming the app; ours took 21 s, then 0.5 s, then 3.8 s for the same call.
 
+## Letshego (29 Nov 2026): the same rules on a field app with an existing sqflite cache
+
+- The gate wraps the signed-in app (`FirstDownloadGate(child: RoleTabShell())`); a `_first` row in the cursor table
+  marks it done per person, so every later start goes straight in.
+- **200 rows a request**, not the API's maximum: on 2G/3G a small page finishes, and a cut loses one small page.
+- Store each page through the **same upserts by server id** the lists use, then save the cursor: a page that comes
+  twice after a resume is stored once.
+- **Counts for progress** come from the first probe (`sync/changes` without `since` returns `counts`).
+- After it: **only changes** (`since` = the kind's last server time), and never a list that downloads everything when
+  it opens: that showed the progress strip on every tab switch (the user: "so ugly").
+- Every request gets a **time limit** (45 s) and a timed-out request counts as offline (no hanging on a dead network).
+- The app's `dart:io` client sends `Accept-Encoding: gzip` and unpacks by itself; the **server** must compress JSON
+  (nginx: `gzip_types application/json`, off by default).
+
 ## Checklist
 
 - [ ] One full pass on the sign-in screen; nobody goes in before it is done.

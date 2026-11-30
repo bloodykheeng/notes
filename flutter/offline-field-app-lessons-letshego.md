@@ -161,7 +161,31 @@ database waits on the fake clock and the run hangs ("Reentrant call to runAsync"
 200 ms for real I/O is a coin toss: await the work's own future. Prove a flake fixed with several full runs in a row,
 not one.
 
-## 18. Agent habits
+## 18. No false states on the first frames
+
+Home said "All leads done" for two seconds, then "Next: Florence Nambi": it worked Next out from leads, applications
+and visits that were still empty, and it waited for a network call before reading the leads from the phone.
+Professional apps never show "nothing" before they know: read the phone first, all at once (milliseconds), mark the
+screen ready, show a skeleton until then; refresh from the server after, in place. A provider's `isLoading` is not
+enough when the first cache read has not run yet: keep a `loadedOnce`.
+
+## 19. Background work is silent; sync on events, not on every resume
+
+A "Syncing…" strip on every return to the app felt broken next to WhatsApp. Send and fetch silently (a small dot
+says records wait), show a strip only offline or for something the person must fix, re-ask the server on resume only
+after a quiet period, and fetch at once when there is news: a push message, the network coming back, pull to refresh.
+Live updates over a socket (Reverb) are the next step.
+
+## 20. A splash intro that runs unseen
+
+A Flutter intro on the first frame finished in 263 ms instead of 950 ms: after a held first frame the frame clock
+jumps, so an animation started then skips ahead. Start it two `endOfFrame`s after `waitUntilFirstFrameRasterized`.
+Register Android 12's `setOnExitAnimationListener { it.remove() }` **before** `super.onCreate` (after it, the system
+launch screen stayed over the intro). Match the first Flutter frame to the system launch screen (colour, the mark's
+size and place). Judge it on a profile build: a debug build cold-starts in ~7 s and hides it all. Bundled Google Fonts
+only: asking for a weight not in the assets throws at runtime.
+
+## 21. Agent habits
 
 - Writing multi-line Dart or Python through a Bash heredoc failed again and again on quotes; write the script with
   the file tool and run it.

@@ -185,7 +185,33 @@ launch screen stayed over the intro). Match the first Flutter frame to the syste
 size and place). Judge it on a profile build: a debug build cold-starts in ~7 s and hides it all. Bundled Google Fonts
 only: asking for a weight not in the assets throws at runtime.
 
-## 21. Agent habits
+## 21. Offline CRUD: three bugs only a phone showed (30 Nov 2026)
+
+- **Tap-to-expand text inside a row steals the row's tap** whenever the text is cut off. The record's long name,
+  shortened by a "waiting" icon, expanded instead of opening, so "a prospect made offline will not open". Inside
+  anything tappable, text is a plain ellipsis; the record page shows it in full.
+- **No connection is not a failure.** Marking every caught send error `failed` painted a red mark on a record whose
+  only fault was a server out of reach. Classify: no connection, timeout, 401, 408, 429, 5xx stay `pending`; only a
+  4xx with the server's reason is `failed`. Test the exact case (`thenThrow(SocketException(...))`).
+- **Chains of offline records need a local link.** A lead addressed its client by server id, so a prospect made
+  offline could not become a lead. Keep the parent's local ref (`prospect_ref`), resolve it at send time, drain the
+  parent first, and cascade deletes through the same ref.
+
+## 22. A list that re-reads on every notification never finishes loading
+
+Measured with a stopwatch print around the page query: a start-up sync's notifications asked for 25 re-reads in
+6 s; each new read bumped a generation counter that discarded the previous read's result, and the reads queued on
+the one sqflite connection (1-2 s each). The skeleton stayed ~4 s over a 50 ms query. Fix: single-flight reads; a
+request during a read sets "again" and one more read follows; only a change of query drops the in-flight result.
+Measure first: the guess ("slow query") was wrong.
+
+## 23. Maps need a key
+
+Colours, pin sizes and dashed lines mean nothing to a field person without one. Every map gets an (i) that opens a
+sheet drawing each symbol exactly as the map does (reuse the real pin widget), one plain sentence each; the map
+widget adds the symbols it draws by itself (your dot, clusters) so no screen forgets them.
+
+## 24. Agent habits
 
 - Writing multi-line Dart or Python through a Bash heredoc failed again and again on quotes; write the script with
   the file tool and run it.

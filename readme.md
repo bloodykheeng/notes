@@ -210,3 +210,4 @@ cd notes
 ```
 
 Open the note for the job, replace the domains/paths at the top, follow it in order.
+- [laravel/reverb-never-broadcast-records-publicly.md](laravel/reverb-never-broadcast-records-publicly.md): a public channel leaks whatever it carries (the key is public); signal ids on private channels. **GiftNest: check UserEvent.**

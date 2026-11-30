@@ -211,7 +211,21 @@ Colours, pin sizes and dashed lines mean nothing to a field person without one. 
 sheet drawing each symbol exactly as the map does (reuse the real pin widget), one plain sentence each; the map
 widget adds the symbols it draws by itself (your dot, clusters) so no screen forgets them.
 
-## 24. Agent habits
+## 24. Dashboard lessons of the same day (web)
+
+- **Never broadcast a record on a public channel.** A Reverb/Pusher key is public by design (it ships in the web
+  bundle and the app), so `new Channel('users')` with the account in the payload let anyone collect staff names,
+  emails and phones. Send ids on private channels and let the screen refetch with its own permissions.
+- **Leaflet's first click and a scrolling panel**: Leaflet 1.9 focuses the map on the first mousedown and restores
+  the *window's* scroll. In an app whose content panel scrolls, focus scrolled the panel between mousedown and
+  mouseup (measured 12 to 306 px), so the first click on a marker was lost. Patch the keyboard handler to
+  `focus({ preventScroll: true })`.
+- **PrimeReact redraws a row only when its data changes**: state used inside a column body (a checkbox's ticked)
+  must ride in the row data.
+- **Load-test data must be whole**: applications without their approval trail made three bugs appear (no history,
+  no "who decides next", approved = 0). A generator writes what the real engine writes.
+
+## 25. Agent habits
 
 - Writing multi-line Dart or Python through a Bash heredoc failed again and again on quotes; write the script with
   the file tool and run it.

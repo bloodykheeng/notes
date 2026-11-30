@@ -109,6 +109,24 @@ dialog the same the other way.
 | Two signals in a row, or the sender's own signal | The pass is shared (one in flight); an extra pass finds nothing. | Yes. |
 | Wrong clock on the device | Signals are not time-based; the sync cursor is the server's clock. | Yes. |
 
+## Letshego (30 Nov 2026): a Pusher client in plain Dart, and a signal nobody sent
+
+- **No package needed for a phone app**: Reverb's Pusher protocol is a handful of messages over `dart:io`'s
+  `WebSocket`: connect to `ws(s)://host:port/app/{key}?protocol=7`, read `pusher:connection_established`
+  (`socket_id`, `activity_timeout`), `POST {api}/broadcasting/auth` with `socket_id` and `channel_name` (Bearer token)
+  for `private-...` and `presence-...`, send `pusher:subscribe` with the `auth` (and `channel_data` for presence),
+  answer `pusher:ping` with `pusher:pong`, ping yourself after `activity_timeout` of silence, reconnect with backoff,
+  and catch up on every `subscription_succeeded`. About 300 lines (`lib/services/realtime_service.dart`).
+- **Check the server actually sends**: the event class and the web listener existed, and no controller ever called
+  `RecordsChanged::tell`. Grep for the dispatch, not the class. Sending from a **model trait** (saved / deleted, after
+  commit) covers every write path, the dashboard's and the app's alike.
+- **The audience is the screens'**: the people the record concerns, their branch managers, head office; never another
+  branch. Test it with `Event::fake([RecordsChanged::class])`.
+- **Presence from the app** makes the dashboard's online dots true for field people; prove it with Reverb's own API
+  (`Broadcast::driver('reverb')->getPusher()->get('/channels/presence-online/users')`).
+- **Tell the app where Reverb is** from an endpoint it already calls, with public host/port/scheme separate from the
+  server's own (behind nginx: the API's host, 443).
+
 ## Checklist
 
 - [ ] Private channel per site, auth with the device token, revoked devices refused (server test).

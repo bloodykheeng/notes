@@ -211,3 +211,5 @@ cd notes
 
 Open the note for the job, replace the domains/paths at the top, follow it in order.
 - [laravel/reverb-never-broadcast-records-publicly.md](laravel/reverb-never-broadcast-records-publicly.md): a public channel leaks whatever it carries (the key is public); signal ids on private channels. **GiftNest: check UserEvent.**
+- [laravel/sort-order-move-up-down.md](laravel/sort-order-move-up-down.md): a position on setup lists (HasSortOrder, POST move, Order column, the app follows); from GiftNest, settled in Letshego.
+- [flutter/android-animated-splash.md](flutter/android-animated-splash.md): an animated launch screen that shows (AnimatedVectorDrawable on Android 12+), and how to check it at 10x slow motion.

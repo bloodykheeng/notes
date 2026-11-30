@@ -225,7 +225,23 @@ widget adds the symbols it draws by itself (your dot, clusters) so no screen for
 - **Load-test data must be whole**: applications without their approval trail made three bugs appear (no history,
   no "who decides next", approved = 0). A generator writes what the real engine writes.
 
-## 25. Agent habits
+## 25. The round of 30 Nov, evening
+
+- **Never wait on GPS before showing what the person just did.** A KYC photo appeared seconds after the camera closed
+  because the code awaited a location fix before saving. Save and show the photo first; put the place on it when the
+  fix arrives (only on the same file, still waiting to upload).
+- **Read and change are two actions.** A completed KYC opened as the form "disabled": ugly and confusing. A read-only
+  page (sections, photos, checks, who and when) with an Update button only when a change is allowed now. Loan
+  applications already had this (status page with Edit).
+- **Sync now shows before it acts.** Me's Sync now opens the list of what waits (each record opens: its visit, its
+  prospect, the client's KYC or Loan tab), and its Sync now says what happened: offline, Letshego not reachable, or
+  what is left with each reason. One action, the same words everywhere.
+- **The ring is checked on the phone every time.** With Wi-Fi but the server unreachable, a check-in left "for the
+  server to judge" was never judged. The phone's distance check stands whenever the server does not answer.
+- Positions on setup lists: [../laravel/sort-order-move-up-down.md](../laravel/sort-order-move-up-down.md). The splash:
+  [android-animated-splash.md](android-animated-splash.md).
+
+## 26. Agent habits
 
 - Writing multi-line Dart or Python through a Bash heredoc failed again and again on quotes; write the script with
   the file tool and run it.

@@ -978,6 +978,52 @@ adb start-server` re-triggers the Allow prompt.
   Debug helpers: `tools/debug_watch_netd_children.sh`, `tools/debug_dnsmasq_wrapper.sh`.
 - One-time 5 s `Slow dispatch` in a system_server receiver at boot (not identified yet).
 
+### 8. Hotspot FIXED: kernel built with a close_range backport (2026-12-02)
+Built in WSL Ubuntu 24.04 (8 cores, 7 GB RAM, LTO build ~25 min):
+1. Source: the dev's `YuROM_Ultra_V35_R37_Kernel_Source.tar.gz` (GitHub release v35-r37; sha256 file next to it). It contains
+   `kernel/` and `release/` with `extracted-boot.config`, the dev's build script and `SOURCE.json`.
+2. Compiler: the exact one from `/proc/version` (Android clang 13174946 = r547379), from AOSP prebuilts:
+   `https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r547379.tar.gz` (1.1 GB).
+   apt: bison flex libssl-dev libelf-dev bc cpio gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi.
+3. Config: `cp release/extracted-boot.config out/.config; make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1
+   CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- olddefconfig Image`. It equals the running
+   `/proc/config.gz` except `CONFIG_KSU*` (KernelSU is built into the dev's kernels but its source is not in the tarball;
+   irrelevant with Magisk).
+4. Patch (`kernel_closerange/0001-close_range-backport-4.14.patch`, 121 lines): `__NR_close_range 436` in
+   `include/uapi/asm-generic/unistd.h` (`__NR_syscalls` 435 -> 437; pidfd_open 434 was already backported) and in
+   `arch/arm64/include/asm/unistd32.h` (`__NR_compat_syscalls` -> 437), `include/uapi/linux/close_range.h`
+   (CLOSE_RANGE_UNSHARE/CLOEXEC), prototype in `syscalls.h`, `SYSCALL_DEFINE3(close_range)` in `fs/file.c`: CLOEXEC =
+   `bitmap_set(fdt->close_on_exec, ...)` under `file_lock`; plain = `__close_fd` loop; UNSHARE -> -EINVAL.
+5. Boot image: unpack the working Magisk boot with `magiskboot unpack -h`, replace `kernel` with the new `Image`,
+   `magiskboot repack` (keeps Magisk's ramdisk), `dd` to `/dev/block/by-name/boot`, compare sha256, reboot.
+6. Check: `/proc/version` shows the new builder (`root@bloodykheeng`), `/proc/kallsyms` has `sys_close_range`.
+   Hotspot: `dnsmasq` runs as `dns_tether` under netd, `tetherDnsSet(...)` succeeds, AP stays enabled (state 13).
+- Trap hit again: `su -c "pkill -f hal_stub; reboot"` killed its own shell (the cmdline contained "hal_stub"), so the
+  reboot never happened and the "new kernel" check showed the old one. Never `pkill -f` with a pattern in the same command.
+- `uname` date alone is not proof: compare the builder/host string.
+
+### 9. Powered-off charging stuck on a static bolt: lpm cannot open the framebuffer (fix: SELinux rule)
+Test: `reboot -p` with USB connected -> charger mode (no adb), then Power+Vol-down... (needed all buttons to leave), then
+read **`/proc/last_kmsg`** (also readable from TWRP). lpm's own lines (`!@` prefix):
+```
+!@lpmui_drm : [Init] cannot find/open a drm device         (/dev/dri/card0..63: the S10 has no DRM)
+!@lpmRenderer : [initRenderer] This project isn't drm!!!!
+!@lpmui_fbdev : [Init] cannot open fb0 // path : /dev/graphics/fb0      (every 500 ms, forever)
+!@ LPMAnimation : Failed to initialize gglRenderer ... Waiting module 500ms!!
+```
+`/dev/graphics/fb0` exists (ueventd `subsystem graphics`), label `graphics_device`; root opens it fine
+(`FBIOGET_VSCREENINFO` 1440x3040 32 bpp). The donor's policy for the `lpm` domain
+(`magiskpolicy --load /sys/fs/selinux/policy --print-rules | grep '^allow lpm '`) allows `gpu_device` (DRM) but **nothing on
+`graphics_device`**. (setools 4.4 cannot read Android 17's policy; magiskpolicy can.) Fix = Magisk module
+`lpm_charger_fix` with `sepolicy.rule`: `allow lpm graphics_device chr_file { ioctl read write getattr open map }` and
+`dir { search getattr read open }`. Magisk loads module SELinux rules in magiskinit from the preinit dir, which works in
+charger mode too. (Test pending at time of writing.)
+- `/efs/lpm/lpm_info.log` shows lpm's last good runs on 2026-11-17 (before YuROM).
+- `xgsi-ueventd.sh` exiting 1 in charger mode is unrelated (it only chmods nodes from vendor ueventd.rc).
+
+### 10. Engmode stub as a module
+`engmode_stub` (hal_stub + the same sepolicy.rule as rtts_stub): runs `hal_stub vendor.samsung.hardware.security.engmode.ISehEngmode default` from service.sh.
+
 ## Galaxy Store apps that do work
 
 Good Lock + NavStar install from Galaxy Store, so the store does serve some apps to "S10 + Android 17". Photo Editor, Studio and the language packs it does not. Careful: "compass" apps found by web search are third-party (one had ads and a paywall; `com.ais.compassone.galaxy` is region-locked). **Samsung's compass lives in the Tools edge panel** (Edge panels themselves are in One UI Home here); YuROM leaves out other firmware-only apps by design (INSTALLATION_EN.md: "Quick Share, Routines, Edge panels and similar are not included"). `pm list packages` has no edge/cocktail package at all. ExtremeROM shipped them. They need platform signing, so sideloaded APKs usually fail. Ask the dev to include them.

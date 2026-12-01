@@ -64,6 +64,22 @@ put builds/test/release.json           app/test/release.json           applicati
 - **Say which key signed it.** Without the client's own release keystore the build is signed with the debug key; fine
   for testers, but the day a release key is used, Android refuses the update over it and every phone must uninstall
   first. Tell the testers so, and create the release keystore (kept out of git, backed up) before the first real users.
+- **Two developers, two laptops: test one build on a phone before telling testers** (Letshego, 1 Dec 2026). Each
+  laptop's debug key signs differently, so a tester switching between the two builds must uninstall (losing unsent
+  work): one shared release keystore for the team, in `android/key.properties` (git-ignored), and a build number that
+  only goes up. **App Check debug tokens are per build**: a token in `env/test.json` that nobody registered under
+  Firebase > App Check > Manage debug tokens makes the whole build fail sign-in ("This copy of the app cannot sign in"),
+  while the other developer's build works; the phone's logcat says it (`Debug token ... was rejected by server`). Use
+  one team token, registered once. **Google sign-in's `serverClientId` must be the API's own client id** (the one it
+  checks the ID token's `aud` against), not Firebase's `default_web_client_id`; otherwise Google's picker and consent
+  pass and the API still answers "Google could not confirm this sign-in". Read a build without installing it:
+  `aapt2 dump badging` (package, version), `apksigner verify --print-certs` (which key), the Dart strings in
+  `lib/arm64-v8a/libapp.so` (host, a baked-in token) and `aapt2 dump resources` (Firebase ids).
+- **A push test from a script** needs the API's bot gate passed like the app does: exchange the registered debug
+  token for an App Check token (`POST firebaseappcheck.googleapis.com/v1/projects/<id>/apps/<appId>:exchangeDebugToken`)
+  and send it as the app would; then give the phone's user something (a target) with the app in the background, with
+  its process killed (`am kill`, which a swipe from Recents also does), and open; check `dumpsys notification` for the
+  title and body. Stop or clean what the test made.
 - **Check the download from outside after uploading**: the public URL answers 200 and its `Content-Length` equals the
   local file's size, and `release.json` is served.
 - Windows: an unsigned installer shows SmartScreen ("Windows protected your PC"). Only a code-signing certificate in

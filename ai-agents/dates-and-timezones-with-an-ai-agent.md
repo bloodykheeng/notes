@@ -165,6 +165,15 @@ timezone-free: leave them alone.
     or the event's own time, never by sync time. Detail:
     [../flutter/flutter-offline-desktop-and-mobile.md](../flutter/flutter-offline-desktop-and-mobile.md) §3.
 
+19. **Seeded and demo data dated in the future** (Letshego, 1 Dec 2026, found on the phone against the test server).
+    Seeders built times as "today at a random hour" (9 am to 5 pm, and in UTC: `now()->setTime(...)` is the server's
+    zone) and "a lead 1 to 40 hours after the capture". Seeded on a Tuesday morning, the app said "Lead since Wed",
+    lists said "Today 6:34 pm" at 1:52 pm, and History left the steps out (it rightly shows nothing after now), so the
+    demo looked broken. **Every seeded time is clamped to now** (`->min(now()->subMinutes(5))`, or a small
+    `notAfterNow()` helper), and one Pest test seeds at a fixed `Carbon::setTestNow` morning and asserts that nothing is
+    dated after it (it fails without the clamp). Times "relative to the seed" also go stale: a demo seeded on Monday
+    is a week old next Monday, so reseed before a demo, never hand-date rows.
+
 ## 4. How to check a whole app
 
 0. **Start from the migrations** (the user's method, 09/11/2026, and the right one): list every `date`,

@@ -195,7 +195,7 @@ right. Not after I remind you: if it is written here, you are expected to know i
 | Folder | Notes |
 | --- | --- |
 | [ci-cd-pipelines/](ci-cd-pipelines/) | Next.js CI/CD to a VPS |
-| [git/](git/) | Switching HTTPS token auth to SSH; [`git pull` refusing after `chmod -R`](git/git-pull-refuses-after-chmod-file-mode.md) (file mode changes, `core.fileMode false`) |
+| [git/](git/) | Switching HTTPS token auth to SSH; [`git pull` refusing after `chmod -R`](git/git-pull-refuses-after-chmod-file-mode.md) (file mode changes, `core.fileMode false`); [pushing when SSH port 22 is blocked](git/push-when-ssh-port-22-is-blocked.md) (GitLab / GitHub SSH on 443) |
 | [sql/](sql/) | Export/import a database via File Browser |
 | [supabase/](supabase/) | Supabase crash course |
 | [reactnative-expo/](reactnative-expo/) | EAS builds (cloud, local, Docker, WSL), Expo dev on WSL |

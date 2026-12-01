@@ -327,7 +327,33 @@ widget adds the symbols it draws by itself (your dot, clusters) so no screen for
 - **A form's "done" must not depend on the network**: completing closed the KYC only when it was sent; offline the
   person was left on "Save changes" wondering.
 
-## 32. Agent habits
+## 32. Release key, Google sign-in, a sharp logo (1 Dec, closing)
+
+- **One release key for the whole team, from the first build anyone hands out.** Two laptops' debug keys meant
+  testers uninstalled (losing unsent work) whenever they switched builds. Make the keystore once (`keytool
+  -genkeypair ... -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 10000`, passwords random, passed with
+  `-storepass:env`), keep it and `key.properties` outside every repo with a README (what it is, never in git or chat,
+  back it up: lose it and every phone must uninstall), point `android/key.properties` at it, and register its SHA-1 and
+  SHA-256 in Firebase (Project settings > the Android app > Add fingerprint). Leave a colleague's debug fingerprint
+  there for their local builds. Prove it on a phone: the new key over the old one is refused
+  (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), then the next build with the same key updates in place and keeps the session.
+- **Google sign-in: read the failure's place.** "Activity finished with error" inside Google's own screen (logcat
+  `Auth.Api.Credentials`) = the signing key's SHA-1 is not registered for the package. The picker and consent passing
+  but the API answering "Google could not confirm this sign-in" = the app's `serverClientId` is not the client the API
+  checks `aud` against. Test with an address that has no account: the API's "No Letshego account uses this Google
+  address" proves the whole chain without needing a real account.
+- **A grainy logo is the artwork, not the scaling.** Check first: the asset's pixels against the size drawn times the
+  phone's density (240 dp x 2.6 = 630 px from a 900 px file is fine); then look at the file itself. Here both PNGs had
+  been scaled up from a small compressed copy (smeared edges, noise). Draw simple marks as vectors (a `CustomPainter`
+  with the brand's paths; the dashboard's SVG had them) and set names as text; ask the client for the official SVG for
+  the full wordmark.
+- **Do not ask for what the role cannot have.** A sales agent asked for loan products, purposes and the current visit on
+  every refresh and got 403 each time: read the cached profile's permissions (the API's own `permission:` lists) and
+  skip the call; when nothing is known yet, ask and let the server decide.
+- **Bigger text on sign-in**: field labels 15, subtitle 16 on a phone held outdoors; a layout test that taps a button
+  near the bottom of the 800 x 600 test screen must `ensureVisible` first, as a person scrolls.
+
+## 33. Agent habits
 
 - Writing multi-line Dart or Python through a Bash heredoc failed again and again on quotes; write the script with
   the file tool and run it.

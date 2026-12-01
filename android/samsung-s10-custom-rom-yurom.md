@@ -870,6 +870,114 @@ inside a `case` arm fails with "no closing quote"; avoid `(` in parameter expans
 Daemon detail: `ps -A -o PID,PPID,S,NAME` shows its `sleep` child; reading `/proc/*/status` PPid from a quoted `su -c` line
 missed it and made a healthy loop look stuck.
 
+## Upgrading R34 -> R37 r6 (2026-12-01/02): backup, clean install, root, restore
+
+R37 is the dev's "final" line: r1 (11-19), r3, r5 (GitHub `yuefdev/YuROM-Ultra` releases), **r6 (11-23, only on the dev's
+Google Drive)**. The dev integrated much of what we did on R34: Intelligence Voice Services, Call Services, TTS, Smart View +
+Nearby Service, Quick Share, Link to Windows, Capture, Routines, Photo Editor, Digital Wellbeing, Find My Mobile, Cloud,
+Weather, the RealTimeToken freeze fix, CSC (SWC), the data-subscription fix, HDR mapping, Bixby key. Not integrated: our
+Text call / Live translate uplink (ABOX), the VOICE_TX audioserver crash patch (library byte-identical to R34's).
+
+### 1. Back up everything (Format Data erases internal storage)
+All over USB with root, to `phone_backup/<date>/` on the PC (D: had to have room for ~13 GB):
+```bash
+adb exec-out "su -c 'cd /sdcard && tar -cf - --exclude=./Android/data/com.activision.callofduty.shooter --exclude=./Android/obb .'" > sdcard.tar
+adb shell "su -c 'am force-stop com.whatsapp'"            # consistent DB
+adb exec-out "su -c 'tar -cf - -C /data/data com.whatsapp'" > whatsapp_data.tar      # chats + files/key
+adb exec-out "su -c 'tar -cf - -C /sdcard/Android/media com.whatsapp'" > whatsapp_media.tar
+adb exec-out "su -c 'tar -cf - -C /data/data com.android.providers.telephony com.samsung.android.providers.contacts com.samsung.android.app.notes'" > providers.tar
+for p in $(adb shell pm list packages -3 | sed 's/package://'); do mkdir -p apks/$p; for f in $(adb shell pm path $p | sed 's/package://'); do adb pull $f apks/$p/; done; done
+for p in efs sec_efs cpefs param persistent keystorage steady; do adb exec-out "su -c 'dd if=/dev/block/by-name/$p'" > part_$p.img; done   # IMEI etc.
+adb shell bmgr backupnow --all          # Google's own backup (contacts/SMS/settings), from adb, no taps
+```
+- `adb exec-out` keeps binary streams intact (plain `adb shell` would mangle them).
+- Git Bash `tar` treats `D:/...` as a remote host: use `tar --force-local -tf file.tar` to verify.
+- Skip game data (Call of Duty 49 GB): reinstall from Play. Take a final WhatsApp/photos copy right before wiping.
+
+### 2. Download and verify
+GitHub releases download fine with curl. Google Drive folders: list files (with IDs) through the public view
+`https://drive.google.com/embeddedfolderview?id=<folder>`, download with
+`https://drive.usercontent.google.com/download?id=<id>&export=download&confirm=t`. Check every zip with the dev's
+`SM-G973F_SHA256SUMS.txt` (`grep _r6_ SUMS | sha256sum -c -`).
+The r6 installer checks: TWRP, device beyond1lte, bootloader `G973FXX[US][G-Z]*`, unlocked, **fresh ext4 /data** (no
+system/ user/ data/ dirs), system and vendor **>=** expected sectors (so the ExtremeROM-enlarged partitions pass; R34 needed a
+patch), no busybox needed. No repartition, no EFS/modem/bootloader writes.
+
+### 3. Install (all over adb from ExtremeROM TWRP 3.7.1_12)
+```bash
+adb reboot recovery
+adb shell twrp format data            # mke2fs ext4 (the TWRP format, not f2fs); then reboot recovery once
+adb shell 'mkdir -p /data/media/0/R37_r6'; adb push <7 zips> /data/media/0/R37_r6/      # ~17 MB/s
+adb shell 'cd /data/media/0/R37_r6 && sha256sum *.zip'                                    # compare with SUMS again
+adb shell 'umount /system_root /system /vendor; Z=/data/media/0/R37_r6/..._r6_INSTALLER.zip;
+  unzip -p $Z META-INF/com/google/android/update-binary > /tmp/ub && sh /tmp/ub 3 1 $Z'  # "readback passed"
+adb exec-out 'dd if=/dev/block/by-name/boot' > r6_boot_from_phone.img                     # for Magisk later
+adb reboot
+```
+First boot ~3 min, Kiswahili setup screen by default. After setup, adb shows `unauthorized`: `adb kill-server;
+adb start-server` re-triggers the Allow prompt.
+
+### 4. Root with Magisk 31.1 (what others on XDA could not get working)
+1. Patch the boot on the phone without root, using the official APK's own script (GitHub release, signer CN=John Wu):
+   extract `lib/arm64-v8a/lib*.so` (rename `libmagiskboot.so` -> `magiskboot` etc.) + `assets/boot_patch.sh`,
+   `util_functions.sh` to `/data/local/tmp/mg`, then
+   `KEEPVERITY=false KEEPFORCEENCRYPT=true ./busybox sh boot_patch.sh boot.img` -> `new-boot.img`.
+2. TWRP: `dd if=/tmp/boot.img of=/dev/block/by-name/boot`, compare sha256 of partition and file.
+3. Boot: logcat shows `Magisk 31.1 daemon started` then **`Magisk environment incomplete, abort`**. Open the Magisk app:
+   "Requires additional setup" -> OK -> reboot. (This is the "Magisk: Not installed" others report: the app step is
+   needed once.)
+4. `su` from adb is refused: logcat `su: request rejected (2000)`, no prompt. Magisk 31's daemon (`native/src/core/su/
+   daemon.rs`) only allows policy Allow/Restrict; an unknown uid is Query = rejected, and the shell never shows up in the
+   Superuser list. Fix: a one-off module whose `customize.sh` runs as root at install time:
+   `magisk --sqlite "INSERT OR REPLACE INTO policies (uid,policy,until,logging,notification) VALUES (2000,2,0,1,1)"`
+   then `touch $MODPATH/remove`. Installed via Magisk > Modules > + (file picker > Downloads). `su -c id` -> uid=0.
+   (Editing `/data/adb/magisk.db` from TWRP is impossible: /data is FBE-encrypted there, names show scrambled.)
+- uiautomator `bounds` are in a different scale from `screencap` on this phone: tap what the screenshot shows.
+- After a reboot, `/sdcard` is not writable until the phone is unlocked once (FBE): `wm dismiss-keyguard` + swipe.
+
+### 5. Restore
+- Apps: `adb install-multiple -r -d apks/<pkg>/*.apk` per package (64 of 65; Gaming Hub refused a downgrade, fine).
+- WhatsApp **before first launch**: install APK, `rm -rf /data/data/com.whatsapp/*`, untar, `chown -R <uid>:<uid>`,
+  then **copy the app dir's own SELinux label** to everything (`chcon -R "$(stat -c %C /data/data/<pkg>)" /data/data/<pkg>`):
+  `restorecon` gives `app_data_file:s0` without the per-app MLS categories (c246,c256,...) and the app can't read it.
+  Media back to `/data/media/0/Android/media/com.whatsapp` (owner `media_rw`, like Android does). Opened with all chats.
+  Script: `tools/restore_fix_app_selinux_ctx.sh`.
+- SMS / call log: kill `com.android.phone` and the contacts provider, copy `mmssms.db`, `calllog.db`, `contacts2.db` back,
+  chown + chcon like above (`tools/restore_sms_calllog_contacts_notes.sh`). SMS and call log came back. Contacts were all
+  Google-account contacts (3339): the provider drops rows of accounts not on the phone; they return by signing in to Google.
+- Files: untar DCIM/Pictures/Download/... into `/data/media/0`, `chown -R media_rw:media_rw`, `restorecon -RF`,
+  `content call --uri content://media/none --method scan_volume --arg external_primary`.
+
+### 6. Modules kept on r6 (decided by testing, not guessing)
+| Module | Decision |
+| --- | --- |
+| `textcall_uplink` v8 | needed (not in ROM) |
+| `audio_voicetx_crash_fix` | needed: r6 `libaudiopolicymanagerdefault.so` sha256 = R34 original `51a39bd6...` |
+| `apex_bootloop_guard` | kept (safety) |
+| `rtts_stub` | not needed: network loss -> `rtts_java_service ... Stop RTTS Time Observer` instantly, no Slow dispatch |
+| `data_tile_fix` | not needed: `mActiveDataSubId=1` after boot |
+| `hdr_dimming_fix`, `bixby_key_assist`, `omc_region_fix`, system-app modules | in the ROM now |
+
+### 7. New finds on r6
+- **ISehEngmode lookup flood.** system_server asks for `vendor.samsung.hardware.security.engmode.ISehEngmode/default`
+  once a second (dmesg `avc: denied { find } ... default_android_service`). It filled the kernel audit rate limit
+  (`audit_lost=16686`, `rate limit exceeded`), hiding every other SELinux denial. Same stub idea as RealTimeToken,
+  generalised: `rtts_stub_src/hal_stub.c` (`hal_stub <descriptor> <instance>`, NDK 30). Running it for Engmode: 0 denials
+  in 6 s, nothing crashed (client is native `lib.engmode.samsung.so`). Also the suspected cause of the 5 s Confirm-PIN lag.
+- **Hotspot turns itself off (also S10e/S10+ on XDA): kernel too old for Android 17's posix_spawn.** SoftAP starts
+  (`SoftApManager: Soft AP is started`), then Tethering logs
+  `ERROR setting DNS forwarders failed, ServiceSpecificException: Remote I/O error (code 121)` and netd
+  `Failed to send update command to dnsmasq (Broken pipe)`, and the AP is stopped 0.4 s later. `dumpsys netd` shows
+  `tetherStartWithConfiguration(usingLegacyDnsProxy: true)` OK and `tetherDnsSet -> ServiceSpecificException(121)` 54 ms
+  later. dnsmasq runs fine by hand (also with netd's arguments, also via `runcon u:r:dnsmasq:s0`), no SELinux denials,
+  netd has the right capabilities, and a logging wrapper bind-mounted over `/system/bin/dnsmasq` was **never executed**:
+  netd's child dies before execve. Cause (same as other Android 16/17 ports on old kernels): bionic's posix_spawn uses
+  `close_range(CLOSE_RANGE_CLOEXEC)`, Linux 5.11+; the S10 kernel is `4.14.356-openela-rc1-ArtisanKRNL-v3.1.5+` and
+  `/proc/kallsyms` has no close_range. References: github.com/Archfx/duo-de/pull/278 (bionic fallback),
+  github.com/Rok23-byte/k2/pull/1 (kernel backport of close_range). Fix = kernel (backport) or a kernel-module hook.
+  Debug helpers: `tools/debug_watch_netd_children.sh`, `tools/debug_dnsmasq_wrapper.sh`.
+- One-time 5 s `Slow dispatch` in a system_server receiver at boot (not identified yet).
+
 ## Galaxy Store apps that do work
 
 Good Lock + NavStar install from Galaxy Store, so the store does serve some apps to "S10 + Android 17". Photo Editor, Studio and the language packs it does not. Careful: "compass" apps found by web search are third-party (one had ads and a paywall; `com.ais.compassone.galaxy` is region-locked). **Samsung's compass lives in the Tools edge panel** (Edge panels themselves are in One UI Home here); YuROM leaves out other firmware-only apps by design (INSTALLATION_EN.md: "Quick Share, Routines, Edge panels and similar are not included"). `pm list packages` has no edge/cocktail package at all. ExtremeROM shipped them. They need platform signing, so sideloaded APKs usually fail. Ask the dev to include them.

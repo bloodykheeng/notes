@@ -58,6 +58,14 @@ put builds/test/release.json           app/test/release.json           applicati
   build must contain the test API host and must not contain anything it should not (an old hard-coded third-party
   address, for example).
 - Bump the version in `pubspec.yaml`, write `release.json` (version, date, notes in plain words for the users).
+- **A release build that fails on a dev-only plugin** (Letshego, 1 Dec 2026: `GeneratedPluginRegistrant` still listed
+  `integration_test` after debug builds and tests) is a stale generated file, not your code: `flutter clean`, then
+  `flutter pub get`, then build again. Do it before every release build that follows days of debug work.
+- **Say which key signed it.** Without the client's own release keystore the build is signed with the debug key; fine
+  for testers, but the day a release key is used, Android refuses the update over it and every phone must uninstall
+  first. Tell the testers so, and create the release keystore (kept out of git, backed up) before the first real users.
+- **Check the download from outside after uploading**: the public URL answers 200 and its `Content-Length` equals the
+  local file's size, and `release.json` is served.
 - Windows: an unsigned installer shows SmartScreen ("Windows protected your PC"). Only a code-signing certificate in
   the company's name removes the "Unknown publisher" (an OV certificate, paid yearly; Microsoft's cheap cloud signing is
   limited to a few countries). Until then the download page says "More info, then Run anyway".

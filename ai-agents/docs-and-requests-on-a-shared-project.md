@@ -43,6 +43,22 @@ some: the owner had to repeat "the Add button goes on the right" several times.
 - Fetch the other person's branch before building on a tester's report (their fix may already be there).
 - A large change on its own branch (or a git worktree), merged after the owner has tested it.
 
+## 3b. A shared log the whole team reads (Letshego, 1 Dec 2026)
+
+The tracker in the repo is the master; the team (and the client's people) read a Google Sheet. Keep both:
+
+- **The other person's list keeps its own tab**, rows untouched except Status and two added columns: "What was done"
+  (built as asked, built with a change and why, or no change) and "Done on". Use their dropdown values.
+- **Our work gets its own tab**, one row per tracker row with an id that maps back (`LFS-131` = tracker row 131):
+  item, change type, platform (Mobile / Web / API), status, what was done in plain words, source, date, commits. A
+  Summary tab counts with `COUNTIF` over both, so the figures follow the rows.
+- **Write it through the Google Sheets connector** (claude.ai connectors), in the sheet's own style (its header colour,
+  font, banding, dropdowns), then read it back: totals, dates shown as dates, no `#` errors.
+- **The sheet is usually link-shared**: no passwords, accounts, server details or remarks about a colleague's work.
+  Credit ideas to the person who had them.
+- **Audit while you copy**: rows the tracker still calls open but the code finished are fixed in the tracker the same
+  turn, with the commit.
+
 ## 4. Checklist for an agent joining or resuming
 
 - [ ] Read `CLAUDE.md`, the latest hand-over, `decisions.md`, the plan.

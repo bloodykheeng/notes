@@ -241,7 +241,93 @@ widget adds the symbols it draws by itself (your dot, clusters) so no screen for
 - Positions on setup lists: [../laravel/sort-order-move-up-down.md](../laravel/sort-order-move-up-down.md). The splash:
   [android-animated-splash.md](android-animated-splash.md).
 
-## 26. Agent habits
+## 26. The phone test of 30 Nov night
+
+- **A child row needs its owner, not just its parent.** Loan photos were keyed (client, kind), so the second loan of a
+  customer showed the first loan's photos, and removing them sent another application's photo id ("not on this
+  record"). Key every attachment by the record it belongs to; before the record has a server id, by its local ref,
+  moved to the server id on the first send. SQLite cannot change a UNIQUE constraint: rebuild the table in the
+  migration (create, copy, drop, rename).
+- **Save the form's own row.** "Update whatever is in progress for this client" let a stale unsent row take a new
+  application's place. A form carries its row's local id; a new one gets a fresh ref when the form opens.
+- **Check what the server will refuse before sending it**: the product's amount and term limits are on the phone,
+  so say the server's own sentence under the field.
+- **A count the screen shows at start must be asked at start.** The bell's badge waited for a 30 s timer, so after
+  signing in it looked empty.
+- **Clear every per-person cache at sign-out**, including "last answers" caches (the next person saw the last
+  person's Me figures).
+- **A refresh must not bring a skeleton back**: show a placeholder only before the first read; a reload keeps what
+  shows. Make shared loads single-flight.
+- **Offline-first includes the small actions**: drop and reopen were online only. Queue them on the row with their
+  own column, skip that row in server merges until sent, list them in Waiting to send, and let deleting there cancel
+  the action, never the record.
+
+## 27. The second phone test of 1 Dec
+
+- **A placeholder that comes back on a reload moves everything under it.** The jump the user saw on the targets card
+  came from the section above it: an empty state swapped for a taller skeleton tile whenever its list reloaded. Fix
+  the class, not the card: every "is loading" placeholder is shown only before the first read (`readOnce` flags), and
+  checked on the phone by sampling frames after a tab switch (12 screenshots over 6 s, the area's pixels hashed).
+- **A cache a list filters must hold the whole list.** Targets were refreshed by replacing the cache with page one;
+  filters and paging on the phone then silently missed older ones. Read every page, then replace once.
+- **Periods filter by overlap**, not by start: "this month" holds what began last month and runs into it.
+- **"Offline" only when the phone has no connection.** A server that did not answer is said as that, with Try again.
+- **Help is not decoration**: how-to sentences go behind an (i) (one shared `InfoTip`), statuses stay on screen; chips
+  say the stage's own name, with an (i) saying what each holds.
+- **Gibberish must not reach a parse**: cap digits in amount fields (an `int.parse` of 20 digits throws), use
+  `tryParse`, stop text at the API's column length, and hold money to what the products lend, on the phone too.
+- **A launcher test command is not a launch.** `am start -n` without the LAUNCHER category opened a second task in
+  Recent apps (`taskAffinity=""`); a real icon tap or a notification-shaped intent reused the one task. Start test
+  launches with `monkey -p <pkg> -c android.intent.category.LAUNCHER 1`.
+
+## 28. The officer's walkthrough of 1 Dec
+
+- **An overlay above the navigator hides nothing from accessibility.** The app lock was a `Stack` over the
+  `MaterialApp.builder` child: the screen showed the lock, a screen reader (and `uiautomator`) read the whole page
+  beneath. Wrap the child in `ExcludeSemantics(excluding: locked)`. And a dialog from that overlay has no navigator (or
+  opens beneath it): confirm in place.
+- **Every lock needs a way out** that keeps unsent work: sign out the forced way (drafts kept for that person).
+- **A clean-up after sign-in must not take the person who just signed in.** Clearing another person's drafts cleared
+  the cached profile saved a moment before; the next start opened on sign-in. Re-save it, and restore a session with a
+  token but no cache by reading the profile online.
+- **"Latest record" rules need an order of importance**, not just newest: a paid-out loan outranks a newer unsent draft.
+- **One field, one meaning**: a "location" edit that changes a place nothing uses (the capture point) while check-ins
+  use another (the lead's) reads as a broken geofence. Offer the edit where it matters, and log every move.
+- **Three money figures in a row of thirds get shrunk**; give each its own line, label left, full value right.
+
+## 29. Testing offline with a USB cable in (1 Dec)
+
+- **WiFi off is not offline when the phone reaches the API over USB** (`adb reverse tcp:8000 tcp:8000`). The server
+  answers, so sign-in and the emailed code work, while Android's connectivity says "none". The app trusts Android
+  for some loads and the server for others, and the result looks broken: Where you work empty, "No routes
+  assigned", empty figures, yet sign-in passed. **To test offline: `adb reverse --remove-all` (or unplug) and WiFi
+  off**. **Back online over USB needs the mapping again**: `adb reverse tcp:8000 tcp:8000` and `tcp:8080` (Reverb) after every reconnect or `--remove-all`; WiFi alone never reaches the laptop, since `localhost` in the build is the phone itself, so the app keeps saying "No internet connection" until the mapping is back.
+- **Don't gate a read on the platform's network flag.** It can say offline while the server answers (a tether, a
+  VPN, some phones) or online while nothing gets through (a captive portal). Try the request; really offline it fails
+  at once and the phone's copy stays. Keep the flag for what the person sees (the Offline banner) and for retry timing.
+- **Ask what a screen shows before calling it a bug**: here the fix was small (two reads), the rest was the setup.
+
+## 30. History that survives a reopen (1 Dec)
+
+- **A state that can be undone needs its own rows, not columns on the record.** Withdrawn columns on the
+  application were cleared by Reopen, so History lost the withdrawal. One append-only row per withdrawal, marked
+  reopened, keeps the story; the record's "current withdrawal" is the open row.
+- **Read events from the rows that hold each occurrence** (each approval round is a submission), never from a
+  "latest" column that the next occurrence overwrites.
+- **A rebuild in development is the user's call when it wipes their test data**; save their accounts and places
+  first (a JSON outside git), put them back after, and say what does not come back (an uploaded photo's link).
+
+## 31. The officer offline (1 Dec)
+
+- **A badge and its list must come from the same download.** The count was the server's figure; the notices came
+  only when the list was opened; offline the phone held none, so the badge vanished and the list was empty. Fetch
+  the first page with the count (it carries the count) and keep it.
+- **A cached server view goes stale the moment the phone does work offline**: add the phone's waiting steps to it, and
+  read the server again when a sync finishes, or the screen shows neither.
+- **A form's "done" must not depend on the network**: completing closed the KYC only when it was sent; offline the
+  person was left on "Save changes" wondering.
+
+## 32. Agent habits
 
 - Writing multi-line Dart or Python through a Bash heredoc failed again and again on quotes; write the script with
   the file tool and run it.

@@ -125,6 +125,14 @@ Web (`letshego-nextjs`):
 API (`letshego-laravel`):
 - `Client::scopeVisibleTo($user)`: one function for who sees what; everything hanging off a client follows it.
 - `Client::refuseIfDropped()`: one guard called by every write that moves a client.
+- **Notices people respect** (1 Dec 2026): a short headline title (what happened), then a body that greets the reader
+  by first name with the business zone's time of day ("Good afternoon, Mike."), in formal complete sentences with
+  exact figures (UGX in full, the period's dates, who did it), and a thank-you where one is due (a disbursement). One
+  `greeting($notifiable)` in the base notification; tests compare the words with the greeting stripped by a helper.
+  Apple's and Android's notification guidance agree: the title says the event, the body the details.
+- **History at scale without a parent table**: the `UNION ALL` above runs over indexed `client_id` columns, pages in
+  SQL and loads only the page's records (19 queries, 43 ms a page with load-test data); a state that can be undone
+  (a withdrawal, then a reopen) gets its own append-only rows so History never loses a step.
 - `ReportScope`: period, buckets, place and person, shared by every dashboard and report endpoint; a card's list
   link uses list filters that count exactly the same rows (`disbursed_from/to`, `approved_from/to`,
   `rejected_from/to`, `withdrawn_from/to`, `dropped_from/to`).

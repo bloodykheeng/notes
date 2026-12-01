@@ -184,6 +184,13 @@ live `.env` to `/root/` before replacing it.
 - **Rebuilding demo data with `migrate:fresh` logs "Table 'cache' doesn't exist"** for the seconds the tables are
   gone: the worker and Reverb poll the cache. Restart them right after and count errors only from after the restart
   (Letshego: three lines at the rebuild, none after).
+- **Editing create migrations in development means the test server cannot `migrate` forward** (Letshego, 1 Dec 2026:
+  a new table and columns moved off a table, all written into the create migrations). The redeploy is a rebuild:
+  `migrate:fresh --seed` plus the demo seeder, which wipes whatever testers entered. That is the user's decision, asked
+  plainly before running it (the agent's own guard refused it until asked). Then: back up `.env` first, add the new
+  keys the code reads (diff `.env.example` against the server's `.env` by key name, never printing values), rebuild,
+  restart the queue worker and Reverb by name, and check sign-in, `/up`, workers and logs. Write the redeploy into the
+  project's redeploy doc with the date and the commits.
 - **tinker as the web user:** `sudo -u www-data env HOME=/tmp php artisan tinker ...` (a `HOME=/tmp` before `sudo`
   does not pass through).
 - **Prove the whole path from outside with a script**: CORS preflight, sign-in step 1 and 2 (a bypass code read from

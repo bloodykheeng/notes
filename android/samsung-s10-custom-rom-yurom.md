@@ -1144,7 +1144,7 @@ one arm64 lib, declares `QuickToolCocktailProvider` (`com.samsung.android.cockta
 lists **Tools**; tick it (direct: `am start -n com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.setting.PanelSettingActivity`).
 The compass asks once for location consent ("Next").
 
-### 14. R37 r6 -> r7 without Format Data (2026-12-02, in progress)
+### 14. R37 r6 -> r7 without Format Data (2026-12-02, done)
 r7 ([XDA #864](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/page-44)) adds camera Night/Doc scan/Food/Slow-mo, SmartCapture 6.2.45.2,
 smoother QS blur, Extra Dim + Extra Brightness, rear HRM/SpO2, and a "verified upgrade" that keeps userdata. It does NOT mention the
 close_range kernel (hotspot dnsmasq), Wi-Fi sharing, the lpm/charging mappings or SLocation, so ours are re-applied on top.
@@ -1179,6 +1179,14 @@ Prepared before flashing (all from the downloaded zips, nothing guessed):
   (94,650 rules, identical sorted `magiskpolicy --print-rules`); fixed = 99,496 rules, lpm rules identical to the working r6 fix.
 - `tools/twrp_r6_to_r7_upgrade.sh` does the TWRP part in one go: stock r6 boot back, original vendor cil back, run the r7
   `update-binary 3 1 INSTALLER.zip`, then our boot and the fixed vendor policy.
+
+Result (2026-12-02): `adb reboot recovery`, then `adb shell sh /data/yurom_ota/ours/twrp_r6_to_r7_upgrade.sh` in ExtremeROM TWRP 3.7.1_12
+(TWRP mounted /data and read /data/yurom_ota fine; no decrypt needed). The installer's `ui` lines fail over adb
+("can't create /proc/self/fd/1") but it exits 0; verify instead: system first 5910769664 bytes sha256 = r7 `46cd42b7...`,
+boot = ours `a74b5c10...`, dtb/dtbo unchanged. First boot ~65 s, all apps/data/WhatsApp/accounts kept, Magisk 31.1 root still works,
+modules kept. Checked live: SmartCapture 6.2.45.2, `com.yurom.updater`, MAX86915 HRM sensors, our kernel (`root@bloodykheeng` in /proc/version),
+`sec_location`, Samsung Tools, live policy (`magiskpolicy --load /sys/fs/selinux/policy --print-rules`) has the lpm rules and
+`allow macloader exported_wifi_prop property_service { set }`. r7 no longer ships `/product/overlay/SoftapOverlay(QC)`, so `softap_s10_fix` is obsolete.
 
 ## Galaxy Store apps that do work
 

@@ -1229,6 +1229,12 @@ camera ANR and `com.samsung.faceservice` native crashes (Data Abort) - retest af
   `force_ro` = 0, and the card's own CSD (`su -c cat /sys/block/mmcblk0/device/csd`) has **PERM_WRITE_PROTECT (bit 13) = 1**: the card
   locked itself read-only for good (what failing SD flash does). Not the ROM. All 2202 files (54 GB) were copied to internal storage
   first (`cp rc=0`, src=dst file count).
+- Format attempt (user asked, after the data was safe): `sm format public:179,1` -> vold `Failed to open /dev/block/vold/public:179,1:
+  Read-only file system`, `mkfs.exfat ... Format failed (code 10)`. A PERM_WRITE_PROTECT card refuses every write, so no formatter
+  (phone, PC, SD Association tool) can fix it; nothing on it was changed. `sm mount public:179,1` brings it back read-only.
+- Backup moved off the phone: `adb pull` of the folder died at 23 % on a Windows MAX_PATH-long SnapTube file name. Streaming one
+  archive instead works: `adb exec-out "su -c 'cd /data/media/0 && tar -cf - <dir>'" > E:/S10_backups/<dir>.tar`, then verify with
+  Python `tarfile` against a `stat -c "%s %n"` list from the phone (2202/2202 files, 0 size mismatches) before deleting the phone copy.
 - Power key: with `power_button_long_press=1` the long press logs `powerLongPress ... behavior=1` -> `SamsungGlobalActions onStart()`,
   system_server stays up (same pid). The power menu is a secure window, so `screencap` shows black.
 - OMC on r7: `twrp_vendor_omc_fix.sh` from TWRP + module `omc_region_fix` -> /prism, /optics, /omr mounted, `ro.csc.sales_code` SWC,

@@ -1187,6 +1187,28 @@ boot = ours `a74b5c10...`, dtb/dtbo unchanged. First boot ~65 s, all apps/data/W
 modules kept. Checked live: SmartCapture 6.2.45.2, `com.yurom.updater`, MAX86915 HRM sensors, our kernel (`root@bloodykheeng` in /proc/version),
 `sec_location`, Samsung Tools, live policy (`magiskpolicy --load /sys/fs/selinux/policy --print-rules`) has the lpm rules and
 `allow macloader exported_wifi_prop property_service { set }`. r7 no longer ships `/product/overlay/SoftapOverlay(QC)`, so `softap_s10_fix` is obsolete.
+### 15. After r7: "power button turns the phone off", no off-charging, frozen screenshot bar = a failing microSD (2026-12-02)
+User report: long-press power = screen goes black (no menu), then Samsung logo on the next press; Power off + charger = black, then it
+booted normally on the wall charger; the screenshot toolbar froze during a call.
+- `getprop ro.boot.bootreason` = `shutdown,userrequested`, but `/sys/fs/pstore/dmesg-ramoops-0` + `/proc/last_kmsg` show
+  `softdog: Initiating panic` / `Kernel panic - not syncing: Software Watchdog Timer expired 100s` 100 s after the shutdown started.
+- init's shutdown log: `####3.send volume shutdown to vold start` -> `vdc volume shutdown` never returns; `sysrq: Emergency Sync` every 30 s;
+  kworker stuck in `iterate_supers` (sync). So the phone never powers off (black screen, no lpm), then the watchdog reboots it.
+- Root cause: `dwmmc_exynos 13d00000.dwmmc2: Timeout waiting for hardware interrupt` (dwmmc2 = microSD), `mmcblk0: error -123 transferring data`,
+  `I/O error, dev mmcblk0` - already during normal use (1051 s, 1061 s) and again in the unmount. The card reports
+  `/sys/block/mmcblk0/device/manfid` = `0x000000`, name `USD`, date 12/2021 (no-name / likely counterfeit), 92 % full.
+- Why it showed up now: the Camera saved to the SD card (`shared_prefs/com.sec.android.app.camera_preferences.xml`: `<string name="storage">1</string>`),
+  and the r7 camera tests wrote photos/slow-mo videos there. Set to `0` (internal) with the camera force-stopped.
+- Rescue: the PC had no room for 54 GB, internal storage had 86 GB free, so the card is copied on the phone with a nohup'd root script
+  (`cp -r /mnt/media_rw/<uuid>/. /data/media/0/SD_card_backup_<date>/`, then `chown -R 1023:1023` + `chcon -R u:object_r:media_rw_data_file:s0`).
+  Replace the card (or test it with f3/H2testw); until then unmount it before powering off.
+
+Call recording / Live translate missing on r7: same as R34 - YuROM does not mount `prism`/`optics`, so no OMC region is loaded.
+The SWC `cscfeature.xml` on optics (decode with `omc_fix/omc_codec.py`) still has `CscFeature_VoiceCall_ConfigRecording = RecordingAllowed`
+and `ConfigOpStyleForLiveTranslate`. Re-apply the R34 fix on the r7 vendor (fstab lines + `09-yurom-omc-prism.rc`) and reinstall `omc_region_fix`.
+
+Document scan in r7 is not a separate mode: `additional_scene_document_scan=1` in the camera prefs = point at a page and tap the yellow "Scan" button.
+
 After the upgrade the **lock screen wallpaper went black** (wallpaper_info.xml still had the entry, but `/data/system/users/0/wallpaper_lock_images`
 was empty); the home wallpaper survived. Fix: set it again (Gallery > image > Set as wallpaper > Lock screen > Done).
 

@@ -1080,6 +1080,34 @@ charger mode too. **WRONG, see 9b: Magisk does nothing in charger mode.**
 ### 10. Engmode stub as a module
 `engmode_stub` (hal_stub + the same sepolicy.rule as rtts_stub): runs `hal_stub vendor.samsung.hardware.security.engmode.ISehEngmode default` from service.sh.
 
+### 11. Samsung Weather "Add current location" spins forever: SLocation was debloated (fixed 2026-12-02)
+Symptom (also reported on XDA): Weather (`com.sec.android.daemonapp` 1.6.45.21) opens, but "current location" stays on "Searching...".
+Its log says `E SemLocationManager: SLocationService is not supported`.
+
+How it works (read from framework.jar and services.jar with `dexdump -d`):
+- `SemLocationManager` gets the binder `sec_location` (`SystemServiceRegistry`). If it is null, every call logs "not supported" and returns -1.
+- `SystemServer` ("StartSLocationService") calls `com.samsung.android.location.SLocationLoader.getSLocationService(context)`.
+  That does `createPackageContext("com.samsung.android.location")`, loads `com.samsung.android.location.SLocationService` from that APK,
+  runs it **inside system_server** and registers it as `sec_location`.
+- YuROM removed the package (`com.samsung.android.location`, "SLocation"); only `/system/etc/sysconfig/preinstalled-packages-com.samsung.android.location.xml` is left.
+  So `service list | grep sec_location` was empty.
+
+Which APK: the class runs in system_server against the donor's framework, so it must match the platform.
+- APKMirror family `samsung-electronics-co-ltd/slocation`. Release **2.2.68** = `compileSdkVersion 37` (Android 17), targetSdk 36, cert 34df0e7a (same Samsung key as the ROM).
+- NOT the `samsung-location-sdk` family (that is `com.sec.location.nsflp2`, already installed), and NOT `v5.17tdb` (2017, Android 7).
+- Donor check: `getprop ro.system.build.fingerprint` = S942B (S26) Android 17, One UI 9 (`ro.build.version.oneui` 90000).
+
+Install: it requests only two MCF permissions and has no sharedUserId or libs, so a plain `/system/app` module is enough (no privapp xml, so no risk
+of the "privapp permission not allowlisted" bootloop):
+```
+python -I tools/make_sysapp_module.py slocation_2268.apk SLocation slocation_system magisk_modules
+adb push magisk_modules/slocation_system.zip /data/local/tmp/
+adb shell su -c "magisk --install-module /data/local/tmp/slocation_system.zip"; adb reboot
+```
+Verify: `service list | grep sec_location` -> `sec_location: [com.samsung.android.location.ISLocationManager]`,
+and logcat shows `SLocationLoader: get newInstance` / `invoke systemReady`. Bonus: `AutoWifi.Geofence: sec_location is ready`
+(the "turn on Wi-Fi automatically" feature uses the same service). If it ever bootloops: hold Volume Down at boot (Magisk safe mode).
+
 ## Galaxy Store apps that do work
 
 Good Lock + NavStar install from Galaxy Store, so the store does serve some apps to "S10 + Android 17". Photo Editor, Studio and the language packs it does not. Careful: "compass" apps found by web search are third-party (one had ads and a paywall; `com.ais.compassone.galaxy` is region-locked). **Samsung's compass lives in the Tools edge panel** (Edge panels themselves are in One UI Home here); YuROM leaves out other firmware-only apps by design (INSTALLATION_EN.md: "Quick Share, Routines, Edge panels and similar are not included"). `pm list packages` has no edge/cocktail package at all. ExtremeROM shipped them. They need platform signing, so sideloaded APKs usually fail. Ask the dev to include them.

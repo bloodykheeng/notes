@@ -1107,6 +1107,27 @@ adb shell su -c "magisk --install-module /data/local/tmp/slocation_system.zip"; 
 Verify: `service list | grep sec_location` -> `sec_location: [com.samsung.android.location.ISLocationManager]`,
 and logcat shows `SLocationLoader: get newInstance` / `invoke systemReady`. Bonus: `AutoWifi.Geofence: sec_location is ready`
 (the "turn on Wi-Fi automatically" feature uses the same service). If it ever bootloops: hold Volume Down at boot (Magisk safe mode).
+Result: Weather > Manage locations shows **Kampala with the location pin** (auto-detected), and the Weather+Clock widget works.
+
+No Weather icon in the app drawer: Weather ships `com.samsung.android.weather.app.AppLauncherActivity` with `android:enabled=false`
+(its own setting "Show Weather on Apps screen" flips it). Root shortcut:
+`su -c "pm enable com.sec.android.daemonapp/com.samsung.android.weather.app.AppLauncherActivity"`
+
+### 12. Home screen redesign + coder wallpaper (2026-12-02)
+- Wallpapers made with Pillow (`tools/make_coder_wallpaper.py`, 1440x3040, Cascadia Code): lock = editor card with a `bloodykheeng.ts`
+  object + contribution graph, placed between the clock and the shortcuts; home = faint `{ bk }` monogram behind the widget and a
+  `git push` prompt + graph in the middle band.
+- Setting a wallpaper from adb: `cmd wallpaper` has no set command on Android 17, and `ATTACH_DATA` to Samsung's
+  `dressroom/SetAsWallPaperActivity` closes at once. What works: push to `/sdcard/Pictures`, media-scan, `am start -a VIEW -d content://media/external/images/media/<id> -p com.sec.android.gallery3d`,
+  then More options > Set as wallpaper > Home screen / Lock screen > Done (driven with `uiautomator dump` + `input tap`).
+- One UI 9 launcher layout lives in `/data/data/com.sec.android.app.launcher/databases/OneUI.db` (Room). Tables `item` and `item_group`.
+  `item_group`: 3/4 = home pages, 5 = hotseat, 8/10/11 = app-drawer pages. App on a page: `container_type 0, container_id <page>, position_x/y`.
+  Hotseat: `container_id 5, rank`. Folder: `type 'folder'` + children with `container_type 1, container_id <folder id>, rank`. Widget: `type 'widget'`, `app_widget_id`, `spanX/Y`.
+  `tools/launcher_layout.py` rewrites pages 3/4/5 (4x6 grid). Swap safely: pull db+wal+shm, edit (sqlite merges the WAL), `wal_checkpoint(TRUNCATE)`,
+  then on the phone `am force-stop` launcher, `mv` the new file in, delete `-wal/-shm`, chown to the launcher uid, `chcon` to the old file's context, force-stop again.
+- Widgets can't be bound from the DB (needs an appWidgetId). Add from the UI (Widgets > search "Weather" > "Weather and Clock" 4x1), then move it by
+  editing its row (`container_id 3, position 0,0`). Tap it once to pick the location.
+- Backup of the old launcher data: `phone_backup/launcher_before_redesign_2026-12-02/launcher_bk.tar` (databases + shared_prefs).
 
 ## Galaxy Store apps that do work
 

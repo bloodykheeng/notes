@@ -1144,6 +1144,42 @@ one arm64 lib, declares `QuickToolCocktailProvider` (`com.samsung.android.cockta
 lists **Tools**; tick it (direct: `am start -n com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.setting.PanelSettingActivity`).
 The compass asks once for location consent ("Next").
 
+### 14. R37 r6 -> r7 without Format Data (2026-12-02, in progress)
+r7 ([XDA #864](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/page-44)) adds camera Night/Doc scan/Food/Slow-mo, SmartCapture 6.2.45.2,
+smoother QS blur, Extra Dim + Extra Brightness, rear HRM/SpO2, and a "verified upgrade" that keeps userdata. It does NOT mention the
+close_range kernel (hotspot dnsmasq), Wi-Fi sharing, the lpm/charging mappings or SLocation, so ours are re-applied on top.
+
+How the r7 installer decides "upgrade" (read `META-INF/com/google/android/update-binary` + `artisan/upgrade-sources.tsv`):
+- Any unknown top-level entry in /data (other than lost+found, media, yurom_ota) = existing userdata = upgrade mode.
+- Upgrade mode hashes the raw partitions vbmeta, dtb, dtbo, **boot**, system against the known r1-r6 images (boot: 6 allowed hashes),
+  then vendor: exact image hash, OR (fallback "hotfix") a read-only mount whose `vendor_sepolicy.cil` sha256 is
+  `4256de23...` (= the released r6 file) with the right model/incremental in vendor build.prop. Mismatch = abort, nothing written.
+- So a Magisk/custom-kernel boot and our patched vendor cil would be refused. Before flashing: `dd` the stock r6 boot
+  (`R37_r6/r6_boot_from_phone.img`, sha256 `2979c0ef...`, an allowed hash) and copy the original `vendor_sepolicy.cil` back.
+  `precompiled_sepolicy` is not checked. Magisk itself lives in /data/adb and survives.
+Where TWRP can read the zips: not /sdcard (CE-encrypted). `lsattr -d` shows `/data` itself has no `E` flag and a directory created at
+runtime directly in /data is also unencrypted, so `mkdir /data/yurom_ota; chown 2000:2000; chcon u:object_r:shell_data_file:s0` lets
+`adb push` stage the zips there (the installer looks for the DATA zips beside INSTALLER.zip).
+Before the first r7 boot, disable modules that overlay r6 files: `audio_voicetx_crash_fix` (r6 lib) and `softap_s10_fix`
+(it `.replace`s `/product/overlay/SoftapOverlay`, which r7 now ships on purpose).
+SELinux fix for any release: `tools/make_sepolicy_mapping_fix.py <dir> <out.cil>` (reproduces the r6 fix exactly: 489 mappings + 3 Wi-Fi rules).
+
+Prepared before flashing (all from the downloaded zips, nothing guessed):
+- `DATA_6of6.zip` holds `images/{vendor/0000,0001,dtb,dtbo,boot}.part` (offsets in the installer's `artisan/chunks.tsv`).
+  `unzip -p` + concatenate = r7 `boot.img` (sha256 `6391318e...`) and `vendor.img` (ext4).
+- r7 kernel = same ArtisanKRNL v3.1.5 rebuilt **without KernelSU** (0 "kernelsu" strings vs 424 in r6). Our close_range Image was built
+  from r6 source minus `CONFIG_KSU`, so it drops in: magiskboot unpack r7 boot, `cp Image kernel`, repack, then Magisk `boot_patch.sh`
+  (`magiskboot cpio ramdisk.cpio test` returns 1 = Magisk-patched).
+- r7 vendor SELinux files via WSL `debugfs -R "dump /etc/selinux/<f> <tmp>/<f>" vendor.img` (`tools/wsl_extract_vendor_sepol.sh`;
+  no spaces allowed in the debugfs target path). The three `precompiled_sepolicy.*_and_mapping.sha256` equal r6's, so the platform policy
+  is unchanged and the r6 system cil files can be used to build the r7 fix before flashing.
+- r7's own new Wi-Fi rules are written on `exported_wifi_prop_31_0`, and r7 still lacks `lpm_31_0` / `exported_wifi_prop_31_0` mappings,
+  so without our fix the dev's rules are dead and the bolt-only charging comes back.
+- Compiled with the init secilc command on the phone: the unmodified r7 cil gives the same rule set as the shipped `precompiled_sepolicy`
+  (94,650 rules, identical sorted `magiskpolicy --print-rules`); fixed = 99,496 rules, lpm rules identical to the working r6 fix.
+- `tools/twrp_r6_to_r7_upgrade.sh` does the TWRP part in one go: stock r6 boot back, original vendor cil back, run the r7
+  `update-binary 3 1 INSTALLER.zip`, then our boot and the fixed vendor policy.
+
 ## Galaxy Store apps that do work
 
 Good Lock + NavStar install from Galaxy Store, so the store does serve some apps to "S10 + Android 17". Photo Editor, Studio and the language packs it does not. Careful: "compass" apps found by web search are third-party (one had ads and a paywall; `com.ais.compassone.galaxy` is region-locked). **Samsung's compass lives in the Tools edge panel** (Edge panels themselves are in One UI Home here); YuROM leaves out other firmware-only apps by design (INSTALLATION_EN.md: "Quick Share, Routines, Edge panels and similar are not included"). `pm list packages` has no edge/cocktail package at all. ExtremeROM shipped them. They need platform signing, so sideloaded APKs usually fail. Ask the dev to include them.

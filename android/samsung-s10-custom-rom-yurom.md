@@ -1241,6 +1241,15 @@ camera ANR and `com.samsung.faceservice` native crashes (Data Abort) - retest af
   `mdc.system.path` set, logcat `SemCscFeature: Encoded` (call recording / Live translate config loaded).
 - r7 made /data/yurom_ota `system:cache 0770`, so stage files there with `su` (adb push gets "Permission denied").
 
+**Text call on r7: replies not heard by the other side.** `textcall_uplink` v8 still injects (`outgoing speech N -> uplink SIFS2,
+bt=1`), but `audioserver` crashed in `AudioPolicyService::getOutputForAttr` (logcat -b crash) because `audio_voicetx_crash_fix` had been
+disabled for the upgrade. r7's `/system/lib64/libaudiopolicymanagerdefault.so` is still the R34/r6 original (sha256 `51a39bd6...`),
+so the module's patched copy (`a88fb2b6...`) applies unchanged: `rm /data/adb/modules/audio_voicetx_crash_fix/disable`, reboot.
+Rule: before re-enabling a module that replaces a system file, compare the ROM's file hash with the original the patch was made from.
+`softap_s10_fix` removed (r7 has no SoftapOverlay(QC)). Bluetooth call audio: routing was correct in logs (SCO open, HAL
+`bt-sco-headset` for `voice_call_wb`); r6 and r7 vendor images differ only in perf/sensors/SELinux/tethering files
+(`tools/wsl_diff_vendor.sh`); after toggling the BT button once it works. Call screening needs Language Core = newer NPU: impossible.
+
 Document scan in r7 is not a separate mode: `additional_scene_document_scan=1` in the camera prefs = point at a page and tap the yellow "Scan" button.
 
 After the upgrade the **lock screen wallpaper went black** (wallpaper_info.xml still had the entry, but `/data/system/users/0/wallpaper_lock_images`

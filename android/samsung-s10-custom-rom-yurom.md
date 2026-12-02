@@ -1128,6 +1128,21 @@ No Weather icon in the app drawer: Weather ships `com.samsung.android.weather.ap
 - Widgets can't be bound from the DB (needs an appWidgetId). Add from the UI (Widgets > search "Weather" > "Weather and Clock" 4x1), then move it by
   editing its row (`container_id 3, position 0,0`). Tap it once to pick the location.
 - Backup of the old launcher data: `phone_backup/launcher_before_redesign_2026-12-02/launcher_bk.tar` (databases + shared_prefs).
+- v2 after feedback: lock card moved up to the middle (`code_card(img, 1150)`) so Now Brief at the bottom has room; home prompt moved up (`y = 930`).
+  `launcher_layout.py` now keeps `type='widget'` rows when it rewrites the pages.
+- ReVanced/Morphe apps all showed the same "V" icon: Morphe's custom-branding patch ships activity-aliases `morphe_<style>_<n>`
+  (style = original / light / dark / black / play / play_black / custom; n = app-name variant, 1 = plain "YouTube" / "YT Music").
+  Same thing the app's own Branding setting does: `pm enable <pkg>/<pkg>.morphe_original_1; pm disable <pkg>/<pkg>.morphe_custom_5`
+  for `app.revanced.android.youtube` and `app.revanced.android.apps.youtube.music`. Find the alias names with `aapt2 dump xmltree` +
+  `aapt2 dump resources` (label string + mipmap name). Launcher items pointing at the old alias vanish, so re-run the layout after.
+
+### 13. Compass is back: Samsung Tools edge panel (2026-12-02)
+Samsung's compass (plus ruler, level, flashlight) is the **Tools** edge panel = `com.sec.android.app.quicktool`, which YuROM leaves out.
+APKMirror family `samsung-electronics-co-ltd/quick-tools` ("Samsung Tools"), 18.0.00.2, cert 34df0e7a, `sharedUserId android.uid.system`,
+one arm64 lib, declares `QuickToolCocktailProvider` (`com.samsung.android.cocktail.provider`). Installed with
+`make_sysapp_module.py quicktool.apk QuickTool quicktool_system` (plain /system/app). After reboot Settings > Display > Edge panels > Panels
+lists **Tools**; tick it (direct: `am start -n com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.setting.PanelSettingActivity`).
+The compass asks once for location consent ("Next").
 
 ## Galaxy Store apps that do work
 

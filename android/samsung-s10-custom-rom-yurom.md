@@ -1224,6 +1224,17 @@ and that restart also killed a nohup'd root copy (relaunch long jobs with `setsi
 Other entries in dropbox today: SmartCapture ANR "Input dispatching timed out" (the frozen screenshot bar; no stack captured),
 camera ANR and `com.samsung.faceservice` native crashes (Data Abort) - retest after the SD card is out.
 
+**Outcome (2026-12-02):**
+- microSD: after a clean reboot it still mounted `ro` ("vold: Mount failed; attempting read-only"). `/sys/block/mmcblk0/ro` = 1 with
+  `force_ro` = 0, and the card's own CSD (`su -c cat /sys/block/mmcblk0/device/csd`) has **PERM_WRITE_PROTECT (bit 13) = 1**: the card
+  locked itself read-only for good (what failing SD flash does). Not the ROM. All 2202 files (54 GB) were copied to internal storage
+  first (`cp rc=0`, src=dst file count).
+- Power key: with `power_button_long_press=1` the long press logs `powerLongPress ... behavior=1` -> `SamsungGlobalActions onStart()`,
+  system_server stays up (same pid). The power menu is a secure window, so `screencap` shows black.
+- OMC on r7: `twrp_vendor_omc_fix.sh` from TWRP + module `omc_region_fix` -> /prism, /optics, /omr mounted, `ro.csc.sales_code` SWC,
+  `mdc.system.path` set, logcat `SemCscFeature: Encoded` (call recording / Live translate config loaded).
+- r7 made /data/yurom_ota `system:cache 0770`, so stage files there with `su` (adb push gets "Permission denied").
+
 Document scan in r7 is not a separate mode: `additional_scene_document_scan=1` in the camera prefs = point at a page and tap the yellow "Scan" button.
 
 After the upgrade the **lock screen wallpaper went black** (wallpaper_info.xml still had the entry, but `/data/system/users/0/wallpaper_lock_images`

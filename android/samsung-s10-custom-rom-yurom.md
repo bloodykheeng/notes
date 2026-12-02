@@ -1324,7 +1324,44 @@ A **valid** keybox was fetched (Integrity-Box WebUI → Keybox Downloader → **
 
 **Decision / next:** build **our own standard, self-contained module** instead of relying on third-party integrity toolkits. Scope it to what actually worked and is stable: (1) root/tamper hiding (fixed myMTN + CJS jailbreak check), (2) a per-app `development_settings_enabled`=0 spoof scoped to chosen packages (keeps ADB on — the clean form of the CJS flag hack, ideally an LSPosed/Zygisk hook not a global flag), (3) BASIC integrity via fingerprint spoof is stable, but **DEVICE/STRONG is explicitly out of scope** (needs a live keybox, revoked in days). §16/§16b/§16c are the spec for what each app checks. Public write-up of the findings posted to XDA (YuROM Ultra V35 thread, post #866); copy saved at `S10 custom rom/github_issues/xda_post_12_app-compat-play-integrity.txt`.
 
-**Modules active after this session:** `integrity-box` (v50) + `hosts` (its protectt.ai block) + the kept system modules (apex_bootloop_guard, audio_voicetx_crash_fix, engmode_stub, omc_region_fix, quicktool_system, slocation_system, textcall_uplink). Standalone PIFork + TrickyStoreOSS removed. DenyList still holds the 3 apps. `persist.sys.unica.pif=false`. SELinux Enforcing throughout.
+**Modules active after this session:** `integrity-box` (v50) + `hosts` (its protectt.ai block) + the kept system modules (apex_bootloop_guard, audio_voicetx_crash_fix, engmode_stub, omc_region_fix, quicktool_system, slocation_system, textcall_uplink). Standalone PIFork + TrickyStoreOSS removed. DenyList still holds the 3 apps. `persist.sys.unica.pif=false`. SELinux Enforcing throughout. *(Superseded by the 16d rollback and by §17: the modules are back to the original 7 and `unica.pif=true`.)*
+
+> **Correction (2026-12-02, §17):** §16c's "BASIC came back via Integrity-Box + disabling the ROM spoof" is wrong as a cause. With **no** integrity module, BASIC passes with the ROM spoof **on or off**: on Android 13+ BASIC needs only a genuine Google-rooted TEE attestation, and the S10 still has one. The earlier "all red" was most likely TrickyStoreOSS targeting `com.android.vending` with its AOSP *software* keybox, which replaced the genuine chain.
+
+### 17. Why only BASIC: measured from the TEE, and our own diagnostic module (2026-12-02)
+
+General method and reusable code: [play-integrity-and-key-attestation.md](play-integrity-and-key-attestation.md).
+Project: `S10 custom rom/integrity_inspector/` (module source, research report, test log, local git). Module **Integrity Inspector v1.0.2** is installed.
+It is **read-only**: no system overlay, no props, no sepolicy, no keybox.
+
+**What the TEE signs** (our probe = a dex through `app_process` that makes a throwaway attested EC key in AndroidKeyStore and parses the chain):
+Samsung Keymaster 4.0 in TEEGRIS (`ro.hardware.keystore=mdfpp`; no KeyMint, StrongBox or RKP), attestation v3, `TrustedEnvironment`.
+The 4-cert chain verifies and ends at **Google's RSA hardware root**; **no serial is revoked** (checked against the 2,230-entry status list).
+`rootOfTrust`: **deviceLocked=false, verifiedBootState=Unverified (orange), boot key all zeros**. osVersion 170000.
+**osPatchLevel 2023-03, vendor 2023-03-01, boot 2023-03-01.**
+
+**What userspace claims, and who rewrites it:**
+- `ro.boot.verifiedbootstate=green`, `warranty_bit=0`: **our own ArtisanKRNL** (`CONFIG_PROC_SPOOF_CMDLINE=y`, `fs/proc/cmdline.c:107-109`) rewrites `/proc/cmdline` (verifiedbootstate, warranty_bit, fmp_config).
+- `ro.boot.flash.locked=1`: userspace (not on the bootloader cmdline).
+- Patch `2026-08-05` (donor props) and boot header `OS_PATCH_LEVEL 2026-08`: **the TEE ignores both** and signs 2023-03 (S10's last Samsung firmware, vendor `G973FXXSGHWC1`). The Keymaster HAL reads `ro.vendor.build.security_patch` (unset), but the TEE still signs 2023-03-01.
+- The ROM's UN1CA hook (`io.mesalabs.unica.PlayIntegrityHooks` in `framework.jar`): Build spoof for GMS (`persist.sys.unica.pif`, Pixel 8 `shiba_beta` CANARY print), attestation blocking inside DroidGuard, and keybox imitation (`persist.sys.unica.keybox=false`, off). At every boot it logs `E PlayIntegrityHooks: shouldBypassTaskPermission: unable to get gms uid` (cosmetic).
+
+**Live verdict** (checker installed from Play, `ii play`): `[MEETS_BASIC_INTEGRITY]`, sdkVersion 37, LICENSED, PLAY_RECOGNIZED, Play Protect NO_ISSUES,
+appsDetected includes `UNKNOWN_CONTROLLING`. A/B with `persist.sys.unica.pif=false` gives the same verdict, so the ROM spoof is irrelevant to BASIC. Left at the ROM default `true`.
+On Android 13+ the attestation is made by the **Play Store** (`Finsky: Integrity key attestation record generated successfully`).
+
+**Feasibility:** BASIC passes and is stable, as long as no keybox module targets vending/GMS. DEVICE is **impossible on any custom ROM**: the TEE signs unlocked,
+and only relocking with Samsung firmware changes that (wipes data, loses the ROM). STRONG is **impossible on this phone**: it needs DEVICE, and the TEE patch levels are 45 months old on an end-of-life device.
+Rejected "fixes": boot-header or patch-prop edits (the TEE ignores them, and a rollback later can brick keystore/FBE keys); keybox spoofing (forgery).
+
+**Module use:** Magisk > Modules > Integrity Inspector > **Action**, or `su -c /data/adb/modules/integrity_inspector/ii report|play|diff|revocation|gsf|logs|bundle`.
+Reports go to `/data/adb/integrity_inspector/reports/` (text + kv); `ii diff` compares the two newest completed ones. A quiet boot snapshot runs 90 s after boot.
+Build: `./build.sh` (javac + d8 from SDK 37, byte-reproducible zip); `tests/run_host_tests.sh` (19/19 against the real chain).
+Tested over 3 reboots (install, 2 updates), with no regressions in Wi-Fi, mobile data, voice, charging, cameras, audioserver, keystore or SELinux.
+
+**Side finding:** on this ROM uid 0 and 2000 have **no default network route** (`ip rule` lists only per-app uid ranges), so `ping`/DNS fail from `adb shell`/`su`.
+The on-device revocation download fails for that reason; `pc/push_revocation_list.sh` pushes the list from the PC instead.
+Leftover `/data/adb/tricky_store/` is still there (inert); `ii clean-leftovers` archives it on request.
 
 ## Galaxy Store apps that do work
 

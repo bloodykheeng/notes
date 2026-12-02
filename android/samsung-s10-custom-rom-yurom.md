@@ -1049,6 +1049,31 @@ charger mode too. **WRONG, see 9b: Magisk does nothing in charger mode.**
   (`.replace`) -> hotspot starts in ~5 s instead of ~15 s. Still open: Wi-Fi sharing (S10 legacy wifi HAL 1.0 reports
   mode0 {STA}{P2P|NAN} and mode1 {AP}, so HalDeviceManager tears STA down: `HalDevMgr: currentModeId=0, requestModeId=1`).
 - Modules `lpm_charger_fix` and the boot `overlay.d/lpm_fix.rc` are useless (Magisk) and can be removed.
+
+### 9c. Wi-Fi sharing (hotspot + Wi-Fi together) FIXED: SELinux again, then all 489 dead mappings restored
+- The S10's Samsung Wi-Fi HAL (`/vendor/bin/hw/android.hardware.wifi@1.0-service`, HIDL 1.4 base) already supports it:
+  at start it logs `SecIsDualInterfaceSupported vendor.wifi.dualconcurrent.interface ...` and builds either
+  **"wifisharing chip mode"** (one mode: {STA}+{AP} and {STA}+{P2P|NAN}) or "non wifisharing chip mode" (mode 0 STA,
+  mode 1 AP -> Android must tear STA down: `HalDevMgr: currentModeId=0, requestModeId=1`).
+- The property is set at boot by `macloader` (`setWifiSharingProperty`) from `/data/vendor/conn/.softap.info`
+  (`DualBandConcurrency=yes`, `DualInterface=yes`; BCM4375 "rsdb" firmware). On this port: `macloader: Unable to set property
+  ... PROP_ERROR_PERMISSION_DENIED` and the HAL `Access denied finding property ...` -> rValue 0 -> non-sharing mode.
+  The donor's plat_property_contexts labels it `exported_wifi_prop`; `exported_wifi_prop_31_0` was unmapped too, and the
+  S10 vendor policy never had read/set rules for the HAL/macloader on it (stock labelled it as a vendor prop).
+- Android 17's wifi APEX (`service-wifi.jar`) has no Samsung sharing path any more, only AOSP HalDeviceManager logic, so the
+  HAL combination is the only way.
+- Fix (vendor policy, compiled like 9b, written from TWRP; files in `sepolicy_full_mapping_fix/`):
+  1. **All restorable mappings**: of the 626 `*_31_0` types the S10 vendor uses but the donor mapping lacks, 489 still exist
+     as platform types -> `(typeattributeset X_31_0 (X))` for each (`mapping_restore.cil`; 11 gone, 126 declared in vendor).
+     Rules printed by magiskpolicy: 94638 -> 99476. Includes lpm, exported_wifi_prop, remotedisplay (Smart View mirroring).
+  2. `wifi_sharing_rules.cil`: `(allow macloader exported_wifi_prop (property_service (set)))`, `(allow macloader
+     exported_wifi_prop (file (read getattr map open)))`, `(allow hal_wifi_default exported_wifi_prop (file (read getattr map open)))`.
+- Result: `wifisharing chip mode`, `availableModes=[{id=3 ... {STA}+{AP} ...}]`; `cmd wifi start-softap` with Wi-Fi
+  connected: STA stays connected, `swlan0` UP with 172.17.x.x, dnsmasq runs (needs the close_range kernel, 8).
+- Lesson: on a port, check `dmesg`/logcat for "Access denied finding property" and "PROP_ERROR_PERMISSION_DENIED" in vendor
+  daemons, and compare `vendor_sepolicy.cil`'s `*_31_0` names against the platform `mapping/<ver>.cil`; missing mappings
+  silently disable whole groups of stock vendor rules (no avc denials for things that are simply never allowed... they do
+  show, but are drowned by other spam).
 - `/efs/lpm/lpm_info.log` shows lpm's last good runs on 2026-11-17 (before YuROM).
 - `xgsi-ueventd.sh` exiting 1 in charger mode is unrelated (it only chmods nodes from vendor ueventd.rc).
 

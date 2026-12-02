@@ -1207,6 +1207,23 @@ Call recording / Live translate missing on r7: same as R34 - YuROM does not moun
 The SWC `cscfeature.xml` on optics (decode with `omc_fix/omc_codec.py`) still has `CscFeature_VoiceCall_ConfigRecording = RecordingAllowed`
 and `ConfigOpStyleForLiveTranslate`. Re-apply the R34 fix on the r7 vendor (fstab lines + `09-yurom-omc-prism.rc`) and reinstall `omc_region_fix`.
 
+**Separate bug: long-press power = system_server crash (soft reboot: black, then the boot logo).**
+`/data/system/dropbox/system_server_crash@*.txt`: `IllegalArgumentException: Unknown package: com.samsung.android.bixby.agent`
+at `BixbyService.startService` <- `PhoneWindowManager.powerLongPress`. The side key was set to "Wake Bixby"
+(`settings get global function_key_config_longpress_selected_item` = `long_press_wake_bixby`, `function_key_config_longpress_type` = 0,
+`power_button_long_press` = 101 = Samsung side-key mode), and YuROM ships no Bixby, so the lookup throws on the android.ui thread.
+In services.jar `KeyCustomizationInfoManager.getSideKeyLongInfoFromGlobalSetting`: type 0 = `wakeBixby`, 1 = `globalAction` (power menu),
+2 = `aiAgentApp`. Fix:
+```
+settings put global function_key_config_longpress_type 1
+settings put global function_key_config_longpress_selected_item long_press_power_off
+settings put global power_button_long_press 1     # AOSP "global actions": skips the Bixby path entirely
+```
+Don't test with `input keyevent --longpress KEYCODE_POWER` before the new values are loaded: it crashed system_server again,
+and that restart also killed a nohup'd root copy (relaunch long jobs with `setsid nohup ... </dev/null &`).
+Other entries in dropbox today: SmartCapture ANR "Input dispatching timed out" (the frozen screenshot bar; no stack captured),
+camera ANR and `com.samsung.faceservice` native crashes (Data Abort) - retest after the SD card is out.
+
 Document scan in r7 is not a separate mode: `additional_scene_document_scan=1` in the camera prefs = point at a page and tap the yellow "Scan" button.
 
 After the upgrade the **lock screen wallpaper went black** (wallpaper_info.xml still had the entry, but `/data/system/users/0/wallpaper_lock_images`

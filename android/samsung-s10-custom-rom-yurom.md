@@ -1017,7 +1017,38 @@ read **`/proc/last_kmsg`** (also readable from TWRP). lpm's own lines (`!@` pref
 `graphics_device`**. (setools 4.4 cannot read Android 17's policy; magiskpolicy can.) Fix = Magisk module
 `lpm_charger_fix` with `sepolicy.rule`: `allow lpm graphics_device chr_file { ioctl read write getattr open map }` and
 `dir { search getattr read open }`. Magisk loads module SELinux rules in magiskinit from the preinit dir, which works in
-charger mode too. (Test pending at time of writing.)
+charger mode too. **WRONG, see 9b: Magisk does nothing in charger mode.**
+
+### 9b. The real off-charging fix (verified 2026-12-02): the donor's SELinux mapping drops the S10's lpm rules
+- **Magisk 31 aborts in charger mode by design** (`native/src/init/init.rs`: "Charger (off-mode charging) must abort before
+  any normal-boot path" -> `recovery_or_charger()`), so module `sepolicy.rule`s AND boot-ramdisk `overlay.d/*.rc` scripts
+  never run there. Anything charger-related must be in the ROM itself (vendor/system policy, rc files) or the kernel.
+- The S10's own `vendor_sepolicy.cil` already has `(allow lpm_31_0 graphics_device_31_0 (chr_file (... open ...)))`.
+  Vendor policy uses versioned names; the platform's `mapping/31.0.cil` must contain `(typeattributeset lpm_31_0 (lpm))`.
+  The donor (Android 17) mapping maps `graphics_device_31_0` but **not `lpm_31_0`**, so all 67 S10 vendor rules for lpm
+  were dead. Same for 626 of the 1864 versioned types the S10 vendor uses (e.g. `remotedisplay_31_0` 145 rules,
+  `oneseg_mw`, `sem`, `secure_storage`, `at_distributor` ...): a ROM-wide porting gap to report.
+- Fix: append `(typeattributeset lpm_31_0 (lpm))` to `/vendor/etc/selinux/vendor_sepolicy.cil` and rebuild
+  `/vendor/etc/selinux/precompiled_sepolicy` (init uses the precompiled file while the plat/system_ext/product sha256
+  files match, in every boot mode). Compile on the phone with its own secilc, exactly like init:
+  ```
+  /system/bin/secilc /system/etc/selinux/plat_sepolicy.cil -m -M true -G -N -c 31 \
+    /system/etc/selinux/mapping/31.0.cil /system/etc/selinux/mapping/31.0.compat.cil \
+    /system_ext/etc/selinux/system_ext_sepolicy.cil /system_ext/etc/selinux/mapping/31.0.cil \
+    /product/etc/selinux/product_sepolicy.cil /vendor/etc/selinux/plat_pub_versioned.cil <vendor cil> \
+    -o out.pol -f /sys/fs/selinux/null
+  ```
+  Proof first: compiling the unchanged inputs gave the same size and the identical rule set as the dev's precompiled file
+  (`magiskpolicy --load <pol> --print-rules | sort`, 94638 rules, 0 diff). After the change the only difference is
+  `type lpm { domain coredomain lpm_31_0 }`.
+- `/vendor` will not remount rw from Android here; write it from TWRP: `mount -t ext4 -o rw /dev/block/by-name/vendor /mnt/v`,
+  `cat new > /mnt/v/etc/selinux/...` (cat keeps label/mode), check sha256. Originals: `phone_backup/vendor_selinux_before_lpmfix/`,
+  new files: `sepolicy_lpm_fix/`. Result: bolt -> battery animation with %, screen times out, unplug -> powers off.
+- The vendor's own `/vendor/overlay/SoftapOverlay` (S10 values) is the right hotspot RRO; the donor's
+  `/product/overlay/SoftapOverlay(QC)` (bridged AP, 6 GHz, OWE, SAE) was hidden with module `softap_s10_fix`
+  (`.replace`) -> hotspot starts in ~5 s instead of ~15 s. Still open: Wi-Fi sharing (S10 legacy wifi HAL 1.0 reports
+  mode0 {STA}{P2P|NAN} and mode1 {AP}, so HalDeviceManager tears STA down: `HalDevMgr: currentModeId=0, requestModeId=1`).
+- Modules `lpm_charger_fix` and the boot `overlay.d/lpm_fix.rc` are useless (Magisk) and can be removed.
 - `/efs/lpm/lpm_info.log` shows lpm's last good runs on 2026-11-17 (before YuROM).
 - `xgsi-ueventd.sh` exiting 1 in charger mode is unrelated (it only chmods nodes from vendor ueventd.rc).
 

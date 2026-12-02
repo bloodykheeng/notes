@@ -1255,6 +1255,38 @@ Document scan in r7 is not a separate mode: `additional_scene_document_scan=1` i
 After the upgrade the **lock screen wallpaper went black** (wallpaper_info.xml still had the entry, but `/data/system/users/0/wallpaper_lock_images`
 was empty); the home wallpaper survived. Fix: set it again (Gallery > image > Set as wallpaper > Lock screen > Done).
 
+### 16. Three apps that detect root / a modified OS (Cafe Javas, myMTN, MTN MoMo) (2026-12-02)
+
+Apps (owner's own, on the owner's own rooted phone): Cafe Javas `com.cafejavas` (v1.4.9 / 234, targetSdk 36),
+myMTN `com.mtn1app` (v3.1.5 / 11796, Comviva WebAxn / `com.comviva.webaxn.ui.WebAxnActivity`),
+MTN MoMo `mtnft.momo.consumer` (v3.6.6 / 59, React Native, native `libmtnft_momo_consumer.so`). All three from Play (`installerPackageName=com.android.vending`).
+
+**First rule out boot-state props** — on r7 they already read clean, so none of the three fails on them:
+`ro.boot.verifiedbootstate=green`, `ro.boot.flash.locked=1`, `ro.boot.warranty_bit=0`, `ro.secure=1`, SELinux Enforcing, `release-keys`,
+fingerprint `samsung/beyond1ltexx/beyond1:17/.../S942BXXU4ZZH6:user/release-keys`. (That fingerprint is **not** a Google-certified build, so the Play Integrity DEVICE verdict will still fail even though the props look stock — relevant to MoMo below.)
+
+**Diagnosis method:** `am force-stop` + `monkey -p <pkg> -c android.intent.category.LAUNCHER 1`, wait ~10 s, then
+`adb exec-out screencap -p > shot.png` (NOT `screencap /sdcard/..` + pull — Git Bash rewrites `/sdcard` into `C:/Program Files/Git/sdcard`) and
+`adb logcat -d`. The on-screen dialog is the real evidence; logcat gives the mechanism. Each app fails differently:
+- **Cafe Javas** — reaches MainActivity, modal **"Security Warning — Developer Options are enabled on this device. Please turn off Developer Options to continue."** Already on the DenyList and `Magisk: zygisk64: [com.cafejavas] is on the denylist`, so its *root* check passes; this is a plain `Settings.Global.development_settings_enabled` read (=1 here). DenyList / Shamiko / PIF cannot touch it.
+- **myMTN** — reaches WebAxn, full-screen red X **"...unable to access MyMTN App... because it's operating system was tampered with..."** + Exit. A root/tamper check.
+- **MTN MoMo** — worst: process starts, native lib + React Native init, then **kills itself with `SIG: 9`** (`I/Process: Sending signal. PID: ... SIG: 9` → `Process ... died` → `Zygote: exited due to signal 9`) before drawing anything. Native anti-tamper (the lib probes `ro.boot.serialno`, `qemu.*`, rockchip props = emulator/root detection).
+
+**One change made — add all three to the Magisk DenyList (main process), same as Cafe Javas:**
+`adb shell su -c magisk --denylist add com.mtn1app` / `... mtnft.momo.consumer` (enforcement already ON: sqlite `denylist=1`, `zygisk=1`).
+Note: run each `magisk --denylist` as its own `su -c` call — chaining several in one `su -c '...; ...'` made the later ones print "Root is required". `su -c id` = `uid=0 ... context=u:r:magisk:s0`. List back with `magisk --denylist ls` (`pkg|pkg` per row). Applies on next fork, so `am force-stop` + relaunch is enough; no reboot needed.
+
+**Result (retested immediately):**
+- **myMTN → effectively fixed.** Tamper screen gone; now only **"Information — Unable to connect. Check the network settings used."** That is connectivity, not root (telco apps often need MTN mobile data / SIM for first login, not Wi-Fi). Test on MTN data.
+- **MTN MoMo → progressed, not fixed.** No more silent `SIG 9`; it now reaches MainActivity, loads **`com.google.android.gms`** (BoundBroker telemetry, PackageInfo gms), then shows its own dialog **"Device is not secure. Please use a Secure device."** Reaching UI → querying GMS → rejecting = a **Play Integrity** DEVICE-verdict failure (expected: non-Google-certified fingerprint + custom ROM), not a local `su` check DenyList can hide.
+- **Cafe Javas → unchanged** (dev-options vector, as predicted).
+
+**Next single steps (install ONE, reboot, user tests, per standing rule):**
+1. **MoMo** — Play Integrity Fix (use a *maintained* fork; chiteroman's is archived — e.g. osm0sis `PlayIntegrityFork` / `PlayIntegrityFix` by assembleDebug). Spoofs a certified fingerprint so GMS returns DEVICE integrity pass. If "Device is not secure" is also a Zygisk-visible check, add **Shamiko** (then set DenyList **enforce OFF**, keep the list as Shamiko's hide-list).
+2. **Cafe Javas** — not a root problem: needs the dev-options read to return 0 for those apps only. Options: LSPosed + a "Hide Developer Options" module scoped to the 3 apps (keeps dev options ON so USB debugging/our ADB survive), or as a stopgap toggle Developer options off (also kills ADB). Do not globally disable dev options while we still need ADB.
+
+Online research (XDA "Hide Magisk Root / Play Integrity", thecustomrom 2026 guide, PlayIntegrityFix/safetynet-fix repos): standard escalation for banking apps on custom ROMs is DenyList → Shamiko (+enforce off) → Play Integrity Fix → hide/rename the Magisk app. "Device rooted" = local (DenyList/Shamiko), "Device not secure / integrity" = Google server verdict (PIF; Shamiko alone does nothing for it). No app-specific thread exists for these three UG packages; the generic path applies.
+
 ## Galaxy Store apps that do work
 
 Good Lock + NavStar install from Galaxy Store, so the store does serve some apps to "S10 + Android 17". Photo Editor, Studio and the language packs it does not. Careful: "compass" apps found by web search are third-party (one had ads and a paywall; `com.ais.compassone.galaxy` is region-locked). **Samsung's compass lives in the Tools edge panel** (Edge panels themselves are in One UI Home here); YuROM leaves out other firmware-only apps by design (INSTALLATION_EN.md: "Quick Share, Routines, Edge panels and similar are not included"). `pm list packages` has no edge/cocktail package at all. ExtremeROM shipped them. They need platform signing, so sideloaded APKs usually fail. Ask the dev to include them.

@@ -1187,6 +1187,8 @@ boot = ours `a74b5c10...`, dtb/dtbo unchanged. First boot ~65 s, all apps/data/W
 modules kept. Checked live: SmartCapture 6.2.45.2, `com.yurom.updater`, MAX86915 HRM sensors, our kernel (`root@bloodykheeng` in /proc/version),
 `sec_location`, Samsung Tools, live policy (`magiskpolicy --load /sys/fs/selinux/policy --print-rules`) has the lpm rules and
 `allow macloader exported_wifi_prop property_service { set }`. r7 no longer ships `/product/overlay/SoftapOverlay(QC)`, so `softap_s10_fix` is obsolete.
+After the upgrade the **lock screen wallpaper went black** (wallpaper_info.xml still had the entry, but `/data/system/users/0/wallpaper_lock_images`
+was empty); the home wallpaper survived. Fix: set it again (Gallery > image > Set as wallpaper > Lock screen > Done).
 
 ## Galaxy Store apps that do work
 

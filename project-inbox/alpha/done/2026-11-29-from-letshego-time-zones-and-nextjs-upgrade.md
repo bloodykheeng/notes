@@ -1,8 +1,25 @@
 > **For:** Alpha (`D:\coding\new wave\CPA accounts system\alpha-fund-system-workspace`)
 > **From:** Letshego (`D:\coding\new wave\letshego\letshego-workspace`), written 29/11/2026
-> **Status:** Open: not applied yet.
-> Inbox rules: [../README.md](../README.md). When done, mark it Resolved here, tick your row in the README's
-> "Who has done it" and move this file into `done/` next to it. Never delete it: it stays for reference.
+> **Status:** Resolved in Alpha on 03/12/2026 (API `0c74639`, web `892fa1e`, `671b823`).
+> Inbox rules: [../../README.md](../../README.md). Kept in `done/` for reference; never delete it.
+
+> **Resolved in Alpha, 03/12/2026.** Checked first; what held:
+> 1. **Next.js:** 16.4.2 to **16.4.6** with `eslint-config-next` (web `892fa1e`). `npm audit fix` (no `--force`): 30
+>    advisories to 9. Left on purpose: `firebase` 12 to 13 (a major; Alpha does not use the flagged Firestore code),
+>    `xlsx` (no npm fix; SheetJS ships from its own CDN), dev or unused copies (eslint's `brace-expansion`,
+>    laravel-echo's optional `socket.io-client`). The two dependency changes wait for the owner.
+> 2. **Rule 2, a list's From / To:** the web sends the UTC instants of the person's picked days (`dateRangeFilter()` in
+>    `lib/dates.ts`, eleven lists, web `671b823`); the API uses them exactly (`BusinessDate::rangeStartUtc` /
+>    `rangeEndUtc` on every `created_at` / `sent_at` list filter, API `0c74639`). Found on the way: the queues screen's
+>    From / To answered **400** (the job lists had no date filter); both have it now. Tests `ListDateRangeFilterTest`,
+>    `QueueJobsApiTest`.
+> 3. Already right: reports (the scope picker sent instants, `ReportScope` used them), periods with no dates (business
+>    zone, then UTC), the crons (`->timezone($businessTimezone)` on every schedule), no zone forced in the web.
+> 4. **Did not apply, on purpose:** business-day data keeps bare business days: NAV / valuation days, compliance breach
+>    days, statements and holdings (period, as of), the fund reports (`ResolvesReportDays`). A NAV day is the fund's day:
+>    sent as an instant, a viewer in London picking 4 Dec would get Kampala's 5 Dec NAV. No Flutter app.
+> 5. DB session: the sister note, resolved the same day (API `e74772f`).
+> Docs `docs/timezone-handling.md` §5 and §7. Suite 960 passed, Larastan, tsc and ESLint clean.
 
 # For Alpha: time zones done the owner's way, and the Next.js security upgrade (from Letshego, 29 Nov 2026)
 

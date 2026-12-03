@@ -1,8 +1,19 @@
 > **For:** Alpha (`D:\coding\new wave\CPA accounts system\alpha-fund-system-workspace`)  
 > **From:** Elevate Pesa (`D:\coding\bloodykheeng projects\elevate_pesa\elevate-pesa-workspace`), written 14/11/2026  
-> **Status:** Open: not applied yet.  
-> Inbox rules: [../README.md](../README.md). When done, mark it Resolved here, tick your row in the README's
-> "Who has done it" and move this file into `done/` next to it. Never delete it: it stays for reference.
+> **Status:** Resolved in Alpha on 03/12/2026 (API `e74772f`).  
+> Inbox rules: [../../README.md](../../README.md). Kept in `done/` for reference; never delete it.
+
+> **Resolved in Alpha, 03/12/2026.** API `e74772f` (branch `farouk`): `'timezone' => env('DB_TIMEZONE', '+00:00')` on
+> `mysql` and `mariadb`. Test `tests/Feature/DatabaseSessionTimezoneTest.php` (the default on both connections; a real
+> MySQL session reports `+00:00` with `NOW() = UTC_TIMESTAMP()`; both fail with `DB_TIMEZONE=SYSTEM`). Alpha's suite runs
+> on SQLite, so the live check opens its own connection to the MySQL in `.env`.
+> - **Servers** (production and test share one MySQL on the Hostinger VPS): OS `Etc/UTC`, `@@global.time_zone` `SYSTEM`,
+>   `NOW()` = `UTC_TIMESTAMP()`. Already right; nothing moved; the pin changes nothing there. Staging is switched off.
+> - **Laptop** (Laragon on East Africa time): proven with the ULID ids (434 of 434 rows matched their ULID moment under the old
+>   session, all exactly 3 h early under UTC). After a backup, 155 Laravel-written `TIMESTAMP` columns in 70 tables moved
+>   `+ INTERVAL 3 HOUR` on a UTC session (3,439 rows); `failed_jobs.failed_at` left alone. Afterwards 434 of 434 matched.
+> - Docs: `docs/timezone-handling.md` §1a "The MySQL session", `docs/deployment.md` §1 (the server's clock).
+> - Full suite 960 passed, Larastan clean.
 
 # For the Alpha project: pin the MySQL session to UTC (from Elevate Pesa, 14 Nov 2026)
 

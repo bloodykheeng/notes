@@ -57,8 +57,6 @@ Every note starts with a header block:
 | GiftNest | [2026-11-15 Found while copying the foundation (numbers "highest + 1" and more)](giftnest/2026-11-15-from-kheengz-found-while-copying-the-foundation.md) | Kheengz |
 | GiftNest | [2026-11-16 Letshego shares the joingiftnest.com server; the MySQL session](giftnest/2026-11-16-from-letshego-shared-server-and-mysql-session.md) | Letshego |
 | GiftNest | [2026-11-29 Time zones and the Next.js upgrade](giftnest/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
-| Alpha | [2026-11-14 MySQL session pinned to UTC](alpha/2026-11-14-from-elevate-pesa-mysql-utc-session-pin.md) | Elevate Pesa |
-| Alpha | [2026-11-29 Time zones and the Next.js upgrade](alpha/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
 | NICE | [2026-11-29 Time zones and the Next.js upgrade](nice/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
 | MRDRS | [2026-11-29 Time zones and the Next.js upgrade](mrdrs/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
 | Elevate Pesa | [2026-11-29 Time zones and the Next.js upgrade](elevate-pesa/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
@@ -68,6 +66,8 @@ Every note starts with a header block:
 | For | Note | From | Resolved |
 | --- | --- | --- | --- |
 | Alpha | [2026-11-05 Reference numbers: UTC month, a deleted newest number reused](alpha/done/2026-11-05-from-nice-reference-numbers.md) | NICE | 12/11/2026 |
+| Alpha | [2026-11-14 MySQL session pinned to UTC](alpha/done/2026-11-14-from-elevate-pesa-mysql-utc-session-pin.md) | Elevate Pesa | 03/12/2026 |
+| Alpha | [2026-11-29 Time zones and the Next.js upgrade](alpha/done/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego | 03/12/2026 |
 | Letshego | [2026-11-12 Numbers reused after a delete, crash screens, sign-out in every tab](letshego/done/2026-11-12-from-alpha-numbers-loading-crashes.md) | Alpha | 16/11/2026 |
 | Letshego | [2026-11-14 MySQL session pinned to UTC](letshego/done/2026-11-14-from-elevate-pesa-mysql-utc-session-pin.md) | Elevate Pesa | 16/11/2026 |
 
@@ -84,14 +84,14 @@ recorded why not); a row is never deleted.
 | 2026-11-12 Lessons from Alpha (numbers, screens, Google) | SDS | | | |
 | 2026-11-12 Lessons from Alpha (numbers, screens, Google) | GiftNest | | | |
 | 2026-11-12 Lessons from Alpha (numbers, screens, Google) | Letshego | 16/11/2026 | API c95e8cc, 6f6c018; web 7c7e205, 5d9b502 | the two-series-same-stem test (Letshego has one numbered series) |
-| 2026-11-14 MySQL session pinned to UTC | Alpha | | | |
+| 2026-11-14 MySQL session pinned to UTC | Alpha | 03/12/2026 | API e74772f (pin + test; laptop rows moved +3h) | servers already on UTC: nothing moved |
 | 2026-11-14 MySQL session pinned to UTC | SDS | | | |
 | 2026-11-14 MySQL session pinned to UTC | Letshego | 16/11/2026 | API 7331b54 (`config/database.php`) | |
 | 2026-11-15 Found while copying the foundation (from Kheengz) | GiftNest | | | |
 | 2026-11-16 Shared server and MySQL session (from Letshego) | GiftNest | | | |
 | 2026-11-29 Time zones and the Next.js upgrade | MRDRS | | | |
 | 2026-11-29 Time zones and the Next.js upgrade | NICE | | | |
-| 2026-11-29 Time zones and the Next.js upgrade | Alpha | | | |
+| 2026-11-29 Time zones and the Next.js upgrade | Alpha | 03/12/2026 | API 0c74639, web 892fa1e (Next 16.4.6), 671b823 | business-day data (NAV, breaches, statements, fund reports) kept on business days; firebase 13 and xlsx wait for the owner |
 | 2026-11-29 Time zones and the Next.js upgrade | SDS | | | |
 | 2026-11-29 Time zones and the Next.js upgrade | GiftNest | | | |
 | 2026-11-29 Time zones and the Next.js upgrade | Elevate Pesa | | | |

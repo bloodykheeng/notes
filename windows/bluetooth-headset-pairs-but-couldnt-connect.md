@@ -48,14 +48,17 @@ The earbuds were connected to both the laptop and the phone (oraimo dual-device 
 - **Cause:** a **Rainmeter visualizer skin** (`Plugin=AudioLevel`, `Port=Output`). It keeps an **ACTIVE audio session on the default output at peak 0.000**, a silent stream. To the earbuds, the laptop is always "playing", so they never switch to the phone.
 - **What triggers it:** any pause on the phone. The phone log shows `btif_a2dp_on_suspended` / `A2dpStateMachine: stopped playing`. One example is opening the WhatsApp status editor, which plays the video muted. The earbuds then fall back to the laptop's silent stream and stay there when the phone starts again.
 - **Finding it:** enumerate WASAPI sessions per render endpoint with `IAudioSessionManager2` + `IAudioSessionControl2` (state, pid) + `IAudioMeterInformation` (peak), via PowerShell `Add-Type`. A session that is ACTIVE at peak 0 is a "false playing".
-- **Fix (our own):** `C:\Users\bk\Scripts\visualizer-auto.ps1`.
-  - Every second it checks for any non-Rainmeter session that is ACTIVE with peak > 0.0005.
-  - When there is one, it runs `Rainmeter.exe !ActivateConfig "Inside Dream\Visualizer" "Visualizer.ini"`. After 8 s of silence it runs `!DeactivateConfig`.
-  - Unloading the skin releases the stream (the session goes Inactive), so the earbuds are free for the phone.
-  - It runs hidden at logon from a Startup shortcut, `Visualizer auto (Rainmeter).lnk`, with a single-instance mutex. Log: `%TEMP%\visualizer-auto.log`. Test with `-Once`.
+- **Real fix: Rainmeter 5.0** (tested with 5.0.0.5363 RC2, 15 Nov 2026, [GitHub releases](https://github.com/rainmeter/rainmeter/releases)). Rainmeter 4.5.28 (latest stable) has the bug.
+  - Upstream it's [rainmeter#290](https://github.com/rainmeter/rainmeter/issues/290) ("Visualizer (Plugin=AudioLevel) prevents automatic sleep with USB Speakers"). `powercfg /requests` showed "An audio stream is currently in use" there. It was fixed in the 5.0 pre-release (Sept 2026).
+  - In commit `2a90c1a4` (June 2026) AudioLevel became a built-in measure, `Library/MeasureAudioLevel.cpp`. It does event-driven `AUDCLNT_STREAMFLAGS_LOOPBACK` capture only. Old skins with `Measure=Plugin`/`Plugin=AudioLevel` keep working.
+  - 5.0 also adds `OnAudioStartAction` / `OnAudioEndAction` options.
+  - **Trap when testing:** on 5.0 the session list *still* shows Rainmeter as ACTIVE at peak 0. That's its loopback capture session, which the source itself excludes from "playback". Check `powercfg /requests` (elevated) instead. On 5.0 it showed no audio stream with the visualizer loaded.
+  - User-tested 2026-12-03: TikTok, the WhatsApp status editor, and switching laptop YouTube ↔ phone all work. Each switch takes a few seconds, which is normal (the previous source has to suspend first).
+  - Install: `Rainmeter-5.0.0.5363-RC2.exe /S /RESTART=1` (elevated). Skins and settings are kept. Signed by SignPath Foundation, and the SHA-256 matched the release asset digest.
+- **Stopgap we used before 5.0** (now removed): a PowerShell watcher that ran `!ActivateConfig` for the visualizer only while another session was ACTIVE with peak > 0.0005, and `!DeactivateConfig` after 2 s of silence. Unloading the skin released the 4.5 stream.
 - **How the earbuds switch (seen in the phone log, 2026-12-03 22:02):** when the second device starts playing, the earbuds send AVRCP **PAUSE** to the first one (`MediaSessionService: dispatchMediaKeyEvent pkg=com.android.bluetooth KEYCODE_MEDIA_PAUSE`). They switch only once the first device's A2DP stream really suspends. Two ways that fails:
   - **TikTok ignores it.** Android sends the pause to the last app with a media session (YouTube Music), not TikTok. So the phone keeps streaming and the laptop never gets a turn.
-  - **The laptop releases too late.** Chrome pauses YouTube, but the stream (plus the visualizer) stayed open. By the time it closed, the phone had already "started", so the earbuds missed the switch. Pause and play on the phone fixes it. The watcher idle time was cut from 8 s to 2 s for this reason.
+  - **The laptop releases too late.** Chrome pauses YouTube, but the stream (plus the visualizer) stayed open. By the time it closed, the phone had already "started", so the earbuds missed the switch. Pause and play on the phone fixes it. (Seen on 4.5 with the stopgap. On 5.0 the switch just takes a few seconds.)
 - Also check the phone's Bluetooth music volume. It was 5/49, and these earbuds don't support AVRCP absolute volume, so the phone volume is all you get.
 
 ## Traps on the way

@@ -1394,6 +1394,18 @@ Integrity Box, Tricky Store. Result: AP 42 °C, battery 39 °C, thermal status 1
   - It repeats occasionally when NetworkMonitor re-evaluates (signal dips, roaming). Two things make it slower: the weak 5 GHz signal (a 5046 ms DNS probe = one dropped packet + the 5 s retry) and ~141 ms ping to AdGuard.
   - Check: `dumpsys connectivity | grep NetworkAgentInfo` shows `VALIDATED` and `ValidatedPrivateDnsAddresses: [94.140.15.15,94.140.14.14]`.
   - Options: leave it (chosen 2026-12-03, it's cosmetic); better signal (closer to the router or 2.4 GHz); or Private DNS = Automatic, which stops the warning but drops the ad-blocking.
+  - **Later the same evening it fired 21× in ~10 min (`event=PRIVATE_DNS_BROKEN`), so it was measured properly. The internet is fine; the phone's 5 GHz link is the weak point:**
+
+    | Same router, same AP (`NWT_5G`, ch 136 / 5680 MHz) | Laptop | S10 (lying next to it on USB) |
+    | --- | --- | --- |
+    | Signal | 81 %, 351/234 Mbps | −73…−77 dBm, 65 Mbps |
+    | Ping router ×10 | 0 % loss, 1.7 ms | 0 % loss, **56 ms** avg (`ping -I wlan0`) |
+    | Ping AdGuard 94.140.14.14 ×10 | 0 % loss, 59 ms | **90 % loss** |
+
+    - `SemWifiLinkQualityMonitor: Link stat ... Invalid`, `isUsable: false`, `ConnectivityService: [100 WIFI] validation failed`.
+    - Android then makes **mobile data the default** (`Active default network: 108`). With no data bundle that shows `SIGN_IN` (captive portal) notifications for mobile data too.
+    - Strict-mode lookup of `dns.adguard-dns.com`: the A query times out (10 s) and only AAAA comes back (`2a10:50c0::ad1:ff`), but the router gives no IPv6 route, so DoT can't connect → `PROBE_PRIVDNS ... Unable to resolve host` → PRIVATE_DNS_BROKEN.
+    - Private DNS is only the messenger: with 90 % loss to the internet, plain DNS would fail too. Real fix: better Wi-Fi link (try the saved 2.4 GHz `NWT`, move the phone/router, check the phone's 5 GHz on a lower non-DFS channel 36-48). Similar reports: [NextDNS forum: Android picks an unreachable IPv6 server](https://help.nextdns.io/t/g9ykjrb/android-cant-connect-to-private-dns-service-sometimes), [PIA guide: weak signal / try another network](https://www.privateinternetaccess.com/blog/private-dns-server-cannot-be-accessed/).
 - KDE Connect not discovering the laptop: TCP 1716 works both ways and the firewall allows it; the router drops the UDP broadcast. Fix: phone app > ⋮ > *Add devices by IP*.
   Then the Windows side (25.04.2) deadlocked: `kdeconnectd` showed 0% CPU, ignored D-Bus, and left the phone's socket in CloseWait. It had 5 stale "Galaxy S10" trusted entries (one per app reinstall/ROM flash).
   Fix: `winget upgrade --id KDE.KDEConnect --source winget` (→ 26.08.2), then move `%LOCALAPPDATA%\kdeconnect` to a backup so a fresh one is created.
@@ -1472,6 +1484,10 @@ DHU limits and gotchas:
 - If you restart the head unit server, kill and restart the DHU too: the old process stays open on a dead link.
 - `desktop-head-unit.exe --usb` (USB accessory mode, the real car path) needs a WinUSB/libusb driver on the phone, which replaces the Samsung driver and breaks adb, so it wasn't tested. This means the car's USB handshake itself is still untested; the projection is.
 - The DHU window shows real chats/notifications: don't post screenshots of it unredacted.
+- **Gemini/voice heard nothing** until the **Google app** got the microphone: `com.google.android.googlequicksearchbox RECORD_AUDIO: granted=false` (Android Auto itself had it via its role). Gemini in the car runs through the Google app (`not opening mic early for auto, gemini micboost!`). Fix: Settings > Apps > Google > Permissions > Microphone > Allow while using. After that, the laptop mic works for Gemini.
+- Scrolling: the window acts as a touchscreen, so click-hold-drag; the mouse wheel does nothing. Android Auto also shortens lists while "driving"; console `restrict none` lifts that in the DHU.
+- Laptop launcher: Start menu > **"Android Auto car screen (test)"** → `C:\Users\bk\Scripts\android-auto-car-screen.ps1`. It checks adb, checks that port 5277 is listening on the phone, sets the forward and opens the DHU in its own console (type `restrict none`, `mic begin`, `day`/`night`).
+- Which apps show up: only apps built for Android Auto (media, messaging, navigation, plus the Car App Library categories: parking, charging, POI, weather…). On this phone: Maps, Spotify, YouTube Music, WhatsApp, Samsung Messages, Google/Gemini, Phone. List them with `cmd package query-services -a android.media.browse.MediaBrowserService` and `-a androidx.car.app.CarAppService`.
 
 **Removing:** Settings > Apps > Android Auto > Uninstall updates *first*, then remove the module (otherwise /data holds an update with no system base, which can stop boot). Recovery: hold Volume Down at boot = Magisk safe mode. Dev ask in #877: ship `AndroidAutoStubPrebuilt` in `/product/priv-app` again.
 ## Galaxy Store apps that do work

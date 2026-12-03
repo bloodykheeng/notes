@@ -192,6 +192,16 @@ right. Not after I remind you: if it is written here, you are expected to know i
 | --- | --- |
 | [vscode-tab-stopped-responding.md](claude-code/vscode-tab-stopped-responding.md) | "Claude Code stopped responding in this tab" / the 60 s start-up timeout: reading the logs (extension host unresponsive, event-loop stalls, MCP servers), checking RAM and the page file, and the fixes (shorter chats, free disk, dead MCP servers) |
 
+### laragon
+| Note | What it covers |
+| --- | --- |
+| [mysql-auto-backup-fills-disk.md](laragon/mysql-auto-backup-fills-disk.md) | C: filling up: Laragon's MySQL auto-backup (`BackupInterval=11`) never deletes old dumps (96 GB in a month, [#1413](https://github.com/leokhoa/laragon/issues/1413)) and every dump was silently incomplete (error 1449, missing view DEFINER, [#1627](https://github.com/leokhoa/laragon/issues/1627)); fixes: locked local DEFINER user, keep-newest-5 scheduled task |
+
+### windows
+| Note | What it covers |
+| --- | --- |
+| [screenshots-folder-slow-sort-by-month.md](windows/screenshots-folder-slow-sort-by-month.md) | Screenshots folder slow to open (7,149 files): sort into `YYYY\MM-Month` and a logon watcher task that files each new PrtSc screenshot automatically |
+
 ### other
 | Folder | Notes |
 | --- | --- |

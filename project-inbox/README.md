@@ -2,14 +2,21 @@
 
 One place for notes that one project's work found for another project ("Alpha has the same MySQL timezone bug",
 "Letshego should copy NICE's foreign-key rule"). Before 18/11/2026 these sat in `notes-for-<project>/` folders inside
-the project that wrote them, so nobody working in the other project saw them.
+the project that wrote them, so nobody working in the other project saw them. The last of those folders were moved
+here on 03/12/2026 (from Alpha, NICE, GiftNest and Kheengz).
+
+**Notes are never deleted.** A finished note moves into `done/` and stays there, so a later agent can read what was
+found, what was fixed and why, and not make the same mistake again.
 
 ## Layout
 
 ```
 project-inbox/
-  <receiving project>/            alpha, sds, letshego, nice, elevate-pesa, giftnest...
-    YYYY-MM-DD-from-<source project>-<topic>.md
+  README.md                       this file: rules, the open list, who has done what
+  <receiving project>/            alpha, sds, letshego, nice, elevate-pesa, giftnest, mrdrs...
+    YYYY-MM-DD-from-<source project>-<topic>.md      open: still to check and apply
+    done/
+      YYYY-MM-DD-from-<source project>-<topic>.md    resolved (or found not to apply), kept for reference
 ```
 
 Every note starts with a header block:
@@ -17,33 +24,52 @@ Every note starts with a header block:
 ```
 > **For:** <receiving project> (its folder on this laptop)
 > **From:** <source project> (its folder), written DD/MM/YYYY
-> **Status:** Open | Resolved in <project> on DD/MM/YYYY
+> **Status:** Open | Resolved in <project> on DD/MM/YYYY (commits) | Did not apply (why)
 ```
 
 ## When you are in the source project (writing a note)
 
-1. Check the other project's code read-only first, so the note says what is true there, not what you assume.
-2. Write it in `project-inbox/<receiving project>/`, with the header, the problem in one paragraph, the proof, the
-   checks to run, the fix, and the source project's files to copy from.
-3. Commit it to coding-notes.
+1. Check the other project's code read-only first, so the note says what is true there, not what you assume. Change
+   nothing in the other project.
+2. Write it in `project-inbox/<receiving project>/`, with the header, the problem in one paragraph, the proof (file and
+   line), the checks to run, the fix, the test that proves it, and the source project's files to copy from.
+3. Add it to **Open now** and add one row per receiving project to **Who has done it** below.
+4. Commit and push coding-notes. Never a `notes-for-<project>/` folder in a project.
 
 ## When you are in the receiving project (the user says "check coding-notes for lessons")
 
-1. Read `project-inbox/<this project>/`. For each open note: run its read-only checks first; apply only what holds.
-2. Mark it **Resolved** (date, commit, tests, what did not apply) at its top.
-3. **Tick this project's row in "Who has done it" below** (the date and the commit), so anyone can see which projects
-   have read and applied a note and which have not. The row stays as the record.
-4. Move the note into this project for history and reference (for example `docs/lessons-from-other-projects/`,
-   keeping the file name), and delete it from the inbox. Commit both repos.
+1. Read the open notes at the top of `project-inbox/<this project>/` (not `done/`). For each one: run its read-only
+   checks first; apply only what holds, with tests.
+2. Mark it **Resolved** at its top (date, commits, tests, what did not apply).
+3. **Tick this project's row in "Who has done it"** (the date and the commits). The row stays as the record.
+4. Move the note into `project-inbox/<this project>/done/` (keep the file name; `git mv`), take its line out of
+   **Open now** and add it to **Done**. Never delete a note.
+5. Commit and push coding-notes (and the project's own repos for the fix).
 
 ## Open now
 
 | For | Note | From |
 | --- | --- | --- |
-| Alpha | [2026-11-14 MySQL session pinned to UTC](alpha/2026-11-14-from-elevate-pesa-mysql-utc-session-pin.md) | Elevate Pesa |
+| SDS | [2026-11-12 Google sign-in, codes reused after a delete, loading and crash screens](sds/2026-11-12-from-alpha-google-sign-in-numbers-loading-crashes.md) (**critical:** anyone can sign in as any user; still open 03/12/2026) | Alpha |
 | SDS | [2026-11-14 MySQL session pinned to UTC](sds/2026-11-14-from-elevate-pesa-mysql-utc-session-pin.md) | Elevate Pesa |
-| Letshego | [2026-11-14 MySQL session pinned to UTC](letshego/2026-11-14-from-elevate-pesa-mysql-utc-session-pin.md) (already resolved there: move it into Letshego) | Elevate Pesa |
-| MRDRS, NICE, Alpha, SDS, GiftNest, Elevate Pesa | 2026-11-29 Time zones done the owner's way, and the Next.js security upgrade (one note in each project's folder: `<project>/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md`) | Letshego |
+| SDS | [2026-11-29 Time zones and the Next.js upgrade](sds/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
+| GiftNest | [2026-11-12 Money numbers in the wrong month and reused, loading and crash screens](giftnest/2026-11-12-from-alpha-numbers-loading-crashes.md) | Alpha |
+| GiftNest | [2026-11-15 Found while copying the foundation (numbers "highest + 1" and more)](giftnest/2026-11-15-from-kheengz-found-while-copying-the-foundation.md) | Kheengz |
+| GiftNest | [2026-11-16 Letshego shares the joingiftnest.com server; the MySQL session](giftnest/2026-11-16-from-letshego-shared-server-and-mysql-session.md) | Letshego |
+| GiftNest | [2026-11-29 Time zones and the Next.js upgrade](giftnest/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
+| Alpha | [2026-11-14 MySQL session pinned to UTC](alpha/2026-11-14-from-elevate-pesa-mysql-utc-session-pin.md) | Elevate Pesa |
+| Alpha | [2026-11-29 Time zones and the Next.js upgrade](alpha/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
+| NICE | [2026-11-29 Time zones and the Next.js upgrade](nice/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
+| MRDRS | [2026-11-29 Time zones and the Next.js upgrade](mrdrs/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
+| Elevate Pesa | [2026-11-29 Time zones and the Next.js upgrade](elevate-pesa/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
+
+## Done (kept for reference)
+
+| For | Note | From | Resolved |
+| --- | --- | --- | --- |
+| Alpha | [2026-11-05 Reference numbers: UTC month, a deleted newest number reused](alpha/done/2026-11-05-from-nice-reference-numbers.md) | NICE | 12/11/2026 |
+| Letshego | [2026-11-12 Numbers reused after a delete, crash screens, sign-out in every tab](letshego/done/2026-11-12-from-alpha-numbers-loading-crashes.md) | Alpha | 16/11/2026 |
+| Letshego | [2026-11-14 MySQL session pinned to UTC](letshego/done/2026-11-14-from-elevate-pesa-mysql-utc-session-pin.md) | Elevate Pesa | 16/11/2026 |
 
 ## Who has done it
 
@@ -52,9 +78,17 @@ recorded why not); a row is never deleted.
 
 | Note | Project | Done (date) | Commit / what changed | What did not apply |
 | --- | --- | --- | --- | --- |
+| 2026-11-05 Reference numbers (from NICE) | Alpha | 12/11/2026 | API 781ce1f (`SerialCounter::take()`, `serial_counters`) | the date check (Alpha's casts differ) |
+| 2026-11-05 Reference numbers (from NICE) | Letshego | 16/11/2026 | API c95e8cc | the UTC month (already Kampala's) |
+| 2026-11-12 Lessons from Alpha (numbers, screens, Google) | Alpha | 12/11/2026 (the source) | API 781ce1f, 47780a0, 35e996c; web 6def517, eb047bf, 86dcda2 | |
+| 2026-11-12 Lessons from Alpha (numbers, screens, Google) | SDS | | | |
+| 2026-11-12 Lessons from Alpha (numbers, screens, Google) | GiftNest | | | |
+| 2026-11-12 Lessons from Alpha (numbers, screens, Google) | Letshego | 16/11/2026 | API c95e8cc, 6f6c018; web 7c7e205, 5d9b502 | the two-series-same-stem test (Letshego has one numbered series) |
 | 2026-11-14 MySQL session pinned to UTC | Alpha | | | |
 | 2026-11-14 MySQL session pinned to UTC | SDS | | | |
-| 2026-11-14 MySQL session pinned to UTC | Letshego | yes (pinned before the note) | `config/database.php` | |
+| 2026-11-14 MySQL session pinned to UTC | Letshego | 16/11/2026 | API 7331b54 (`config/database.php`) | |
+| 2026-11-15 Found while copying the foundation (from Kheengz) | GiftNest | | | |
+| 2026-11-16 Shared server and MySQL session (from Letshego) | GiftNest | | | |
 | 2026-11-29 Time zones and the Next.js upgrade | MRDRS | | | |
 | 2026-11-29 Time zones and the Next.js upgrade | NICE | | | |
 | 2026-11-29 Time zones and the Next.js upgrade | Alpha | | | |

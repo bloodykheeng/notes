@@ -47,11 +47,14 @@ Sibling playbooks: [deploy-with-an-ai-agent.md](deploy-with-an-ai-agent.md), and
 - **One report means every instance.** When I point at a problem on one screen, find and fix the same problem on
   every screen before answering ("hope it's not in other places").
 - **One project's lesson is checked in the others.** When a bug turns up while copying a pattern from another of my
-  projects, the agent writes that project a note (`<workspace>/notes-for-<project>/<topic>.md`: where in its code,
-  the effect, the fix used here, the test that proves it, any decision to make first) and changes nothing there. The
-  agent working on the other project verifies each point in its own code, searches best practice, fixes what holds,
-  then marks the note **Resolved** at the top (date, commits, what was decided, what did not apply) so the first
-  project's agent knows. NICE -> Alpha, 5 and 12 Nov 2026: the reference-number note found two real bugs.
+  projects, the agent writes that project a note in coding-notes
+  (`project-inbox/<project>/YYYY-MM-DD-from-<source>-<topic>.md`: where in its code, the effect, the fix used here,
+  the test that proves it, any decision to make first) and changes nothing there. The agent working on the other
+  project verifies each point in its own code, searches best practice, fixes what holds, marks the note **Resolved**
+  (date, commits, what was decided, what did not apply), ticks its row in the inbox README, and moves the note into
+  `project-inbox/<project>/done/`. Notes are never deleted: a later agent reads them and does not repeat the mistake. Full steps: [project-inbox/README.md](../project-inbox/README.md). NICE -> Alpha, 5 and 12 Nov 2026:
+  the reference-number note found two real bugs. (Before 18 Nov 2026 these notes sat in `notes-for-<project>/`
+  folders inside the writing project, where nobody in the other project saw them.)
 
 ## 2. Repos and folders
 

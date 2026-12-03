@@ -196,7 +196,7 @@ live `.env` to `/root/` before replacing it.
 - **Prove the whole path from outside with a script**: CORS preflight, sign-in step 1 and 2 (a bypass code read from
   the env file inside the script, never printed), a scoped list, logout; a WebSocket handshake with curl
   (`Upgrade: websocket` → 101).
-- **Found a problem in the neighbour?** Write it a note (`<its workspace>/notes-for-<project>/`), do not fix it from
+- **Found a problem in the neighbour?** Write it a note in coding-notes (`project-inbox/<project>/`), do not fix it from
   here (GiftNest: no MySQL UTC pin on a `Europe/London` box).
 
 ---

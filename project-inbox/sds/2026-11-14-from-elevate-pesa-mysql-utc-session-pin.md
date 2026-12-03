@@ -1,8 +1,8 @@
 > **For:** SDS (`D:\coding\new wave\mops sds\sds new\sds-mops-workspace`)  
 > **From:** Elevate Pesa (`D:\coding\bloodykheeng projects\elevate_pesa\elevate-pesa-workspace`), written 14/11/2026  
 > **Status:** Open: not applied yet.  
-> Inbox rules: [../README.md](../README.md). When done, move this file into the project (for history) and
-> delete it here.
+> Inbox rules: [../README.md](../README.md). When done, mark it Resolved here, tick your row in the README's
+> "Who has done it" and move this file into `done/` next to it. Never delete it: it stays for reference.
 
 # For the SDS project: pin the MySQL session to UTC (from Elevate Pesa, 14 Nov 2026)
 

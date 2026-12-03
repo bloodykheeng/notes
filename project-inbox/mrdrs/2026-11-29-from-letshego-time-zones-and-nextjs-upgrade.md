@@ -1,8 +1,8 @@
 > **For:** MRDRS (`D:\coding\new wave\mrdrs\mrdrs-workspace`)
 > **From:** Letshego (`D:\coding\new wave\letshego\letshego-workspace`), written 29/11/2026
 > **Status:** Open: not applied yet.
-> Inbox rules: [../README.md](../README.md). When done, tick your row in the README's "Who has done it", move this
-> file into the project (for history) and delete it here.
+> Inbox rules: [../README.md](../README.md). When done, mark it Resolved here, tick your row in the README's
+> "Who has done it" and move this file into `done/` next to it. Never delete it: it stays for reference.
 
 # For MRDRS: time zones done the owner's way, and the Next.js security upgrade (from Letshego, 29 Nov 2026)
 
@@ -77,5 +77,5 @@ take that.
 ## 5. When done
 
 Mark this file **Resolved** at the top (date, commits, tests, what did not apply), **tick your row in
-`project-inbox/README.md` ("Who has done it")**, then move this file into the project (`docs/lessons-from-other-projects/`)
-and delete it here. Commit both repos.
+`project-inbox/README.md` ("Who has done it")**, then move this file into `done/` in this
+folder, where it stays for reference (never delete it). Commit coding-notes.

@@ -1,8 +1,7 @@
 > **For:** Letshego (`D:\coding\new wave\letshego\letshego-workspace`)  
 > **From:** Elevate Pesa (`D:\coding\bloodykheeng projects\elevate_pesa\elevate-pesa-workspace`), written 14/11/2026  
-> **Status:** Resolved in Letshego on 16/11/2026 (see the note itself): only needs moving into the Letshego project for history.  
-> Inbox rules: [../README.md](../README.md). When done, move this file into the project (for history) and
-> delete it here.
+> **Status:** Resolved in Letshego on 16/11/2026 (see the note itself). Moved to `done/` on 03/12/2026.  
+> Inbox rules: [../../README.md](../../README.md). Kept in `done/` for reference; never delete it.
 
 # For the Letshego project: pin the MySQL session to UTC (from Elevate Pesa, 14 Nov 2026)
 

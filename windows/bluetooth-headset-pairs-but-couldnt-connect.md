@@ -41,6 +41,20 @@ Windows' own Bluetooth stack (`bth.inf`) had been updated (15 Nov 2026), but the
 
 Then reboot (Windows also installed KB5137006 and KB5132057 that day), remove the headset and pair it again. Afterwards it gets `Headphones (oraimo BoomPop Pro)`, `Headset (...)`, `Hands-Free`, and `Avrcp Transport` devnodes.
 
+## Then: dual-device mode, the phone gets no sound (Rainmeter visualizer)
+
+The earbuds were connected to both the laptop and the phone (oraimo dual-device mode). The phone showed them connected and active, and its A2DP stream was really running (`dumpsys media.audio_flinger`: the output thread was not in standby on `AUDIO_DEVICE_OUT_BLUETOOTH_A2DP`). But the earbuds played nothing from the phone.
+
+- **Cause:** a **Rainmeter visualizer skin** (`Plugin=AudioLevel`, `Port=Output`). It keeps an **ACTIVE audio session on the default output at peak 0.000**, a silent stream. To the earbuds, the laptop is always "playing", so they never switch to the phone.
+- **What triggers it:** any pause on the phone. The phone log shows `btif_a2dp_on_suspended` / `A2dpStateMachine: stopped playing`. One example is opening the WhatsApp status editor, which plays the video muted. The earbuds then fall back to the laptop's silent stream and stay there when the phone starts again.
+- **Finding it:** enumerate WASAPI sessions per render endpoint with `IAudioSessionManager2` + `IAudioSessionControl2` (state, pid) + `IAudioMeterInformation` (peak), via PowerShell `Add-Type`. A session that is ACTIVE at peak 0 is a "false playing".
+- **Fix (our own):** `C:\Users\bk\Scripts\visualizer-auto.ps1`.
+  - Every second it checks for any non-Rainmeter session that is ACTIVE with peak > 0.0005.
+  - When there is one, it runs `Rainmeter.exe !ActivateConfig "Inside Dream\Visualizer" "Visualizer.ini"`. After 8 s of silence it runs `!DeactivateConfig`.
+  - Unloading the skin releases the stream (the session goes Inactive), so the earbuds are free for the phone.
+  - It runs hidden at logon from a Startup shortcut, `Visualizer auto (Rainmeter).lnk`, with a single-instance mutex. Log: `%TEMP%\visualizer-auto.log`. Test with `-Once`.
+- Also check the phone's Bluetooth music volume. It was 5/49, and these earbuds don't support AVRCP absolute volume, so the phone volume is all you get.
+
 ## Traps on the way
 
 - **Two addresses.** Dual-mode earbuds show a classic address (audio) and a separate BLE address (used by Swift Pair and the vendor phone app). In my case `24:df:17:59:38:70` was classic and `24:df:17:f7:6a:1f` was BLE.

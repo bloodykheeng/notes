@@ -53,6 +53,9 @@ The earbuds were connected to both the laptop and the phone (oraimo dual-device 
   - When there is one, it runs `Rainmeter.exe !ActivateConfig "Inside Dream\Visualizer" "Visualizer.ini"`. After 8 s of silence it runs `!DeactivateConfig`.
   - Unloading the skin releases the stream (the session goes Inactive), so the earbuds are free for the phone.
   - It runs hidden at logon from a Startup shortcut, `Visualizer auto (Rainmeter).lnk`, with a single-instance mutex. Log: `%TEMP%\visualizer-auto.log`. Test with `-Once`.
+- **How the earbuds switch (seen in the phone log, 2026-12-03 22:02):** when the second device starts playing, the earbuds send AVRCP **PAUSE** to the first one (`MediaSessionService: dispatchMediaKeyEvent pkg=com.android.bluetooth KEYCODE_MEDIA_PAUSE`). They switch only once the first device's A2DP stream really suspends. Two ways that fails:
+  - **TikTok ignores it.** Android sends the pause to the last app with a media session (YouTube Music), not TikTok. So the phone keeps streaming and the laptop never gets a turn.
+  - **The laptop releases too late.** Chrome pauses YouTube, but the stream (plus the visualizer) stayed open. By the time it closed, the phone had already "started", so the earbuds missed the switch. Pause and play on the phone fixes it. The watcher idle time was cut from 8 s to 2 s for this reason.
 - Also check the phone's Bluetooth music volume. It was 5/49, and these earbuds don't support AVRCP absolute volume, so the phone volume is all you get.
 
 ## Traps on the way

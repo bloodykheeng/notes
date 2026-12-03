@@ -1457,7 +1457,21 @@ In Git Bash, `adb shell su -c 'a; b'` runs only `a` as root (`b` runs as shell, 
 - `codePath=/system/product/priv-app/AndroidAuto`, `pkgFlags=[SYSTEM …]`, `privateFlags=[… PRIVILEGED PRODUCT …]`, all privileged permissions `granted=true`, no crashes or privapp errors.
 - The Connection help warning is gone; only "Turn off USB debugging" is left, which is normal while debugging is on.
 - **Settings > Connected devices > Android Auto** entry appears.
-- Not tested with a car (none available).
+- No real car available, so it was **tested end to end on the laptop with Google's Desktop Head Unit (DHU)** (2026-12-03). Projection works: the car screen shows WhatsApp (Play aloud/Reply), Google Maps, Spotify, Phone, Settings. No crashes or privapp errors on the phone.
+
+**Testing Android Auto without a car (DHU on Windows):**
+1. Install the emulator from the existing Android SDK: `sdkmanager --install "extras;google;auto"` (v2.0, `desktop-head-unit-windows-x64_r02.0.zip`, 6.8 MB) → `%LOCALAPPDATA%\Android\Sdk\extras\google\auto\desktop-head-unit.exe`.
+   - Gotcha: `sdkmanager` says "Java version 17 or higher is required" with Oracle Java **26** (its version check misreads it). Use Android Studio's runtime: `$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"`.
+2. Phone: Settings > Connected devices > Android Auto > tap **Version** ~10× (developer mode) > **⋮ > Start head unit server** (listens on TCP 5277; check with `ss -ltn | grep 5277`).
+3. Laptop: `adb forward tcp:5277 tcp:5277`, then run it from its own folder: `desktop-head-unit.exe -c config\default_720p.ini` (the shipped `config\*.ini` files set resolution, touch/rotary, sensors). The log shows `connected` → `Verify returned: ok` (TLS) → the car screen opens.
+4. First run: the phone downloads Google TTS etc. and runs car setup. **Stay inside the setup screens.** Leaving them (e.g. to "Manage permissions") makes the phone send `ByeBye` and the DHU window closes.
+
+DHU limits and gotchas:
+- **DHU has no Bluetooth** (`BluetoothService: Not supported` in the binary). If setup asks to "turn on Bluetooth and pair", turn the phone's Bluetooth on yourself first, otherwise Continue does nothing.
+- Phone's "Connect wirelessly"/pick-a-laptop over Bluetooth never works with DHU; it is USB/adb only.
+- If you restart the head unit server, kill and restart the DHU too: the old process stays open on a dead link.
+- `desktop-head-unit.exe --usb` (USB accessory mode, the real car path) needs a WinUSB/libusb driver on the phone, which replaces the Samsung driver and breaks adb, so it wasn't tested. This means the car's USB handshake itself is still untested; the projection is.
+- The DHU window shows real chats/notifications: don't post screenshots of it unredacted.
 
 **Removing:** Settings > Apps > Android Auto > Uninstall updates *first*, then remove the module (otherwise /data holds an update with no system base, which can stop boot). Recovery: hold Volume Down at boot = Magisk safe mode. Dev ask in #877: ship `AndroidAutoStubPrebuilt` in `/product/priv-app` again.
 ## Galaxy Store apps that do work

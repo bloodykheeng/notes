@@ -1409,7 +1409,19 @@ In Git Bash, `adb shell su -c 'a; b'` runs only `a` as root (`b` runs as shell, 
 - **AutoPilot** (`webroot/common_scripts/autopilot.sh`, single instance with a lock dir; the second PID is its own subshell):
   - Polls `api.github.com/repos/MeowDump/Integrity-Box/contents/auto-pilot` every 30 min with busybox wget (`TLS certificate validation not implemented`) for "emergency markers".
   - `AutoPilot/emergency-monitor.log` grows about 600 lines/day (~2.5 MB/month, never trimmed).
-- **Leftovers from the kernel work:** `/data/local/tmp/mg` and `/data/local/tmp/r7boot` hold ~900 MB of old boot/kernel images, and `/data/local/tmp/call.log` is 41 MB.
+- **Leftovers from the kernel work (deleted 2026-12-03):** `/data/local/tmp/mg`, `/data/local/tmp/r7boot` (~860 MB of old boot/kernel images) and `call.log` (39 MB). `/data/local/tmp` went from ~1 GB to 147 MB.
+  - Before deleting I checked that no process had them open. Only `engmode_stub` holds a file there: its own `engmode_stub.log`, which was kept.
+  - No module or boot script references them.
+  - The running boot partition's sha256 (`a74b5c10…`) matches the PC copy `1_rom_firmware/R37_r7/images/r7_boot_magisk_closerange.img`.
+- **Verdict unchanged:** with Integrity Box + Tricky Store set up per the guide, still BASIC pass, DEVICE fail, STRONG fail.
+- **XDA [#871](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843387) edited 2026-12-03** with an "Update" block: the stock-ROM misdetection (skip/safemode/no `disablegms`), the AutoPilot log growth and its wget without TLS validation, and how to check and empty the log.
+
+**`com.samsung.faceservice` crashes (not face unlock):**
+- Samsung's Gallery face-detection worker (`FaceDetectionWorker` → `VZImageCropper.setImageByteBuf` → `libImageCropper.camera.samsung.so` → `TfLiteInterpreterGetInputTensor`) hits SIGSEGV (null pointer, fault addr 0x18) a few times a day. Dropbox kept 11 on 2026-12-02 and 1 on 2026-12-03.
+- The TFLite interpreter in `libtensorflowlite_c.2.16.1.camera.samsung.so` comes back null, so the model doesn't load on the Exynos 9820. This is the same class of limit as call screening: the donor firmware (S942B) expects newer NPU/AI support.
+- Effect: Gallery "People" face grouping may not work; the worker restarts.
+- Face unlock is a different service (`com.samsung.android.bio.face.service` + `faced`) and works.
+- Judged minor; not posted to XDA on its own.
 
 ## Galaxy Store apps that do work
 

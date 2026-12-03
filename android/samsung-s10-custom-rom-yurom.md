@@ -1382,7 +1382,18 @@ Integrity Box, Tricky Store. Result: AP 42 °C, battery 39 °C, thermal status 1
 **Not the cause:**
 - `/system/bin/zygote_next` is a **stock Android 17 ROM service** (`/system/etc/init/zygote_next.rc`), not Zygisk Next. `zygiskd64` running from `/debug_ramdisk/magisk` is Magisk's own Zygisk.
 - Magisk's "**Unable to find preinit dir**" during module install is harmless here: preinit = `sda34` → `/data/unencrypted/magisk`, and the merged `sepolicy.rule` is present. No AVC denials.
-- The Wi-Fi "no internet" `!` on 2.4 GHz: Private DNS `dns.adguard-dns.com` plus a weak signal (−63…−71 dBm) makes the validation probe slow (3-5 s DNS). The network is VALIDATED.
+- **The Wi-Fi `!` + "Private DNS server cannot be accessed" notification after boot (and now and then), which clears on its own.** This isn't a crash or a ROM bug: strict Private DNS (`private_dns_mode=hostname`, `dns.adguard-dns.com`, the ad-block) hasn't validated yet. The boot of 2026-12-03 on NWT_5G (5 GHz, RSSI −71, 65 Mbps), from `logcat -b all | grep -E 'NetworkMonitor|DnsManager|NetworkNotificationManager'`:
+  ```
+  18:44:24 Wi-Fi connected; 18:44:26 PROBE_HTTPS generate_204 ret=204 (internet fine)
+  18:44:38 Strict mode hostname resolution 12501ms FAIL in type AAAA Timeout   <- router has no IPv6
+  18:44:43 Strict mode hostname resolution 5046ms OK 94.140.15.15,94.140.14.14
+  18:44:45 NetworkNotificationManager: showNotification ... event=LOST_INTERNET transport=Wi-Fi
+  18:44:45 PROBE_PRIVDNS ...dnsotls-ds.metric.gstatic.com OK -> "Forcing reevaluation"
+  18:44:46 clearing notification ... LOST_INTERNET    (shown ~1 s)
+  ```
+  - It repeats occasionally when NetworkMonitor re-evaluates (signal dips, roaming). Two things make it slower: the weak 5 GHz signal (a 5046 ms DNS probe = one dropped packet + the 5 s retry) and ~141 ms ping to AdGuard.
+  - Check: `dumpsys connectivity | grep NetworkAgentInfo` shows `VALIDATED` and `ValidatedPrivateDnsAddresses: [94.140.15.15,94.140.14.14]`.
+  - Options: leave it (chosen 2026-12-03, it's cosmetic); better signal (closer to the router or 2.4 GHz); or Private DNS = Automatic, which stops the warning but drops the ad-blocking.
 - KDE Connect not discovering the laptop: TCP 1716 works both ways and the firewall allows it; the router drops the UDP broadcast. Fix: phone app > ⋮ > *Add devices by IP*.
   Then the Windows side (25.04.2) deadlocked: `kdeconnectd` showed 0% CPU, ignored D-Bus, and left the phone's socket in CloseWait. It had 5 stale "Galaxy S10" trusted entries (one per app reinstall/ROM flash).
   Fix: `winget upgrade --id KDE.KDEConnect --source winget` (→ 26.08.2), then move `%LOCALAPPDATA%\kdeconnect` to a backup so a fresh one is created.

@@ -1363,6 +1363,32 @@ Tested over 3 reboots (install, 2 updates), with no regressions in Wi-Fi, mobile
 The on-device revocation download fails for that reason; `pc/push_revocation_list.sh` pushes the list from the PC instead.
 Leftover `/data/adb/tricky_store/` is still there (inert); `ii clean-leftovers` archives it on request.
 
+### 18. Phone heating after installing the MeowDump "Integrity Box" stack (2026-12-03)
+
+**Symptom:** after flashing Integrity Box v50, Meow Zygisk (ReZygisk) v4, TEESimulator v4.0 **Debug**, Tricky Store OSS 3.1.0 and Zygisk Next in one night,
+the phone ran hot even on the charger (AP 62 °C, battery up to 48 °C, thermal status 2), RAM was full (2.4 GB swap), and the modules "didn't work".
+
+**Causes (measured):**
+- **TEESimulator Debug build cannot load on this phone.** logcat: `dlopen failed: ".../libteesim_keymint.so" has invalid shdr offset/size`, then
+  `injection into pid=<keystore2> failed; will retry`. About every 10 s for 16 hours (80 failed injects in 14 min), ptracing keystore2 each time.
+- **Stacked hooks:** Tricky Store *and* TEESimulator both hook keystore; Magisk built-in Zygisk *and* ReZygisk *and* Zygisk Next. Run one of each, at most.
+- **ReZygisk debug logger left behind.** Its `uninstall.sh` runs `set -e` and then `rmdir /data/adb/post-fs-data.d`, which fails while `mda.sh` is still inside,
+  so the script exits before deleting `mda.sh`. That script starts `logcat -f /data/local/tmp/DebugAssistant*.log` at every boot: **4.3 GB** written.
+
+**Fix:** mark `teesim`, `rezygisk`, `zygisksu` for removal (`touch /data/adb/modules/<id>/remove`), reboot,
+then `rm -f /data/adb/post-fs-data.d/mda.sh /data/local/tmp/DebugAssistant*.log` and reboot again. Kept: Magisk built-in Zygisk (DenyList and HMA-OSS need it),
+Integrity Box, Tricky Store. Result: AP 42 °C, battery 39 °C, thermal status 1, no crashes, Integrity Inspector diff shows only the removed modules.
+
+**Not the cause:**
+- `/system/bin/zygote_next` is a **stock Android 17 ROM service** (`/system/etc/init/zygote_next.rc`), not Zygisk Next. `zygiskd64` running from `/debug_ramdisk/magisk` is Magisk's own Zygisk.
+- Magisk's "**Unable to find preinit dir**" during module install is harmless here: preinit = `sda34` → `/data/unencrypted/magisk`, and the merged `sepolicy.rule` is present. No AVC denials.
+- The Wi-Fi "no internet" `!` on 2.4 GHz: Private DNS `dns.adguard-dns.com` plus a weak signal (−63…−71 dBm) makes the validation probe slow (3-5 s DNS). The network is VALIDATED.
+- KDE Connect not discovering the laptop: TCP 1716 works both ways and the firewall allows it; the router drops the UDP broadcast. Fix: phone app > ⋮ > *Add devices by IP*.
+- Load average ~12 at idle is normal on this phone: 8 TEEGRIS `tz_worker` kernel threads sit in D state and count toward load.
+
+**Lessons:** don't flash a whole integrity stack at once. Never use the *Debug* zips of TEESimulator/ReZygisk on a daily phone. After removing ReZygisk, check `/data/adb/post-fs-data.d/`.
+In Git Bash, `adb shell su -c 'a; b'` runs only `a` as root (`b` runs as shell, hence "Permission denied"). Push a script and run `su -c 'sh script'`.
+
 ## Galaxy Store apps that do work
 
 Good Lock + NavStar install from Galaxy Store, so the store does serve some apps to "S10 + Android 17". Photo Editor, Studio and the language packs it does not. Careful: "compass" apps found by web search are third-party (one had ads and a paywall; `com.ais.compassone.galaxy` is region-locked). **Samsung's compass lives in the Tools edge panel** (Edge panels themselves are in One UI Home here); YuROM leaves out other firmware-only apps by design (INSTALLATION_EN.md: "Quick Share, Routines, Edge panels and similar are not included"). `pm list packages` has no edge/cocktail package at all. ExtremeROM shipped them. They need platform signing, so sideloaded APKs usually fail. Ask the dev to include them.

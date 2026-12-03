@@ -1384,6 +1384,10 @@ Integrity Box, Tricky Store. Result: AP 42 °C, battery 39 °C, thermal status 1
 - Magisk's "**Unable to find preinit dir**" during module install is harmless here: preinit = `sda34` → `/data/unencrypted/magisk`, and the merged `sepolicy.rule` is present. No AVC denials.
 - The Wi-Fi "no internet" `!` on 2.4 GHz: Private DNS `dns.adguard-dns.com` plus a weak signal (−63…−71 dBm) makes the validation probe slow (3-5 s DNS). The network is VALIDATED.
 - KDE Connect not discovering the laptop: TCP 1716 works both ways and the firewall allows it; the router drops the UDP broadcast. Fix: phone app > ⋮ > *Add devices by IP*.
+  Then the Windows side (25.04.2) deadlocked: `kdeconnectd` showed 0% CPU, ignored D-Bus, and left the phone's socket in CloseWait. It had 5 stale "Galaxy S10" trusted entries (one per app reinstall/ROM flash).
+  Fix: `winget upgrade --id KDE.KDEConnect --source winget` (→ 26.08.2), then move `%LOCALAPPDATA%\kdeconnect` to a backup so a fresh one is created.
+  Pairing then "timed out" only because the phone's Accept sits silently in the notification shade: pair from the laptop, then swipe the shade down on the phone and tap Accept within ~25 s.
+  Phone log `PairingHandler: Unpairing (timeout after receiving pair request)` = nobody accepted on the phone. Debug the Windows daemon with `QT_LOGGING_RULES=kdeconnect.*.debug=true` and stderr redirected to a file.
 - Load average ~12 at idle is normal on this phone: 8 TEEGRIS `tz_worker` kernel threads sit in D state and count toward load.
 
 **Lessons:** don't flash a whole integrity stack at once. Never use the *Debug* zips of TEESimulator/ReZygisk on a daily phone. After removing ReZygisk, check `/data/adb/post-fs-data.d/`.

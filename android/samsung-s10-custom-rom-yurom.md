@@ -1490,6 +1490,14 @@ DHU limits and gotchas:
 - Which apps show up: only apps built for Android Auto (media, messaging, navigation, plus the Car App Library categories: parking, charging, POI, weather…). On this phone: Maps, Spotify, YouTube Music, WhatsApp, Samsung Messages, Google/Gemini, Phone. List them with `cmd package query-services -a android.media.browse.MediaBrowserService` and `-a androidx.car.app.CarAppService`.
 
 **Removing:** Settings > Apps > Android Auto > Uninstall updates *first*, then remove the module (otherwise /data holds an update with no system base, which can stop boot). Recovery: hold Volume Down at boot = Magisk safe mode. Dev ask in #877: ship `AndroidAutoStubPrebuilt` in `/product/priv-app` again.
+
+**XDA follow-ups (2026-12-03):**
+- #877 edited with an "Update": DHU end-to-end test, first-run TTS download, stay in setup, Google app mic permission for Gemini, @msultaan mention.
+- [#880](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843701) replies to msultaan [#878](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843631) ("KernelSU Next: app disappeared after installing the module").
+  - Disappearing right after flashing is by design: `pm uninstall` of the /data copy; the system copy appears after reboot.
+  - If it's still missing after reboot, the `system/` folder isn't mounted. Causes: official KernelSU without a [metamodule](https://kernelsu.org/guide/metamodule.html), `skip_mount`/`disable`, or the module switched off. KernelSU Next has built-in mounting.
+  - Asked for `ls` of the module dir, `/product/priv-app/AndroidAuto`, and `pm path`.
+  - The module is untested on KernelSU. Copy: `6_notes/github_issues/xda_post_28_reply_msultaan_kernelsu.txt`.
 ## Galaxy Store apps that do work
 
 Good Lock + NavStar install from Galaxy Store, so the store does serve some apps to "S10 + Android 17". Photo Editor, Studio and the language packs it does not. Careful: "compass" apps found by web search are third-party (one had ads and a paywall; `com.ais.compassone.galaxy` is region-locked). **Samsung's compass lives in the Tools edge panel** (Edge panels themselves are in One UI Home here); YuROM leaves out other firmware-only apps by design (INSTALLATION_EN.md: "Quick Share, Routines, Edge panels and similar are not included"). `pm list packages` has no edge/cocktail package at all. ExtremeROM shipped them. They need platform signing, so sideloaded APKs usually fail. Ask the dev to include them.

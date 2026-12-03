@@ -1393,6 +1393,24 @@ Integrity Box, Tricky Store. Result: AP 42 °C, battery 39 °C, thermal status 1
 **Lessons:** don't flash a whole integrity stack at once. Never use the *Debug* zips of TEESimulator/ReZygisk on a daily phone. After removing ReZygisk, check `/data/adb/post-fs-data.d/`.
 In Git Bash, `adb shell su -c 'a; b'` runs only `a` as root (`b` runs as shell, hence "Permission denied"). Push a script and run `su -c 'sh script'`.
 
+**Health check after the cleanup (2026-12-03, read-only):**
+- **Stack matches the guide.** Integrity Box v50 (WebUI), one keybox module (Tricky Store OSS v3.1.0 *release*), one Zygisk (Magisk built-in `zygiskd64`; no ReZygisk/NeoZygisk/TEESimulator), plus HMA-OSS.
+- **No crashes or heat from it.**
+  - Thermals: CPU 42-44 °C, battery 34 °C.
+  - `/data/adb/Box-Brain` is 700 KB, `post-fs-data.d` is empty, there are no big logs.
+  - The only crash this boot was Samsung `faceservice` (SIGSEGV in androidx.work), which is unrelated.
+- **Why `skip` and `safemode` exist** (the [Integrity-Box PR #27](https://github.com/MeowDump/Integrity-Box/pull/27) flags):
+  - `customize.sh` decides "custom ROM" only by finding `lineage` in `/system/build.prop` or `/vendor/build.prop`. A One UI port like YuROM has none, so it is detected as **Stock ROM**.
+  - The Samsung "sensitive" packages `com.samsung.android.biometrics.app.setting` and `com.samsung.android.game.gos` are present, so `skip` is created.
+  - The install prompt took **Volume Up = safemode**.
+  - With `safemode`, the boot scripts `service.d/prop.sh` (security-patch prop override) and `lineage.sh` abort ("Safemode active, script aborted" in `Integrity-Box-Logs/safemode.log`).
+  - Because it thinks the ROM is stock, it also never creates `disablegms`/`disablevending`, so the ROM's own `persist.sys.unica.pif=true` spoof stays on next to it.
+  - None of this changes what the TEE signs (`deviceLocked=false`, patch 2023-03), so removing the flags would not get DEVICE. Left as is.
+- **AutoPilot** (`webroot/common_scripts/autopilot.sh`, single instance with a lock dir; the second PID is its own subshell):
+  - Polls `api.github.com/repos/MeowDump/Integrity-Box/contents/auto-pilot` every 30 min with busybox wget (`TLS certificate validation not implemented`) for "emergency markers".
+  - `AutoPilot/emergency-monitor.log` grows about 600 lines/day (~2.5 MB/month, never trimmed).
+- **Leftovers from the kernel work:** `/data/local/tmp/mg` and `/data/local/tmp/r7boot` hold ~900 MB of old boot/kernel images, and `/data/local/tmp/call.log` is 41 MB.
+
 ## Galaxy Store apps that do work
 
 Good Lock + NavStar install from Galaxy Store, so the store does serve some apps to "S10 + Android 17". Photo Editor, Studio and the language packs it does not. Careful: "compass" apps found by web search are third-party (one had ads and a paywall; `com.ais.compassone.galaxy` is region-locked). **Samsung's compass lives in the Tools edge panel** (Edge panels themselves are in One UI Home here); YuROM leaves out other firmware-only apps by design (INSTALLATION_EN.md: "Quick Share, Routines, Edge panels and similar are not included"). `pm list packages` has no edge/cocktail package at all. ExtremeROM shipped them. They need platform signing, so sideloaded APKs usually fail. Ask the dev to include them.

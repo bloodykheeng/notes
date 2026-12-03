@@ -1,0 +1,54 @@
+# Bluetooth earbuds pair but say "Couldn't connect" (Windows 11)
+
+Fixed 2026-12-03 on my laptop. Hardware: Intel Wi-Fi 6 AX201 (Bluetooth `USB\VID_8087&PID_0026`), Windows 11 26H2 build 26300. Headset: oraimo BoomPop Pro, which uses a JieLi (JL) chip.
+
+## Symptoms
+
+- In **Add a device**, clicking the headset closes the window. The headset then shows "Couldn't connect".
+- After pairing, the headset sits under **Other devices**, not **Audio**.
+- Right-click > Properties > Services in Devices and Printers does nothing.
+- None of my other headsets worked either (AirPods Pro, oraimo SpaceBuds N).
+
+## How I found the cause (PowerShell)
+
+```powershell
+# 1. Which devnodes did pairing create? Here: only SPP (COM port) and a vendor JL_SPP. No A2DP or HFP.
+Get-PnpDevice | ? InstanceId -match '<ADDR-no-colons>' | select Status,Class,FriendlyName
+
+# 2. Pairing and SMP errors
+Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddMinutes(-30)} |
+  ? ProviderName -match 'BTH' | select TimeCreated,Id,Message
+
+# 3. Did ANY headset ever get audio devnodes? (110B = A2DP sink, 111E = hands-free). Here: none.
+Get-PnpDevice | ? InstanceId -match 'BTHENUM\\\{0000(110B|111E)'
+
+# 4. Kernel-PnP log: Windows set up only the SPP children. It never tried audio.
+Get-WinEvent -LogName 'Microsoft-Windows-Kernel-PnP/Configuration' -MaxEvents 400 |
+  ? Message -match '<ADDR>'
+```
+
+To read which services the headset advertises, decode the SDP records under `HKLM\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Devices\<addr>\CachedServices`. Look for the UUID16 pattern `0x19 HH LL`. The headset listed A2DP sink, AVRCP, HFP and SPP, so the headset was fine.
+
+## What it was
+
+Windows' own Bluetooth stack (`bth.inf`) had been updated (15 Nov 2026), but the Intel Bluetooth driver was still **22.240.0.2 from June 2023**. With that pair, Windows set up only the serial profiles and never the audio profiles.
+
+**Fix:** install Intel's current driver, version 24.80.0.2:
+
+- Package: `BT-24.80.0-64UWD-Win10-Win11.exe`, 61.1 MB.
+- Source: [Intel download 18649](https://www.intel.com/content/www/us/en/download/18649/intel-wireless-bluetooth-drivers-for-windows-10-and-windows-11.html).
+- Before installing, check the SHA512 against the page and check the Authenticode signer is Intel Corporation.
+
+Then reboot (Windows also installed KB5137006 and KB5132057 that day), remove the headset and pair it again. Afterwards it gets `Headphones (oraimo BoomPop Pro)`, `Headset (...)`, `Hands-Free`, and `Avrcp Transport` devnodes.
+
+## Traps on the way
+
+- **Two addresses.** Dual-mode earbuds show a classic address (audio) and a separate BLE address (used by Swift Pair and the vendor phone app). In my case `24:df:17:59:38:70` was classic and `24:df:17:f7:6a:1f` was BLE.
+  - The new Add-device screen offered the BLE entry. BTHUSB event 29 ("Security Manager Protocol timeout") was against the BLE address.
+  - Fix: use the classic wizard `C:\Windows\System32\DevicePairingWizard.exe`, or set **Bluetooth devices discovery = Advanced**, and pick the headphone icon.
+  - Turn the phone's Bluetooth off first, because the vendor app holds the BLE link.
+- **`BluetoothSetServiceState`** (BluetoothApis.dll, the API behind the Services tab) returned **87, ERROR_INVALID_PARAMETER** for A2DP, AVRCP and HFP, even elevated. Don't waste time on it when the stack never created the audio children.
+- Win11 names the audio INFs `microsoft_bluetooth_a2dp.inf` and `microsoft_bluetooth_hfp.inf`, not `btha2dp.inf`. Their absence under the old names is not the problem.
+- `pnputil /enum-drivers` lists only OEM drivers (oem*.inf), not inbox ones.
+- BTHUSB event 18 ("cannot store link keys on the local adapter") is harmless.
+- The laptop's DNS sometimes returns "No such host" on the first try (the download failed twice, then worked). Retry before you blame the server.

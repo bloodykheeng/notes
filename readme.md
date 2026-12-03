@@ -200,6 +200,7 @@ right. Not after I remind you: if it is written here, you are expected to know i
 ### windows
 | Note | What it covers |
 | --- | --- |
+| [bluetooth-headset-pairs-but-couldnt-connect.md](windows/bluetooth-headset-pairs-but-couldnt-connect.md) | Earbuds pair but say "Couldn't connect" and land under Other devices: only SPP devnodes, no A2DP/HFP for any headset. Cause: old Intel BT driver (2023) after a Windows Bluetooth stack update; fix with Intel 24.80. Also: dual-mode BLE vs classic address (Swift Pair picks BLE), `DevicePairingWizard.exe`, SDP decode, `BluetoothSetServiceState` error 87 |
 | [screenshots-folder-slow-sort-by-month.md](windows/screenshots-folder-slow-sort-by-month.md) | Screenshots folder slow to open (7,149 files): sort into `YYYY\MM-Month` and a logon watcher task that files each new PrtSc screenshot automatically |
 
 ### other

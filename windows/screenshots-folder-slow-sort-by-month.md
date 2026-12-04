@@ -53,12 +53,32 @@ while ($true) {
 Scheduled task **"Screenshot organizer"**: at logon, current user, hidden, no time limit, restarts up to 3 times if it dies.
 
 ```powershell
-$a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "C:\Users\bk\Scripts\screenshot-organizer.ps1"'
+$a = New-ScheduledTaskAction -Execute 'C:\Windows\System32\conhost.exe' -Argument '--headless powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "C:\Users\bk\Scripts\screenshot-organizer.ps1"'
 $t = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 $s = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew
 Register-ScheduledTask -TaskName 'Screenshot organizer' -Action $a -Trigger $t -Settings $s -Force
 Start-ScheduledTask 'Screenshot organizer'
 ```
+
+**Why `conhost.exe --headless` (fixed 2026-12-04):** the first version ran `powershell.exe -WindowStyle Hidden`
+directly, and after every sign-in an **empty Windows Terminal window** stayed open. When Windows Terminal is the
+default terminal app, Windows hands the new console to Terminal (`WindowsTerminal.exe -Embedding` +
+`OpenConsole.exe -Embedding`, started a few seconds after the task), and Terminal opens a window *before* PowerShell
+reads `-WindowStyle Hidden`. So the flag does nothing, and the window stays for as long as the watcher runs, which
+here is the whole session. `conhost.exe --headless <command>` creates the console with no window at all, so Terminal
+never gets involved. The same applies to **every** logon/daily PowerShell task (here also "Laragon MySQL backup
+prune"). Fix an existing task in place:
+
+```powershell
+$t = Get-ScheduledTask 'Screenshot organizer'
+Set-ScheduledTask -TaskName $t.TaskName -Action (New-ScheduledTaskAction -Execute 'C:\Windows\System32\conhost.exe' `
+    -Argument ('--headless powershell.exe ' + $t.Actions[0].Arguments))
+```
+
+Test: stop the old powershell process (the empty Terminal window closes with it), `Start-ScheduledTask`, and check that
+`Get-Process WindowsTerminal` finds nothing while the new `conhost.exe --headless` + `powershell.exe` pair runs.
+Other ways: a `wscript.exe` + VBS launcher (`Run ..., 0`), or setting the default terminal back to "Windows Console
+Host" (affects all consoles).
 
 ## Result
 

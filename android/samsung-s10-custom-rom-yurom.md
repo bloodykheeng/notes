@@ -206,6 +206,15 @@ The animation after the logo is Samsung's own `bootsamsung.qmg` + `bootsamsunglo
 no `bootanimation.zip`. There is no public QMG encoder. Samsung converts PNGs for Knox business
 customers.
 
+Re-checked 2026-12-04, for an own animated logo (like the laptop's sign-in intro in
+[../windows/custom-boot-logo-hackbgrt.md](../windows/custom-boot-logo-hackbgrt.md)). `strings /system/bin/bootanimation`
+lists only `*.qmg` names (`bootsamsung`, `bootsamsungloop`, `bootsamsungcarrier`, `fota_*`, `sub_*`) and search paths
+(`/system/media/`, `/prism/media/carriers/`, `/omr/res/media/`). Still no `bootanimation.zip`. Still no public
+encoder. Magisk projects like [John0n1/SMbootFX](https://github.com/John0n1/SMbootFX) only swap in ready-made QMG
+files, and Knox says to send Samsung PNGs. The only other routes are writing a Qmage encoder ourselves, or putting an
+AOSP `bootanimation` binary over Samsung's (it would have to work with this port's SurfaceFlinger). So the phone keeps
+the **still** custom logo in `up_param` (above), and the user is fine with that.
+
 The log explains the bad scaling (the ROM is ported from a 1080x2340 Galaxy):
 
 ```bash

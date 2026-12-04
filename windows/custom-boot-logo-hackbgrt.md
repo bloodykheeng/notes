@@ -56,7 +56,7 @@ C: is enough.
   dot). The default `y=.382` (golden ratio) looked too high: the log said `BMP 1000x320, center (0, -127) = corner
   (460, 253)`, so the logo sat in the upper third and didn't look like a real OEM logo. Now
   `image= x=.5 y=.5 path=splash.bmp` (centre at 540 px on 1080, the Windows spinner stays below it). Vendor logos
-  are usually around the middle.
+  are usually around the middle. Confirmed on the next boot: looks centred.
 - Changing the image or config later: edit `config.txt` / `splash.bmp` in the setup folder, then (admin)
   `setup.exe batch allow-bitlocker install`. That copies the files only; the boot entry and the enrolled MOK hash
   stay valid because `grubx64.efi` is the same file. Restart to see it.
@@ -126,11 +126,34 @@ can't be unsealed. HackBGRT's README lists "Windows PIN unlock method" under TPM
 #218 as unavoidable and asked people to report a working fix. One comment there says to turn Secure Boot off and on;
 not needed (Secure Boot stayed on here) and it would change PCR 7 again.
 
-Fix: sign in with the password, Settings > Accounts > Sign-in options > PIN (Windows Hello) > **I forgot my PIN**
-(or Remove, then Set up), then Fingerprint recognition > set up again if needed. The new container is made under the
-HackBGRT boot path, so it should keep working on later boots. If you boot Windows Boot Manager directly (F9) or
-uninstall HackBGRT, expect to do it once more. Status: waiting to confirm over reboots and after BitLocker resumes;
-then post on #218 (draft in the S10 project, `6_notes/github_issues/github_hackbgrt_218_pin_fingerprint_comment.md`).
+Fix (PIN, **confirmed**): sign in with the password, then Settings > Accounts > Sign-in options > PIN (Windows Hello) >
+**I forgot my PIN** (or Remove, then Set up). The new container is made under the HackBGRT boot path. After the
+restart: `HelloForBusiness` 8002 "Successfully loaded an existing hardware Windows Hello container", and the PIN signs
+in. BitLocker resumed on the same boot (the "BitLocker on C: stopped / Resume" notification) and the PIN still works.
+If you boot Windows Boot Manager directly (F9) or uninstall HackBGRT, expect to do it once more.
+
+**Fingerprint trap: don't turn on "Enhanced sign-in security" with a reader that doesn't support it.** While setting
+the PIN and fingerprint up again, the user also turned on **Enhanced sign-in security** (ESS) in Sign-in options. That
+switch is what asked for the restart. After the restart the fingerprint option was gone from the sign-in screen (PIN
+and password only). Not caused by HackBGRT:
+
+```text
+Biometrics/Operational 1116 (ESS state), before 21:42 vs after:
+  Blocked non ESS fpr: false -> true    Non VBS Bio Enrollments: true -> false    Is device ESS state default: true -> false
+Biometrics/Operational 1109: failed to configure a Biometric Unit for sensor: ELAN WBF Fingerprint Sensor ... 0x80098057
+Biometrics/Operational 1600: failed to start its secure component. Reason 12, 0x80070032 (not supported)
+HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\WindowsHelloSecureBiometrics  Enabled = 1
+```
+
+The ELAN WBF sensor (USB 04F3:0C00) has no ESS support, so ESS blocks it. Way back: Settings > Accounts > Sign-in
+options > Additional settings > turn **Enhanced sign-in security** off again (on some builds it's shown as "Sign in
+with an external camera or fingerprint reader" = On). The user does this in Settings because it's a security
+setting. Then restart and set up the fingerprint again. Status: waiting for
+the user to test. Then post on #218 (draft in the S10 project,
+`6_notes/github_issues/github_hackbgrt_218_pin_fingerprint_comment.md`).
+
+**"Realtek ... is preventing restart"** on the restart screen: a Realtek audio helper app that doesn't close fast
+enough. Windows restarts anyway after a few seconds. Not related to HackBGRT.
 
 ## Animation? (BGRT is one still image)
 

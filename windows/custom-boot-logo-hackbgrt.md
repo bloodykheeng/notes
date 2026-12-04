@@ -148,8 +148,8 @@ HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\WindowsHelloSecureBi
 The ELAN WBF sensor (USB 04F3:0C00) has no ESS support, so ESS blocks it. Way back: Settings > Accounts > Sign-in
 options > Additional settings > turn **Enhanced sign-in security** off again (on some builds it's shown as "Sign in
 with an external camera or fingerprint reader" = On). The user does this in Settings because it's a security
-setting. Then restart and set up the fingerprint again. Status: waiting for
-the user to test. Then post on #218 (draft in the S10 project,
+setting. Then restart and set up the fingerprint again. **Confirmed 2026-12-04:** with ESS off
+again, the fingerprint signs in. Then post on #218 (draft in the S10 project,
 `6_notes/github_issues/github_hackbgrt_218_pin_fingerprint_comment.md`).
 
 **"Realtek ... is preventing restart"** on the restart screen: a Realtek audio helper app that doesn't close fast

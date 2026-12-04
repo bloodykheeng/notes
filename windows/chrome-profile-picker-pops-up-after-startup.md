@@ -20,7 +20,9 @@ just closes it. It happens on every restart.
 - With 2+ profiles and the picker set to "show on startup" (`Local State` > `profile.picker_shown: true`), that
   startup launch shows the profile picker, even though a window is already open. That last part looks like a Chrome
   bug. Report draft: S10 project `6_notes/github_issues/chromium_login_autolaunch_profile_picker_over_open_window.md`
-  (Chromium bugs go to issues.chromium.org, not GitHub).
+  (Chromium bugs go to issues.chromium.org, not GitHub). Searched there 2026-12-04: no existing report. Not filed
+  yet: the tracker first asks you to accept the Google IssueTracker Terms of Service, and the user has to accept
+  those themselves.
 
 How it was found:
 

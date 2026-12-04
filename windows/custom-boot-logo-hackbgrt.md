@@ -149,7 +149,11 @@ The ELAN WBF sensor (USB 04F3:0C00) has no ESS support, so ESS blocks it. Way ba
 options > Additional settings > turn **Enhanced sign-in security** off again (on some builds it's shown as "Sign in
 with an external camera or fingerprint reader" = On). The user does this in Settings because it's a security
 setting. Then restart and set up the fingerprint again. **Confirmed 2026-12-04:** with ESS off
-again, the fingerprint signs in. Then post on #218 (draft in the S10 project,
+again, the fingerprint signs in.
+
+Reported for future users:
+[HackBGRT#218 comment](https://github.com/Metabolix/HackBGRT/issues/218#issuecomment-7421501014) (password first,
+event 7002, re-create the PIN, the ESS fingerprint trap). Then post on #218 (draft in the S10 project,
 `6_notes/github_issues/github_hackbgrt_218_pin_fingerprint_comment.md`).
 
 **"Realtek ... is preventing restart"** on the restart screen: a Realtek audio helper app that doesn't close fast

@@ -1523,6 +1523,48 @@ DHU limits and gotchas:
   - The zips attached to #877 and #882 were replaced, and both posts got a "Not for KernelSU or APatch" line.
 - **"Hey Google" module posted:** [#882](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843750) (`google_app_systemizer_v2.zip`; plain steps + dev ask to ship Velvet in /product/priv-app + technical spoiler). Copy: `xda_post_29_hey_google_module.txt`. User-tested: "Hey Google" works after the module + Voice Match.
 - msultaan [#884](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843764) will switch to Magisk once they have a PC. The user's reply [#885](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843773) suggests VS Code + Claude Code + USB debugging and links this knowledge base (edited with emojis and named links; XDA opens outside links in a new tab by itself). Copy: `xda_post_31_reply_msultaan_ai_agent_tip.txt`.
+### 20. Issues by ROM version: what the dev fixed, what we still carry (tracker, audited 2026-12-04)
+
+Why this exists: a new release can silently drop one of our fixes, because a clean install resets settings and an update rewrites /vendor. On 2026-12-04 the user's screen went dark and flickered in the sun on r7. The R34 HBM fix had been lost in r6 because we dropped `hdr_dimming_fix` thinking "the ROM has it now". The ROM had only the HDR half. Use this table for the "still there in r7" post to the dev, and **after every update run `tools/audit_fixes.sh`** (read-only; `su -c 'sh /data/local/tmp/audit_fixes.sh'`). It checks every row below.
+
+Post links: `P` = `https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-`.
+
+| Issue | R34 (Nov 17-19) | r6 (Dec 1-2) | r7 (Dec 2-4) | Who fixes it now | Reported |
+| --- | --- | --- | --- | --- | --- |
+| **Screen dark / flickering in direct sun** (sunlight HBM past the panel range) | found, our RRO (`hdr_dimming_fix`) | **lost**: we dropped the module | **back**. ROM overlay `S10DisplaySafe` keeps HBM at 5000 lux (`mBrightnessMax` 1.9). New module `sunlight_hbm_fix` v1 (2026-12-04) → `minLux: 100000` | **us** (dev: not fixed) | [#697](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90823583) |
+| **Screen black in sun, won't wake** (Accidental touch protection + IR-blinded proximity) | found, setting off | reset by clean install | was **on** again (`screen_off_pocket=1`), set to 0 (2026-12-04) | **us** (ROM default still on) | #693 |
+| HDR dimming while scrolling | found, our RRO | **in ROM** | in ROM (HDR map = SDR) | dev | [#695](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90823502), #702 |
+| Bluetooth pairings lost at reboot | found, our lib patch | ? | **in ROM**: vendor `libbluetooth_jni.so` sha = our patched `e4180f32…` | dev (took our patch) | [#696](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90823566), [#701](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90823652) |
+| Bixby key unmapped | found, `bixby_key_assist` | in ROM (`key 703 ASSIST`) | in ROM | dev | #702 |
+| QS Mobile data tile does nothing | found, `data_tile_fix` | fixed in ROM | fixed | dev | (notes only) |
+| 5 s system_server freeze on network loss (RTTS HAL) | found, `rtts_stub` | fixed in ROM | fixed | dev | (notes only) |
+| 5 s lag before Confirm PIN / ISehEngmode lookup flood | found | still | still (18 audit lines in dmesg) | **us** (`engmode_stub`); dev: not fixed | [#691](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90823381) |
+| Missing Samsung apps (Photo Editor, Call Services, Smart View, Capture, Routines, Link to Windows, Nearby) | our /system/app modules | mostly bundled | bundled. **Semantic Core missing**; Samsung TTS, Intelligence Voice, Quick Share are /data installs | dev (partly) | #694, [#707](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90825076) |
+| No region (CSC/OMC): no call recording / Live translate | found, fstab + `omc_region_fix` | still | still: re-applied (`ro.csc.sales_code=SWC`) | **us** | (notes) |
+| Text call: audioserver crash (VOICE_TX null deref) | found, `audio_voicetx_crash_fix` | still (same lib `51a39bd6`) | still (same lib) | **us** | (notes) |
+| Text call / Live translate replies not heard by caller | `textcall_uplink` | still | still (v8) | **us** | (notes) |
+| Off-mode charging (static bolt) + Wi-Fi sharing | - | found: 489 dropped SELinux mappings | still (dev's own rules dead without them) | **us** (vendor cil via TWRP) | [#865](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90841689) |
+| Hotspot turns itself off (no close_range on 4.14) | - | found, our kernel build | still (our kernel) | **us** | [#865](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90841689) |
+| Weather "current location" spins (SLocation debloated) | - | found, `slocation_system` | still | **us** | [#865](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90841689) |
+| Compass / Tools edge panel missing | (R34 too) | found, `quicktool_system` | still | **us** | [#865](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90841689) |
+| Long-press power = system_server crash (Bixby agent missing) | - | - | found, settings `power_button_long_press 1` | **us** (settings) | (notes) |
+| Android Auto "isn't part of your phone's operating system" | - | - | found, `android_auto_system` | **us** | [#877](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843590) |
+| "Hey Google" never wakes (Google app not a priv-app) | - | - | found, `google_app_system` | **us** | [#882](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843750) |
+| Gallery face grouping crash (`faceservice`) | - | - | found | open (TFLite on the 9820) | [#872](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843511) |
+
+**Settings a clean install resets** (re-check after every update): `screen_off_pocket 0`, `power_button_long_press 1` + `function_key_config_longpress_type 1`, `navigation_bar_gesture_hint 0`, camera storage internal, default assistant = Google. On r7 the Live translate keys (`translate_during_calls_*`) are unset (defaults). Set them only if Live translate is used.
+
+**2026-12-04 details.** `cmd overlay lookup android android:integer/config_autoBrightnessHbmAmbientLux` gave 5000. The ROM's `S10DisplaySafe` overlay (`com.artisanrom.s10.display.safe`, priority 62) caps the nits curve at 800 but leaves HBM on. Our `S10SunlightFix.apk` (`3_fixes/sunlight_hbm_overlay/`, package `com.bloodykheeng.s10.sunlightfix`, static, priority 999) only sets the integer to 100000. It does **not** override the HDR map, which the ROM now provides. Built with build-tools 37.0.0 + android-37.0 `android.jar`. Zip it with Python `zipfile` (forward slashes), not Windows PowerShell 5 `Compress-Archive`. After the reboot: lookup = 100000, `mHbmData=HBM{minLux: 100000.0`.
+
+**XDA 2026-12-04.**
+- msultaan [#887](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90844623): their photo shows **Android Auto projecting in a real car** (WINCA head unit, Maps + Spotify), the first real-car confirmation of `android_auto_system`. Their open points: "Hey Google" doesn't wake; the Bixby key opens Gemini in typing mode; the Spotify card is narrow.
+  - Our phone does the same with the Bixby key. `KEYCODE_ASSIST` opens the Gemini typing bar. `KEYCODE_VOICE_ASSIST` starts `android.speech.action.WEB_SEARCH` → `voicesearch.handsfree`, but nothing visible appears. So that's how Gemini handles a button press, not a module bug.
+  - Our reply: [#889](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90844920) (`xda_post_32_reply_msultaan_hey_google_aa_card.txt`). It covers the Hey Google checklist. On a systemized Google app without a Play update, Settings shows **Turn off**, not Uninstall. It also explains the narrow card as Android Auto's split layout.
+- ABDELHAK GUERRAH [#888](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90844739) asked whether NetHunter works with USB Wi-Fi adapters.
+  - `/proc/config.gz`: `CONFIG_CFG80211=y`, `CONFIG_MODULES=y` (0 modules), but no `MAC80211`, `ATH9K_HTC`, `RT2800USB`, `RTL8187`, `RTL8XXXU`, `MT76` or `USB_CONFIGFS_F_HID`.
+  - Our reply: [#890](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90844921) (`xda_post_33_reply_abdelhak_nethunter_usb_wifi.txt`).
+- ted5362903 [#886](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843994) asked the dev for "full AI" (no reply needed; the Galaxy AI limits are in #866).
+
 ## Galaxy Store apps that do work
 
 Good Lock + NavStar install from Galaxy Store, so the store does serve some apps to "S10 + Android 17". Photo Editor, Studio and the language packs it does not. Careful: "compass" apps found by web search are third-party (one had ads and a paywall; `com.ais.compassone.galaxy` is region-locked). **Samsung's compass lives in the Tools edge panel** (Edge panels themselves are in One UI Home here); YuROM leaves out other firmware-only apps by design (INSTALLATION_EN.md: "Quick Share, Routines, Edge panels and similar are not included"). `pm list packages` has no edge/cocktail package at all. ExtremeROM shipped them. They need platform signing, so sideloaded APKs usually fail. Ask the dev to include them.
@@ -1589,7 +1631,7 @@ still looped). The ExtremeXT TWRP plus the patched installer is what worked.
 | ~5 s pause before every Confirm-PIN screen | missing `ISehEngmode` HAL, 5 s getService poll | ROM fix needed (reported) |
 | Screen dims to near-black while scrolling | HDR mode: donor targets 976 nits, panel max 400 | RRO `config_sdrHdrMapHdrNits` = SDR map (module `hdr_dimming_fix`) |
 | Headset never auto-reconnects after reboot | Samsung root check in libbluetooth_jni deletes bonds | patch `b.eq`->`b` (BluetoothLibraryPatcher API 36 pattern) |
-| Screen goes dark in direct sun (bar high) | sunlight HBM sends values beyond the S10 driver range | RRO `config_autoBrightnessHbmAmbientLux` = 100000 (HBM off) |
+| Screen goes dark in direct sun (bar high) | sunlight HBM sends values beyond the S10 driver range (r7 still: HBM at 5000 lux) | RRO `config_autoBrightnessHbmAmbientLux` = 100000 (HBM off): module `sunlight_hbm_fix` (r7) |
 | Screen black in sunlight, won't wake | Accidental touch protection + IR-blinded proximity sensor | turn off Accidental touch protection |
 | "Process system isn't responding" right after boot | heavy first minutes (load 15+) | tap Wait; only worry if it repeats |
 

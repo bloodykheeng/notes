@@ -202,6 +202,7 @@ right. Not after I remind you: if it is written here, you are expected to know i
 | --- | --- |
 | [bluetooth-headset-pairs-but-couldnt-connect.md](windows/bluetooth-headset-pairs-but-couldnt-connect.md) | Earbuds pair but say "Couldn't connect" and land under Other devices: only SPP devnodes, no A2DP/HFP for any headset. Cause: old Intel BT driver (2023) after a Windows Bluetooth stack update; fix with Intel 24.80. Then dual-device mode: a Rainmeter visualizer's silent stream (ACTIVE at peak 0) keeps the earbuds on the laptop; fixed in Rainmeter 5.0 (rainmeter#290), and the session list misleads, so check `powercfg /requests`. Also: dual-mode BLE vs classic address (Swift Pair picks BLE), `DevicePairingWizard.exe`, SDP decode, `BluetoothSetServiceState` error 87 |
 | [screenshots-folder-slow-sort-by-month.md](windows/screenshots-folder-slow-sort-by-month.md) | Screenshots folder slow to open (7,149 files): sort into `YYYY\MM-Month` and a logon watcher task that files each new PrtSc screenshot automatically |
+| [custom-boot-logo-hackbgrt.md](windows/custom-boot-logo-hackbgrt.md) | Own boot logo instead of the HP logo with HackBGRT, keeping Secure Boot and BitLocker on: risks table (BitLocker recovery, Hello PIN, shim SBAT, HP BootOrder reset), read-only checks, recovery key first, `manage-bde -protectors -disable -RebootCount 3`, `allow-bitlocker enable-bcdedit`, MokManager enroll-hash steps, undo |
 
 ### other
 | Folder | Notes |

@@ -873,6 +873,15 @@ inside a `case` arm fails with "no closing quote"; avoid `(` in parameter expans
   showed A2DP connecting fine but the HEADSET (HFP) profile timing out after 30 s and the retry failing, after which the
   device's "Calls" switch was off (media only). Turning Calls back on logged `HFS-setConnectionPolicy ..., 100` and HFP
   connected. Not the daemon (no log activity). Connect the headset before the call, or check Bluetooth > device > Calls.
+- **Games (Call of Duty Mobile) voice chat uses the phone mic, not the Bluetooth earbuds' mic: normal, not a ROM bug**
+  (checked 2026-12-05, Oraimo BoomPop Pro with Oraimo "game mode" on). For 3 minutes of a match, `dumpsys audio` RecordActivityMonitor showed
+  `source client=MIC, 1ch 16000Hz ... pack:com.activision.callofduty.shooter`, audio mode 0 (not IN_COMMUNICATION), and
+  `mScoAudioState` inactive/`requested: false`. In the APM log, `getInputForAttr() source 0` gave `found device type is 0x80000004`
+  (AUDIO_DEVICE_IN_BUILTIN_MIC). Game sound reaches the earbuds over A2DP, which carries no mic at all. The headset mic needs
+  HFP/SCO, and only the app can ask for it (`setCommunicationDevice`/`startBluetoothSco`). CoD doesn't ask, because SCO would turn
+  game audio into mono 16 kHz call quality. Earbud "game mode" only lowers A2DP latency. Options: wired earphones with a mic, or a
+  "Bluetooth mic" app that forces SCO (call-quality game sound). Don't hook the game, because anti-cheat can ban the account. Side effect seen:
+  `startInput(...) preempting hotword(...)`, so "Hey Google" pauses while the game holds the mic. Also normal.
 - **Leftover experiment flags.** After the NSRC0-only test, the command that removed `textcall_uplink.mode` sat behind a
   `sh -n ... || exit 1` that failed, so it never ran, and Text call silently stayed on NSRC0 (nothing reached the caller).
   After any experiment, list the flag files (`ls /data/local/tmp/textcall_uplink.*`) and check the log's `mode=` field.

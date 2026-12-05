@@ -1595,6 +1595,48 @@ Post links: `P` = `https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-and
 - [#893](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90845118) (2026-12-04, `xda_post_35_r7_still_open_for_dev.txt`): one post for the dev sonfeciaraba (member 13485842) from this §20 table. **Mentions:** a plain name or "@name" typed into the BB code box is just text and sends no alert; write `[USER=13485842]@sonfeciaraba[/USER]` (id from the member link `/m/<name>.<id>/` or `data-user-id` on their post). #893 was edited a few minutes after posting to add it (inside the edit grace window, so no "last edited" mark). "Fixed, thank you" (HDR, Bluetooth, Bixby key, data tile + RTTS, bundled apps) and 14 open items, each with what you see, what the ROM could change and a link to the original post, plus a technical spoiler. Before posting, every post number was re-read from the live thread: several in these notes were one too high (posts got deleted), now corrected.
 - ted5362903 [#886](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843994) asked the dev for "full AI" (no reply needed; the Galaxy AI limits are in #866).
 
+## Battery: "drained overnight", empty usage chart, standby (2026-12-05)
+
+**"Charged overnight, 9% at noon" = it never charged.** `dumpsys batterystats --history` (reset at the last unplug)
+told the real story: unplugged 22:29 at 100%, 4.5 h of screen-on use to 28% by 03:00, then at 03:05 the charger
+connected for **12 s** (`plug=ac -> usb -> none -> usb -> none`) and dropped. The phone sat at 28% all night. The same
+flicker happened again at 12:36. Check the cable and port (lint in the USB-C port, another cable), and watch the bolt
+for a minute after plugging in. Turn batterystats history into a timeline:
+
+```bash
+adb shell dumpsys batterystats --history > bshist.txt
+# lines look like: "  12-05 03:05:38.123 028 status=charging plug=ac +plugged ... charge=903 ..."
+# print every level change + status/plug/screen changes; charge= is the gauge's remaining mAh
+```
+
+Useful from the same dump:
+- `charge=` per hour gives the real drain: 03:00-07:30 about 8 mA (excellent); later about 150 mA with the screen off.
+  Overall 03:00-11:41 averaged 2.6 %/h on standby: high, partly the worn battery's gauge (`fg_asoc = 80`, i.e. ~80%
+  health; `battery_cycle 3115`) correcting itself once the phone was used again.
+- `dumpsys batterystats` > "Estimated power use": per-UID mAh. Here: Google app (u0a265) 174 mAh of **audio**, the
+  software "Hey Google" listening while the screen is on (~35 mAh per screen-on hour); WhatsApp 157 (its
+  `XmppLifecycleWorker` job held 28 min of wakelock); TikTok/launcher/Instagram = screen time. Map UIDs with
+  `pm list packages -U`.
+- Wake reasons: `dhdpcie_host_wake` (Wi-Fi) ~1000/h. wlan0 is in multicast group 224.0.0.251 (mDNS, `/proc/net/igmp`),
+  so every device announcing itself on the LAN wakes the phone. Plus hundreds of `Abort: Disabling non-boot cpus
+  failed` (failed suspends, kernel side) per night.
+- The history only shows `+wake_lock` without names unless you turn on
+  `dumpsys batterystats --enable full-wake-history` (turned on 2026-12-05 to catch the culprit; turn it off with
+  `--disable full-wake-history`).
+- `top` load average ~14 is **not** CPU use: 8 `tz_worker_thread`s + `scsi_srpmb_work`, `ree_time`, `tz_iwsock`
+  (TrustZone/Kinibi) sleep in D state and count towards load. CPU was 75% idle.
+- Old `dmesg` lines can look current: printk time stops during suspend. A `sec_bat_monitor_work ... level(100%)`
+  line was from before the unplug.
+
+**Battery screen: "Learning usage patterns..." forever and an empty Daily usage chart ("No app usage", 0%).** Not a
+display bug: Device care (`com.samsung.android.lool`) logs `DC.BatteryUsageDaoImpl: Battery stats list is null or
+empty` and `EventHistoryList.size() : 0`, and its `sm.db` tables `History` / `HistorySummary` have 0 rows. Device care
+gets that data from **SDHMS** (Samsung Device Health Manager Service, `com.sec.android.sdhms`): its dex has
+`SdhmsIntegrationWorker`, `SemBatteryStats`, `sdhms_batterystats_database_time_changed`. YuROM debloated the SDHMS
+app (only `/system/framework/com.sec.android.sdhmssdk.framework-v1.jar` is left; `pm path com.sec.android.sdhms` is
+empty, no `sdhms` binder service). Android's own batterystats is fine, so the dump above still works. Fix = put SDHMS
+back (from the donor One UI 9 firmware, as a systemless priv-app), or the dev ships it. Not done yet.
+
 ## Galaxy Store apps that do work
 
 Good Lock + NavStar install from Galaxy Store, so the store does serve some apps to "S10 + Android 17". Photo Editor, Studio and the language packs it does not. Careful: "compass" apps found by web search are third-party (one had ads and a paywall; `com.ais.compassone.galaxy` is region-locked). **Samsung's compass lives in the Tools edge panel** (Edge panels themselves are in One UI Home here); YuROM leaves out other firmware-only apps by design (INSTALLATION_EN.md: "Quick Share, Routines, Edge panels and similar are not included"). `pm list packages` has no edge/cocktail package at all. ExtremeROM shipped them. They need platform signing, so sideloaded APKs usually fail. Ask the dev to include them.

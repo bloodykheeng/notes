@@ -1578,6 +1578,7 @@ Post links: `P` = `https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-and
 | "Hey Google" never wakes (Google app not a priv-app) | - | - | found, `google_app_system` | **us** | [#882](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843750) |
 | "Hey Google" crashes audio HAL / kernel panic (110 KB Google model > 45 KB VTS slot; HAL copies before size check) | ? | ? | fixed: `sthal_google_model_guard` (crash) + Vector + Xposed `S10HotwordSoftware` v4 (software detector, screen on) | **us** (+ Google app) | [#891](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90844950), fix [#892](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90845107) |
 | Storage Agent spinner keeps returning ("Storage Agent update", stub can never upgrade) | ? | ? | found, stub disabled with `pm disable-user` | **dev** (drop stub) | [#893](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90845118) |
+| Battery "Learning usage patterns" forever, empty Daily usage chart (SDHMS debloated) | ? | ? | fixed 2026-12-05: `sdhms_system` (APKMirror 1.0.0-37 as priv-app) + Vector module `S10SdhmsResFix` v2 (stale framework IDs + SSRM popup) | **us** (dev: ship SDHMS from his base) | (draft `xda_post_36_…`) |
 | Gallery face grouping crash (`faceservice`) | - | - | found | open (TFLite on the 9820) | [#872](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843511) |
 
 **Settings a clean install resets** (re-check after every update): `screen_off_pocket 0`, `power_button_long_press 1` + `function_key_config_longpress_type 1`, `navigation_bar_gesture_hint 0`, camera storage internal, default assistant = Google. On r7 the Live translate keys (`translate_during_calls_*`) are unset (defaults). Set them only if Live translate is used.
@@ -1634,8 +1635,60 @@ empty` and `EventHistoryList.size() : 0`, and its `sm.db` tables `History` / `Hi
 gets that data from **SDHMS** (Samsung Device Health Manager Service, `com.sec.android.sdhms`): its dex has
 `SdhmsIntegrationWorker`, `SemBatteryStats`, `sdhms_batterystats_database_time_changed`. YuROM debloated the SDHMS
 app (only `/system/framework/com.sec.android.sdhmssdk.framework-v1.jar` is left; `pm path com.sec.android.sdhms` is
-empty, no `sdhms` binder service). Android's own batterystats is fine, so the dump above still works. Fix = put SDHMS
-back (from the donor One UI 9 firmware, as a systemless priv-app), or the dev ships it. Not done yet.
+empty, no `sdhms` binder service). Android's own batterystats is fine, so the dump above still works.
+
+**Fixed 2026-12-05: SDHMS back as a systemless priv-app + an Xposed module that remaps its stale resource IDs.**
+- **Where the APK came from.** YuROM's donor is `S942BXXU4ZZH6`. "Z" in that spot means a test/beta build, so no
+  firmware site has it (public Android 17 builds start at `S942BXXU4BZI6`, Sept). No firmware dump has it either.
+  The only Android 17 SDHMS is APKMirror's
+  [1.0.0 (37), April 22, 2026](https://www.apkmirror.com/apk/samsung-electronics-co-ltd/samsung-device-health-manager-service/samsung-device-health-manager-service-1-0-0-release/samsung-device-health-manager-service-1-0-0-10-android-apk-download/),
+  sha256 `c97b2ea9…0b2a56`. It's v3-signed with the same "Samsung Cert" as the ROM (SHA-1 `9ca5170f…3163`), so it
+  installs as a real system app (`sharedUserId android.uid.system`, `persistent`, native libs stored + 16K aligned).
+  The `privapp-permissions` XML on the ROM is enough: the two privileged perms it lacks (contacts
+  `REQUEST_QUERY_COUNT`, weather `DATA_SERVICE`) are defined by other apps, and `enforce` only applies to perms from
+  `android`. `adb install` is refused with `INSTALL_FAILED_REJECTED_BY_BUILDTYPE` (system-uid apps can't be user
+  installs), hence the Magisk module `sdhms_system` (`system/priv-app/SamsungDeviceHealthManagerService/`).
+- **Alone it crash-loops** (~20 restarts/min, all `FATAL EXCEPTION: SDHMS Handler Thread`,
+  `NumberFormatException: For input string: "com.samsung.android.app.contacts"` in `Float.parseFloat` ← `o5.f1.B`).
+  `dexdump -d` shows `o5.f1.B` = `getResources().getStringArray(0x0107008c)` + `parseFloat` on every item. On R37
+  `0x0107008c` is `array/config_NotificationRealNamePackageList`; the float array it wants,
+  `config_OverHeat_App_Display_Solution_Brightness_Value` `["1.00"]`, is `0x0107008d`. R8 inlines the framework's
+  **private** resource IDs into the app, and aapt2 hands those out **alphabetically per type**, so any resource
+  Samsung adds or removes shifts everything after it. A firmware APK only works against the framework-res it was
+  built with. (`pm disable` doesn't stop a persistent crash loop: the state snaps back to default and AMS keeps
+  restarting it. Roll back by `touch /data/adb/modules/sdhms_system/disable` + reboot. `persist.sys.disable_rescue`
+  was already true, so Rescue Party couldn't escalate.)
+- **Mapping the stale IDs.** 33 framework constants in the dex; plurals (`app_kills_*`, `ltb_warning_*`,
+  `overheat_warning_*`) and the public style didn't move. For strings/arrays/integers, the intended name sits a few
+  slots later with a shift that grows through the alphabet (+2 `app_kill_*`, +3 `cooldown_mode_toast_*`,
+  +4 `ltb_kill_*`, +9 `overheat_*`, +15 `sdhms_nr_control_low_battery`, +12 `vzw_cooldown_mode_*`), confirmed by
+  how the value is used: `0x7e` is split on "," with "-1" defaults = `config_High_Brightness_Mode_Plus_Value`;
+  `0x183` is indexed as a float curve = `config_screenBrightnessNits` (the Backlight array is just 0,1,2…);
+  integers `0x80`/`0x17a` go into `max(a, b, 255)` = `config_coverScreenBrightnessExtendedMaximum` (255) /
+  `config_screenBrightnessExtendedMaximum` (486). Tools: `aapt2 dump resources framework-res.apk` (id→name) +
+  `dexdump -d classes.dex`, look at the instructions after each `const v, #01xxxxxx`.
+- **The module: `S10SdhmsResFix`** (Vector/LSPosed, scope `com.sec.android.sdhms` only; source + `build.sh` in
+  `3_fixes/sdhms_resource_fix/`, APK `4_modules/xposed_modules/S10SdhmsResFix_v2.apk`). It hooks `Resources`
+  `getText/getString/getStringArray/getTextArray/getIntArray/getInteger/obtainTypedArray` and swaps the 24 stale IDs
+  for `getIdentifier(name, type, "android")`, only when the direct caller is SDHMS's own code (class loader check,
+  so framework code in that process is untouched) and only on the outermost call (`getString` → `getText` would
+  otherwise remap twice). Log: `/data/adb/lspd/log/`, lines `[S10SdhmsFix] 0x0107008c -> array/… = 0x0107008d`.
+- **"SSRM Warning / Fails to parse DEFAULT policy XML. [I got it]" popup** after boot (v1). SDHMS's thermal
+  policies are its assets `siop_default`, `ssrm_default`, `siop_model`: AES/CBC/PKCS5, IV = first 16 bytes, key =
+  SHA-256 of the floating feature `SEC_FLOATING_FEATURE_SYSTEM_CONFIG_SIOP_POLICY_FILENAME`. R37's `/system` value is
+  `siop_m1s_s5e9965` (vendor: `siop_beyond1_exynos9820`), but the assets only decrypt with `siop_m3q_sm8850`: this APK
+  came off a **Snapdragon S26 Ultra**. So both policies fail and it shows a system alert (`TYPE 2009`). We keep them
+  failing on purpose (an S26 Ultra thermal policy doesn't belong on the S10; the S10's kernel/vendor thermal control
+  stays in charge, exactly as without SDHMS). v2 of the module only skips that dialog (matched by its title).
+- **Result:** `pkgFlags=[ SYSTEM … PERSISTENT ]`, `PRIVILEGED`, 0 crashes, SELinux Enforcing, no avc.
+  SDHMS creates `sec_batterystats`, `sec_batterystats_ext`, `anomaly.db` in `/data/user_de/0/com.sec.android.sdhms/
+  databases/`, logs `getSummarizedBatteryStats`, and Device care went from `EventHistoryList.size() : 0` to 10. The
+  "Battery stats list is null or empty" line stopped. The daily chart fills from hourly snapshots, so give it a few
+  hours of use. Non-fatal noise: `/sys/class/power_supply/battery/chg_type` ENOENT, HyPer HAL "resource not supported".
+- Ideas from ExtremeROM/UN1CA (the user's chart worked there): they never mix builds. SDHMS ships from the same
+  firmware as framework-res and is even smali-patched per chip
+  ([UN1CA `target/r8q/patches/dvfs/…/SamsungDeviceHealthManagerService.apk`](https://github.com/salvogiangri/UN1CA/tree/sixteen/target/r8q/patches/dvfs/smali/system/priv-app/SamsungDeviceHealthManagerService)).
+  We can't re-sign a platform app, so we patch at runtime instead.
 
 ## Galaxy Store apps that do work
 
@@ -1737,6 +1790,11 @@ How to work a stuck problem on a port ROM (in order):
 - **Hash the downloads** against the hashes inside the installer before blaming anything else.
 - **With adb in recovery, look instead of asking:** `getprop`, `/proc/mounts`, partition sizes,
   `tune2fs -l`, which processes use a mount.
+- **A firmware APK only runs on the framework-res it was built with.** R8 inlines the framework's private resource
+  IDs, and aapt2 numbers them alphabetically per type, so they shift between builds of the same One UI version. Check
+  with `dexdump -d` (the `const #01xxxxxx` before each `Resources` call) against `aapt2 dump resources framework-res.apk`.
+  A platform-signed app can't be re-signed, so fix the mismatch at runtime (Xposed remap by name), see
+  "Battery: drained overnight…" (SDHMS).
 - **Back up a partition before writing it** (`dd` to a file, pull it to the PC), and verify every
   write with `sha256sum` against the source.
 - **A "bootloop" on a fresh ROM's first boot may just be setup.** Check `persist.sys.boot.reason.history`

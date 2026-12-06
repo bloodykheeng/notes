@@ -1648,10 +1648,25 @@ layout is bigger, fine). Our r7 had a Magisk/close_range boot and an edited vend
 | `slocation_system` (2.2.68) | SLocation left out (2.1.28.10 crashes in system_server) | **kept** |
 | `sdhms_system` + `S10SdhmsResFix` | no SDHMS | **kept**. r8 moved framework IDs again (0x010e017a -> 0x010e017c, 0x0107008c -> 0x0107008d); the hook resolves by name, so it just worked |
 | `textcall_uplink` | dev "patched Text Call / Incall playback routing" = our lib patch above | **kept**, retest Text call |
+| (new) `textcall_bixby_flag` | r8 sets `SEC_FLOATING_FEATURE_COMMON_SUPPORT_BIXBY=FALSE` -> Text call menu hidden | **added** (see below) |
 
 User-tested on r8 (2026-12-07): off-mode charging (bolt, then battery %), hotspot + Wi-Fi sharing, RegiStar double-tap screenshot, compass/Tools. Auto-brightness follows a flashlight (real sun test pending). **Text call was missing in the in-call screen** (only Live translate) on the boot where `omc_region_fix` was disabled for the test: r8 alone gives `ro.csc.countryiso_code=TR` and an empty `mdc.sys.omc_salescode`. Module back on (CH/SWC), recheck in a call. r8's `persist.sys.unica.pif=true` (PlayIntegrityHooks) is left at the default: BASIC comes from the genuine TEE either way (see §17). Boot denials are the usual
 vendor_init / service_manager noise (no new domains). The audit's `close_range` and BT-pattern greps use `\|` that toybox
 grep doesn't take: trust the kallsyms check above.
+
+**Text call gone on r8 (Call settings + in-call), real cause = a floating feature, not the region.** Settings search still
+finds "Text call", but Call settings > Call assist shows only Call screening / Live translate / Record calls. The
+`omc_region_fix` theory above was wrong. Traced in TelephonyUI (`dexdump -d` of `/system/priv-app/TelephonyUI` classes2.dex):
+`CallSettingsMenuFeatureUtils` shows Text call only if `isBixbyTextCallSupported()` (CSC `CscFeature_VoiceCall_ConfigOpStyleForBixbyTextCall`;
+empty counts as supported) **and** `semIsScreenCallAvailable()` **and** `isSupportBixbyClient` = `!CscFeature_Common_DisableBixby &&
+SEC_FLOATING_FEATURE_COMMON_SUPPORT_BIXBY`. Logcat said `isSupportBixbyClient = false`: r8's `/system/etc/floating_feature.xml`
+has `COMMON_SUPPORT_BIXBY` = **FALSE** (the dev's `sidekey-fix-r8` for the long-press-power crash when Bixby Agent is absent,
+`persist.sys.yurom.sidekey_fix_r8=1`). Fix: Magisk module `textcall_bixby_flag`. Its `post-fs-data.sh` runs before Magisk mounts
+modules, copies the ROM's own floating_feature.xml each boot (follows ROM updates), sets only that key to TRUE (one-line diff,
+`system_file` context) and drops the overlay if the edit fails. Safe here because the side key is already set to Power off by
+settings (`function_key_config_longpress_type 1`, `..._selected_item long_press_power_off`, see the long-press crash above), so
+nothing calls BixbyService. After reboot: `isSupportBixbyClient = true`, Text call is back in Call assist. How to find this kind
+of thing: search logcat for the `CM.CallSettingsMenuFeature*` / `FT.TuiFunctionFeature` lines, then read the method in dexdump.
 
 XDA 2026-12-07: [#903](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90848420) msultaan sunlight steps (+ `sunlight_hbm_fix.zip`, "try r8 first"), [#904](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90848421) Thalles4962: SDHMS fix on KernelSU Next needs ZygiskNext/ReZygisk + module mount, asked for output, [#905](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90848423) mohsenksn: clean install steps for the S10+ and known limits. Copies `xda_post_37/38/39_*.txt`. XenForo rejects a second post within 8 s ("You must wait at least 8 seconds"); the text stays in the box, just submit again.
 

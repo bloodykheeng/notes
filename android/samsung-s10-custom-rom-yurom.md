@@ -1667,6 +1667,21 @@ modules, copies the ROM's own floating_feature.xml each boot (follows ROM update
 settings (`function_key_config_longpress_type 1`, `..._selected_item long_press_power_off`, see the long-press crash above), so
 nothing calls BixbyService. After reboot: `isSupportBixbyClient = true`, Text call is back in Call assist. How to find this kind
 of thing: search logcat for the `CM.CallSettingsMenuFeature*` / `FT.TuiFunctionFeature` lines, then read the method in dexdump.
+User-confirmed: Text call button in calls, the caller hears replies, long-press power = Power off menu.
+**Text call settings page can't scroll to its last line** ("• Voice transcription might not be accurate." sits on the
+screen edge): TelephonyUI layout bug, not the ROM. `dumpsys activity top`: `container_main_layout` is 2280 px tall (full
+window) under a CoordinatorLayout whose app bar collapses to 283 px, so the RecyclerView (content 2045 px) thinks it all fits
+and won't scroll, while its last ~50 px are below the screen. Nothing else is hidden (checked with `font_scale 0.9`, where
+it all fits). Workaround: one step smaller font. uiautomator clips node bounds to the screen, so use `dumpsys activity top`
+for real view sizes.
+
+XDA [#906](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90848521)
+(2026-12-07, `xda_post_40_r8_status_for_dev.txt`, `textcall_bixby_flag.zip` attached): r8 status for the dev: fixed in r8
+(audio lib = ours, engmode, close_range, SELinux mappings, prism/optics, QuickTool, TTS/IVS/Quick Share as system apps,
+power long-press), the new Text call regression + suggestion (keep COMMON_SUPPORT_BIXBY TRUE; the settings migration alone
+stops the crash), still open (sun test pending, Hey Google sound-trigger lib still stock, SLocation, SDHMS chart, countryiso
+TR / empty omc_salescode, Storage Agent stub, Semantic Core, AA stub untested, faceservice watch), and the rooted no-wipe
+upgrade recipe.
 
 XDA 2026-12-07: [#903](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90848420) msultaan sunlight steps (+ `sunlight_hbm_fix.zip`, "try r8 first"), [#904](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90848421) Thalles4962: SDHMS fix on KernelSU Next needs ZygiskNext/ReZygisk + module mount, asked for output, [#905](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90848423) mohsenksn: clean install steps for the S10+ and known limits. Copies `xda_post_37/38/39_*.txt`. XenForo rejects a second post within 8 s ("You must wait at least 8 seconds"); the text stays in the box, just submit again.
 

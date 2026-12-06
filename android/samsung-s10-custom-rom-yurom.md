@@ -1560,6 +1560,8 @@ DHU limits and gotchas:
 - msultaan [#884](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843764) will switch to Magisk once they have a PC. The user's reply [#885](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843773) suggests VS Code + Claude Code + USB debugging and links this knowledge base (edited with emojis and named links; XDA opens outside links in a new tab by itself). Copy: `xda_post_31_reply_msultaan_ai_agent_tip.txt`.
 ### 20. Issues by ROM version: what the dev fixed, what we still carry (tracker, audited 2026-12-04)
 
+**r8 (2026-12-07) status for every row is in §21** (dev took our audio lib patch; engmode, close_range, SELinux mappings, OMC mounts are in the ROM now).
+
 Why this exists: a new release can silently drop one of our fixes, because a clean install resets settings and an update rewrites /vendor. On 2026-12-04 the user's screen went dark and flickered in the sun on r7. The R34 HBM fix had been lost in r6 because we dropped `hdr_dimming_fix` thinking "the ROM has it now". The ROM had only the HDR half. This table became the "still there in r7" post to the dev, [#893](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90845118) (2026-12-04, `6_notes/github_issues/xda_post_35_r7_still_open_for_dev.txt`). Update it and post again after the next release, and **after every update run `tools/audit_fixes.sh`** (read-only; `su -c 'sh /data/local/tmp/audit_fixes.sh'`). It checks every row below.
 
 Post links: `P` = `https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-`.
@@ -1605,6 +1607,59 @@ Post links: `P` = `https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-and
 - [#893](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90845118) (2026-12-04, `xda_post_35_r7_still_open_for_dev.txt`): one post for the dev sonfeciaraba (member 13485842) from this §20 table. **Mentions:** a plain name or "@name" typed into the BB code box is just text and sends no alert; write `[USER=13485842]@sonfeciaraba[/USER]` (id from the member link `/m/<name>.<id>/` or `data-user-id` on their post). #893 was edited a few minutes after posting to add it (inside the edit grace window, so no "last edited" mark). "Fixed, thank you" (HDR, Bluetooth, Bixby key, data tile + RTTS, bundled apps) and 14 open items, each with what you see, what the ROM could change and a link to the original post, plus a technical spoiler. Before posting, every post number was re-read from the live thread: several in these notes were one too high (posts got deleted), now corrected.
 - [#894](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90846177) (2026-12-05, `xda_post_36_sdhms_battery_chart_for_dev.txt`): SDHMS / battery chart write-up for users + the dev (mention `[USER=13485842]`). Attached `S10SdhmsResFix_v2.apk` and `sdhms_system_installer_v2.zip` (2 KB: Samsung's APK is **not** in it; `customize.sh` takes the APKMirror APK from `/sdcard/Download` and checks sha256 `c97b2ea9…`). The browser upload tool caps a call at 10 MB, another reason not to ship the 13 MB APK.
 - ted5362903 [#886](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90843994) asked the dev for "full AI" (no reply needed; the Galaxy AI limits are in #866).
+
+### 21. R37 r7 -> r8 without Format Data (2026-12-07, done)
+
+r8 = [GitHub `v35-r37-r8`](https://github.com/yuefdev/YuROM-Ultra/releases/tag/v35-r37-r8) (2026-12-06, dev post [#900](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90848266)).
+SM-G973F = 6 DATA zips + 11 KB INSTALLER, 5.48 GB, all sha256 = `SM-G973F_PACKAGE.json`. Files in `1_rom_firmware/R37_r8/`.
+
+**How the installer decides "upgrade".** It hashes vbmeta, dtb, dtbo, **boot** and system against `artisan/upgrade-sources.tsv`
+(v35-beta, r1-r7, 8 allowed boot hashes), then vendor (or a known "hotfix" `vendor_sepolicy.cil` hash). Any mismatch = abort
+*before the first write* ("userdata was not changed"). system/vendor only need **>=** the stock sector count (our ExtremeROM
+layout is bigger, fine). Our r7 had a Magisk/close_range boot and an edited vendor, so: `tools/twrp_r7_to_r8_upgrade.sh`
+1. dd stock `r7_boot.img` (6391318e…) and the whole stock `r7_vendor.img` (d92eb60f…) back;
+2. run the r8 `update-binary` (exit 0);
+3. dd `r8_boot_magisk.img` (r8 boot 5aad17f6… patched on the phone with `/data/adb/magisk/boot_patch.sh`,
+   flags from the current boot's `.backup/.magisk`: KEEPVERITY=false KEEPFORCEENCRYPT=false PREINITDEVICE=sda34);
+4. checked in TWRP: system 78245044…, vendor 583659c1…, dtbo, boot readback all = manifest. Boot 75 s, Enforcing, Magisk 31.1.
+
+**Traps hit.**
+- `adb push` into `/data/yurom_ota` = Permission denied (dir is `0770 system:cache`). Pushing to `/data/local/tmp` and
+  `mv` as root looks fine, but **mv keeps the file's FBE encryption**: in TWRP every moved file gave `Required key not
+  available` (the script couldn't even be read, so nothing was written). Fix: push **from TWRP** (its adbd is root) straight
+  into `/data/yurom_ota`. Files *created* in that dir are readable in TWRP; `cp` (new inode) is fine, `mv` is not. Check
+  with `head -c 16 f` in TWRP before running anything.
+- The installer prints with `>"/proc/self/fd/$OUTFD"`. From `adb shell` neither fd 1 nor an inherited fd 9 works
+  ("can't create"), so you get no messages. Judge it by the exit code + hashing the partitions afterwards.
+
+**What r8 fixed that we carried (verified on the phone, `tools/audit_fixes.sh` + logs):**
+| Our workaround | r8 | Action |
+| --- | --- | --- |
+| `audio_voicetx_crash_fix` (Text call audioserver crash) | `/system/lib64/libaudiopolicymanagerdefault.so` sha = **our patched `a88fb2b6…`** (dev took our patch) | module **removed** |
+| `engmode_stub` (5 s Confirm PIN lag) | real `vendor.samsung.hardware.security.engmode@1.0::ISehEngmode/default` registers, 0 lookups in dmesg | **removed** |
+| our close_range kernel (hotspot) | r8 ArtisanKRNL v3.1.5 #2 (Dec 4) has `sys_close_range` in kallsyms | r8 boot + Magisk only |
+| vendor SELinux mapping fix (off-charging, Wi-Fi sharing) | r8 cil has `lpm_31_0`, `exported_wifi_prop_31_0` (462 mappings; 23 of our 489 left out on purpose) and the live policy has the `macloader exported_wifi_prop` rules | no vendor edit |
+| OMC fstab/rc (prism/optics) | in r8 vendor (`09-yurom-omc-prism.rc`, fstab) | no vendor edit |
+| `omc_region_fix` | r8 sets `ro.csc.sales_code=SWC` itself, but `ro.csc.countryiso_code=TR` and `mdc.sys.omc_salescode` empty | **kept** (sets CH + all props) |
+| `quicktool_system` (18.0.00.2) | QuickTool 16.0.19.0 bundled | disabled, user tests Tools panel/compass; remove if fine |
+| `sunlight_hbm_fix` | sunlight HBM rewritten through `ISehLights` V1, HBM still starts at 5000 lux | disabled, **test in the sun**; re-enable if dark |
+| `android_auto_system` (full AA 18.1) | `AndroidAutoStubPrebuilt` (stub that downloads AA from Play) in `/system/product/priv-app` | **kept**: PM picks our full app (higher version); stub stays hidden |
+| `google_app_system`, `sthal_google_model_guard` + `S10HotwordSoftware` | only privapp permissions, no Velvet APK; sound-trigger lib still stock `e4c7aa49` | **kept**, Hey Google hooks active after boot |
+| `slocation_system` (2.2.68) | SLocation left out (2.1.28.10 crashes in system_server) | **kept** |
+| `sdhms_system` + `S10SdhmsResFix` | no SDHMS | **kept**. r8 moved framework IDs again (0x010e017a -> 0x010e017c, 0x0107008c -> 0x0107008d); the hook resolves by name, so it just worked |
+| `textcall_uplink` | dev "patched Text Call / Incall playback routing" = our lib patch above | **kept**, retest Text call |
+
+Not reached in this pass: off-mode charging and sun tests (user), Text call on a real call. Boot denials are the usual
+vendor_init / service_manager noise (no new domains). The audit's `close_range` and BT-pattern greps use `\|` that toybox
+grep doesn't take: trust the kallsyms check above.
+
+XDA 2026-12-07: [#903](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90848420) msultaan sunlight steps (+ `sunlight_hbm_fix.zip`, "try r8 first"), [#904](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90848421) Thalles4962: SDHMS fix on KernelSU Next needs ZygiskNext/ReZygisk + module mount, asked for output, [#905](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90848423) mohsenksn: clean install steps for the S10+ and known limits. Copies `xda_post_37/38/39_*.txt`. XenForo rejects a second post within 8 s ("You must wait at least 8 seconds"); the text stays in the box, just submit again.
+
+**Good Lock RegiStar not listed in Good Lock** (user sideloaded `com.samsung.android.app.galaxyregistry` 1.0.73): Good
+Lock only lists plugins its store offers for the model (none for SM-G973F on API 37), but the app runs. It has no
+launcher icon: open it with `am start -a com.samsung.android.app.galaxyregistry.action.SETTINGS`. Back-Tap action
+works on the S10: accelerometer detector (`[GR]_BackTapSensorManager: BackTapAccelerometer started Listening`), starts
+again by itself after a reboot. Set: Back-Tap On, Double Tap = "Take and share screenshot".
 
 ## Battery: "drained overnight", empty usage chart, standby (2026-12-05)
 

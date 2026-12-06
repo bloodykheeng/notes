@@ -1641,7 +1641,7 @@ layout is bigger, fine). Our r7 had a Magisk/close_range boot and an edited vend
 | vendor SELinux mapping fix (off-charging, Wi-Fi sharing) | r8 cil has `lpm_31_0`, `exported_wifi_prop_31_0` (462 mappings; 23 of our 489 left out on purpose) and the live policy has the `macloader exported_wifi_prop` rules | no vendor edit |
 | OMC fstab/rc (prism/optics) | in r8 vendor (`09-yurom-omc-prism.rc`, fstab) | no vendor edit |
 | `omc_region_fix` | r8 sets `ro.csc.sales_code=SWC` itself, but `ro.csc.countryiso_code=TR` and `mdc.sys.omc_salescode` empty | **kept** (sets CH + all props) |
-| `quicktool_system` (18.0.00.2) | QuickTool 16.0.19.0 bundled | disabled, user tests Tools panel/compass; remove if fine |
+| `quicktool_system` (18.0.00.2) | QuickTool 16.0.19.0 bundled | **removed** 2026-12-07 (user: Tools edge panel + compass work on r8's) |
 | `sunlight_hbm_fix` | sunlight HBM rewritten through `ISehLights` V1, HBM still starts at 5000 lux | disabled, **test in the sun**; re-enable if dark |
 | `android_auto_system` (full AA 18.1) | `AndroidAutoStubPrebuilt` (stub that downloads AA from Play) in `/system/product/priv-app` | **kept**: PM picks our full app (higher version); stub stays hidden |
 | `google_app_system`, `sthal_google_model_guard` + `S10HotwordSoftware` | only privapp permissions, no Velvet APK; sound-trigger lib still stock `e4c7aa49` | **kept**, Hey Google hooks active after boot |
@@ -1649,7 +1649,7 @@ layout is bigger, fine). Our r7 had a Magisk/close_range boot and an edited vend
 | `sdhms_system` + `S10SdhmsResFix` | no SDHMS | **kept**. r8 moved framework IDs again (0x010e017a -> 0x010e017c, 0x0107008c -> 0x0107008d); the hook resolves by name, so it just worked |
 | `textcall_uplink` | dev "patched Text Call / Incall playback routing" = our lib patch above | **kept**, retest Text call |
 
-Not reached in this pass: off-mode charging and sun tests (user), Text call on a real call. Boot denials are the usual
+User-tested on r8 (2026-12-07): off-mode charging (bolt, then battery %), hotspot + Wi-Fi sharing, RegiStar double-tap screenshot, compass/Tools. Auto-brightness follows a flashlight (real sun test pending). **Text call was missing in the in-call screen** (only Live translate) on the boot where `omc_region_fix` was disabled for the test: r8 alone gives `ro.csc.countryiso_code=TR` and an empty `mdc.sys.omc_salescode`. Module back on (CH/SWC), recheck in a call. r8's `persist.sys.unica.pif=true` (PlayIntegrityHooks) is left at the default: BASIC comes from the genuine TEE either way (see §17). Boot denials are the usual
 vendor_init / service_manager noise (no new domains). The audit's `close_range` and BT-pattern greps use `\|` that toybox
 grep doesn't take: trust the kallsyms check above.
 

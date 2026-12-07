@@ -82,6 +82,46 @@ chmod 700 "$SP/r.sh"
 
 ---
 
+## 3b. The best way in: my key on the server, one command per round (PPDA, 7 Dec 2026)
+
+When the server asks for a password **and a verification code** (2FA), the password helper above cannot get in,
+and that is fine: the smoothest mode is a key. I add the agent machine's public key to the server myself (my
+`~/.ssh/id_ed25519.pub` into `/root/.ssh/authorized_keys`, or `ssh-copy-id`), and from then on every round is
+one command from the agent's own terminal: no password file, no helper scripts, nothing to delete afterwards.
+
+- **Test it without ever prompting:** `ssh -o BatchMode=yes root@SERVER_IP 'hostname'`. BatchMode makes a missing
+  key fail at once instead of hanging on a password prompt your shell cannot answer.
+- **One round = one call with a script**, ending in its own checks. From PowerShell a single-quoted here-string
+  passes the script untouched (`$`, quotes and all), and the closing `'@` sits at column 0:
+
+  ```powershell
+  ssh -o BatchMode=yes root@SERVER_IP @'
+  set -e
+  F=/root/backups/app_prod_$(date -u +%Y-%m-%d_%H%M)UTC_before-<change>.sql.gz
+  mysqldump --single-transaction --quick --routines --triggers --events --set-gtid-purged=OFF <db> | gzip > "$F"
+  gunzip -t "$F" && echo "gzip ok"; ls -l "$F"
+  echo "tables in dump: $(zcat "$F" | grep -c '^CREATE TABLE')"
+  zcat "$F" | tail -1                       # "-- Dump completed on ..."
+  echo "$F" > /root/backups/LATEST
+  '@ 2>&1
+  ```
+
+  From Git Bash the same works with `ssh ... 'bash -s' <<'EOF' ... EOF`. `2>&1` so errors come back with the output.
+- **`scp -o BatchMode=yes root@SERVER_IP:<file> <local folder>`** brings a backup down to the project's
+  `deployment/backups/` (outside every repo) the same way.
+- **Read-only first, still.** A survey round (sites, folders, git remote and branch, `.env` **key names only**
+  with `cut -d= -f1`, ports, disk, memory) before any change. Never `cat` an `.env`.
+- **Back up the production database before every production deploy**, check the dump (gzip test, table count
+  equals the live count, "Dump completed"), and keep a copy off the server.
+- **Is a passwordless key a risk?** The server is no weaker: key login is safer than a password, and the 2FA
+  password route still guards everyone else. The risk moves to the private key on my PC: anyone who gets that file
+  is root on the server. So give the key a passphrase (`ssh-keygen -p -f ~/.ssh/id_ed25519`, with the Windows
+  `ssh-agent` service so it is typed once per boot), never copy it to another machine, and take the line out of
+  `authorized_keys` if the PC is lost or the project ends.
+- The rule above still holds: **you never put a key on my server yourself.** I add it; you use it.
+
+---
+
 ## 4. The order of work (what worked)
 
 1. **Study locally** (normal playbook, Phase 0). For a restore from a hosting backup also:

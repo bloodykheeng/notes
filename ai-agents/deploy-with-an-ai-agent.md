@@ -20,6 +20,9 @@ made on the way.
 - **Unless I hand you the login.** When I say the SSH login is in a txt file, you run the deploy yourself: read
   [deploy-yourself-over-ssh.md](deploy-yourself-over-ssh.md) for how (password helper, secrets file to file,
   background installs, DNS checks, clean-up). Everything else in this playbook still applies.
+- **Best of all: I add your machine's key to the server.** Then you run each round yourself with
+  `ssh -o BatchMode=yes root@SERVER_IP` and a script, even on a server with 2FA
+  ([deploy-yourself-over-ssh.md, section 3b](deploy-yourself-over-ssh.md#3b-the-best-way-in-my-key-on-the-server-one-command-per-round-ppda-7-dec-2026)).
 - **You do have the code.** The repos are on my machine in your workspace: read them yourself instead of asking me.
 - **Rounds.** Every round is: a few short blocks of commands → I paste the output → you report what it shows (good
   and bad) → the next blocks. Read-only checks first, changes after, a verification line after every change.

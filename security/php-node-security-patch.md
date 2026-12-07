@@ -364,4 +364,5 @@ odd, and every outage with its cause. The next person starts from there. Alpha's
 | 2.1 says nginx uses no PHP | `grep -r` skips the symlinks in `sites-enabled` | `grep -rhR` |
 | `last: command not found` (Ubuntu 26.04) | wtmp moved to `wtmpdb` | `journalctl -u ssh -u sshd \| grep Accepted` |
 | Apps come up twice | `systemctl start pm2-root` while pm2 already runs | `pm2 kill`, then `systemctl start pm2-root` |
+| Both sites 502 for ~10 minutes during the Node patch, `pm2 ls` empty, a `pm2 update` process still running | `pm2 update` from a non-interactive script (an agent's `ssh ... bash script`) killed the old daemon and the apps, then took ~10 min to come back (PPDA, 7 Dec 2026, a 4 GB box using swap) | Skip `pm2 update` when the apps are restarted anyway: `timeout 30 pm2 kill`, then start each app again (2.4) on the new Node, `pm2 save`, `pm2 startup`. Seconds of downtime instead of minutes. Put `timeout` on every pm2 call in a script |
 | `apt` offers nothing newer | Packages not in the repository yet | Wait, `apt-get update`, look again |

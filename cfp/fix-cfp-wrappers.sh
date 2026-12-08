@@ -63,7 +63,7 @@ done
 
 echo
 echo "================ TLS CERT ================"
-CERT=$(grep -rhRm1 -E '^[[:space:]]*ssl_certificate[[:space:]]' /etc/nginx/sites-enabled/ 2>/dev/null | awk '{print $2}' | tr -d ';')
+CERT=$(grep -rhRm1 -E '^[[:space:]]*ssl_certificate[[:space:]]' /etc/nginx/sites-enabled/ 2>/dev/null | awk '{print $2}' | tr -d ';' | head -1)
 if [ -n "${CERT:-}" ] && [ -f "$CERT" ]; then
     echo "  $CERT"
     openssl x509 -in "$CERT" -noout -subject -enddate 2>/dev/null | sed 's/^/  /'
@@ -240,7 +240,7 @@ echo
 echo "===== 6. SMOKE TEST ====="
 /usr/local/sbin/oag-web-restart --help >/dev/null && echo "  oag-web-restart  responds"
 /usr/local/sbin/oag-web-config list >/dev/null && echo "  oag-web-config   responds"
-/usr/local/sbin/oag-web-health | tail -40
+/usr/local/sbin/oag-web-health
 
 echo
 echo "===== 7. CURRENT SUDO RULES (not modified - for review only) ====="

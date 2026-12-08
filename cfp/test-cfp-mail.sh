@@ -36,6 +36,7 @@ trap cleanup EXIT
 cat > "$TMP/probe.php" <<'PHPPROBE'
 <?php
 // Bootstrap Laravel without the console kernel's interactive baggage.
+require '/var/www/oagapi/vendor/autoload.php';
 $app = require '/var/www/oagapi/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 

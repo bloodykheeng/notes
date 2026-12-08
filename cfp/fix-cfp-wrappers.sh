@@ -63,7 +63,7 @@ done
 
 echo
 echo "================ TLS CERT ================"
-CERT=$(grep -rhm1 -E '^[[:space:]]*ssl_certificate[[:space:]]' /etc/nginx/sites-enabled/ 2>/dev/null | awk '{print $2}' | tr -d ';')
+CERT=$(grep -rhRm1 -E '^[[:space:]]*ssl_certificate[[:space:]]' /etc/nginx/sites-enabled/ 2>/dev/null | awk '{print $2}' | tr -d ';')
 if [ -n "${CERT:-}" ] && [ -f "$CERT" ]; then
     echo "  $CERT"
     openssl x509 -in "$CERT" -noout -subject -enddate 2>/dev/null | sed 's/^/  /'

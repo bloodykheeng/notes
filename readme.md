@@ -212,12 +212,12 @@ right. Not after I remind you: if it is written here, you are expected to know i
 | Folder | Notes |
 | --- | --- |
 | [ci-cd-pipelines/](ci-cd-pipelines/) | Next.js CI/CD to a VPS |
-| [git/](git/) | Switching HTTPS token auth to SSH; [`git pull` refusing after `chmod -R`](git/git-pull-refuses-after-chmod-file-mode.md) (file mode changes, `core.fileMode false`); [pushing when SSH port 22 is blocked](git/push-when-ssh-port-22-is-blocked.md) (GitLab / GitHub SSH on 443) |
+| [git/](git/) | Switching HTTPS token auth to SSH; [`git pull` refusing after `chmod -R`](git/git-pull-refuses-after-chmod-file-mode.md) (file mode changes, `core.fileMode false`); [pushing when SSH port 22 is blocked](git/push-when-ssh-port-22-is-blocked.md) (GitLab / GitHub SSH on 443); [deploying when no git route works](git/deploying-when-no-git-route-works.md) (ownership faults that look like rejected credentials, carrying the patch as base64 inside the command block) |
 | [sql/](sql/) | Export/import a database via File Browser |
 | [supabase/](supabase/) | Supabase crash course |
 | [reactnative-expo/](reactnative-expo/) | EAS builds (cloud, local, Docker, WSL), Expo dev on WSL |
 | [aws/](aws/) | Domain registration |
-| [cfp/](cfp/) | Apache to Nginx migration on the CFP servers; the 0-byte vhost outage, running a locked-down box without root, and the repair scripts |
+| [cfp/](cfp/) | Apache to Nginx migration on the CFP servers; the 0-byte vhost outage, running a locked-down box without root, the slow login caused by geo-IP lookups on the request thread, and the repair scripts |
 
 ## How to use
 
@@ -228,5 +228,6 @@ cd notes
 
 Open the note for the job, replace the domains/paths at the top, follow it in order.
 - [laravel/reverb-never-broadcast-records-publicly.md](laravel/reverb-never-broadcast-records-publicly.md): a public channel leaks whatever it carries (the key is public); signal ids on private channels. **GiftNest: check UserEvent.**
+- [laravel/slow-requests-from-inline-geoip-and-sync-sends.md](laravel/slow-requests-from-inline-geoip-and-sync-sends.md): a 16-second login (geo-IP lookups on the request thread for private addresses that can never resolve); guard at the driver not the 23 call sites, queue the audit write, and pin the event time in the caller or the audit trail starts lying. **From CFP.**
 - [laravel/sort-order-move-up-down.md](laravel/sort-order-move-up-down.md): a position on setup lists (HasSortOrder, POST move, Order column, the app follows); from GiftNest, settled in Letshego.
 - [flutter/android-animated-splash.md](flutter/android-animated-splash.md): an animated launch screen that shows (AnimatedVectorDrawable on Android 12+), and how to check it at 10x slow motion.

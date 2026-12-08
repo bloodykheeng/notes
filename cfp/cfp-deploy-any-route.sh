@@ -2,19 +2,25 @@
 # =====================================================================
 #  CFP: deploy by whichever route works
 #
-#  No account on the box can authenticate to the HTTPS GitLab remote.
-#  This tries three routes in order and uses the first that works:
+#  No account on the box can authenticate to the HTTPS GitLab remote,
+#  and SSH is not available: outbound port 22 is blocked and the
+#  service is disabled by policy. Outbound 443 does work -- an earlier
+#  attempt reached GitLab and was refused on authentication, which is
+#  a reply rather than a block. So there are two routes:
 #
-#    1. SSH     root and webadmin both have ~/.ssh; if either key is
-#               registered on GitLab, switch the remote to SSH.
-#    2. BUNDLE  a git bundle copied onto the box needs no credentials
-#               at all. Pass its path as the first argument.
-#    3. TOKEN   a read-only GitLab deploy token. Pass name and token.
+#    BUNDLE  a git bundle copied onto the box. Needs no credentials at
+#            all, on the box or anywhere else.
+#    TOKEN   a GitLab token over HTTPS. A project-scoped deploy token
+#            is preferable to a personal access token, which carries
+#            the owner's access to every project they can see.
 #
 #  Usage:
-#    sudo bash cfp-deploy-any-route.sh                       # try SSH
-#    sudo bash cfp-deploy-any-route.sh /root/update.bundle   # bundle
-#    sudo bash cfp-deploy-any-route.sh <token-name> <token>  # token
+#    sudo bash cfp-deploy-any-route.sh /root/update.bundle    # bundle
+#    sudo bash cfp-deploy-any-route.sh <token>                # PAT
+#    sudo bash cfp-deploy-any-route.sh <user> <token>         # deploy token
+#
+#  A first argument that looks like a path but does not exist aborts,
+#  rather than quietly falling through to another route.
 #
 #  Whatever the route, ownership is restored afterwards and the oagapi
 #  account is given back write access to storage.
@@ -69,7 +75,26 @@ banner "SECTION B -- CHOOSE A ROUTE"
 
 ROUTE=""
 
-# --- bundle, if the argument is a readable file -----------------------
+# A path that does not exist must stop here, not quietly fall through to
+# some other route. The previous version treated a missing bundle as "no
+# argument given" and went off testing SSH instead, which read like the
+# bundle had been rejected.
+case "$ARG1" in
+    */*|*.bundle)
+        if [ ! -f "$ARG1" ]; then
+            echo "  ABORT: '$ARG1' does not exist."
+            echo "  That looks like a file path, so nothing else was attempted."
+            exit 1
+        fi
+        ;;
+esac
+
+# SSH is not a route on this box: outbound port 22 is blocked
+# ('Network is unreachable'), so a registered key would not help.
+# Outbound 443 does work -- an earlier attempt reached GitLab and was
+# refused on authentication, which is a reply, not a block.
+
+# --- bundle -----------------------------------------------------------
 if [ -n "$ARG1" ] && [ -f "$ARG1" ]; then
     echo "Argument is a file -- treating it as a git bundle."
     echo
@@ -80,42 +105,52 @@ if [ -n "$ARG1" ] && [ -f "$ARG1" ]; then
         echo "  bundle did not verify; not using it"
     fi
 
-# --- deploy token, if two arguments -----------------------------------
+# --- username + token -------------------------------------------------
 elif [ -n "$ARG1" ] && [ -n "$ARG2" ]; then
-    echo "Two arguments -- treating them as a GitLab deploy token."
-    git -C "$APP" remote set-url origin \
-        "https://$ARG1:$ARG2@gitlab.com/dbuwembo/oagapibeta.git"
-    chmod 640 "$APP/.git/config"
-    chown "$RUNUSER:$RUNUSER" "$APP/.git/config"
-    echo "  remote updated; .git/config set to 640 $RUNUSER (it now holds a credential)"
-    if sudo -u "$RUNUSER" GIT_TERMINAL_PROMPT=0 git -C "$APP" ls-remote --heads origin >/dev/null 2>&1; then
-        ROUTE="https"
-        echo "  token works"
-    else
-        echo "  token did NOT work -- check it is a deploy token with read_repository"
-    fi
+    echo "Two arguments -- using them as username and token."
+    GITUSER="$ARG1"; GITTOKEN="$ARG2"
+    ROUTE="https"
 
-# --- otherwise try SSH ------------------------------------------------
+# --- a bare token (personal access token) -----------------------------
+elif [ -n "$ARG1" ]; then
+    echo "One argument, not a file -- using it as a personal access token."
+    echo "(GitLab accepts any username with a PAT; 'oauth2' is conventional.)"
+    GITUSER="oauth2"; GITTOKEN="$ARG1"
+    ROUTE="https"
+
 else
-    echo "No argument -- testing whether an SSH key on this box is registered."
+    echo "  No argument given, and no credentials are stored on this box."
     echo
-    for u in root webadmin; do
-        id "$u" >/dev/null 2>&1 || continue
-        printf '  %-10s ' "$u"
-        OUT=$(sudo -u "$u" ssh -o StrictHostKeyChecking=accept-new \
-                              -o BatchMode=yes -o ConnectTimeout=10 \
-                              -T git@gitlab.com 2>&1)
-        if echo "$OUT" | grep -qi 'Welcome to GitLab'; then
-            echo "SSH key IS registered"
-            echo "      $(echo "$OUT" | head -1)"
-            git -C "$APP" remote set-url origin git@gitlab.com:dbuwembo/oagapibeta.git
-            SSHUSER="$u"
-            ROUTE="ssh"
-            break
-        else
-            echo "no ($(echo "$OUT" | head -1 | cut -c1-60))"
-        fi
-    done
+    echo "  SSH is not an option here: outbound port 22 is blocked."
+fi
+
+if [ "$ROUTE" = "https" ]; then
+    echo
+    echo "--- reachability of gitlab.com:443 ---"
+    if timeout 10 bash -c 'exec 3<>/dev/tcp/gitlab.com/443' 2>/dev/null; then
+        echo "  reachable"
+    else
+        echo "  NOT reachable -- this is a firewall problem, not a credential one"
+        ROUTE=""
+    fi
+fi
+
+if [ "$ROUTE" = "https" ]; then
+    git -C "$APP" remote set-url origin \
+        "https://$GITUSER:$GITTOKEN@gitlab.com/dbuwembo/oagapibeta.git"
+    # .git/config now holds a credential in cleartext.
+    chmod 600 "$APP/.git/config"
+    chown "$RUNUSER:$RUNUSER" "$APP/.git/config"
+    echo "  remote updated; .git/config set to 600 $RUNUSER (it holds a credential)"
+    echo
+    echo "--- testing the credential ---"
+    if sudo -u "$RUNUSER" GIT_TERMINAL_PROMPT=0 git -C "$APP" ls-remote --heads origin >/dev/null 2>&1; then
+        echo "  authenticates OK"
+    else
+        echo "  REJECTED. Either the token is wrong, expired, or lacks read access."
+        echo "  The remote has been left pointing at it; rerun with a good token."
+        ROUTE=""
+    fi
 fi
 
 if [ -z "$ROUTE" ]; then
@@ -152,11 +187,6 @@ case "$ROUTE" in
         echo "--- fetching over https ---"
         sudo -u "$RUNUSER" GIT_TERMINAL_PROMPT=0 git -C "$APP" fetch origin farouk 2>&1
         sudo -u "$RUNUSER" git -C "$APP" merge --ff-only origin/farouk 2>&1
-        ;;
-    ssh)
-        echo "--- fetching over ssh as $SSHUSER ---"
-        sudo -u "$SSHUSER" git -C "$APP" fetch origin farouk 2>&1
-        sudo -u "$SSHUSER" git -C "$APP" merge --ff-only origin/farouk 2>&1
         ;;
 esac
 

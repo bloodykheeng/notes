@@ -1,35 +1,32 @@
 #!/usr/bin/env bash
 # =====================================================================
-#  CFP: deploy by whichever route works
-#
-#  No account on the box can authenticate to the HTTPS GitLab remote,
-#  and SSH is not available: outbound port 22 is blocked and the
-#  service is disabled by policy. Outbound 443 does work -- an earlier
-#  attempt reached GitLab and was refused on authentication, which is
-#  a reply rather than a block. So there are two routes:
-#
-#    BUNDLE  a git bundle copied onto the box. Needs no credentials at
-#            all, on the box or anywhere else.
-#    TOKEN   a GitLab token over HTTPS. A project-scoped deploy token
-#            is preferable to a personal access token, which carries
-#            the owner's access to every project they can see.
+#  CFP: deploy the pending commits
 #
 #  Usage:
-#    sudo bash cfp-deploy-any-route.sh /root/update.bundle    # bundle
-#    sudo bash cfp-deploy-any-route.sh <token>                # PAT
-#    sudo bash cfp-deploy-any-route.sh <user> <token>         # deploy token
+#    sudo bash cfp-deploy-any-route.sh <token>              # over https
+#    sudo bash cfp-deploy-any-route.sh /root/update.bundle  # from a bundle
 #
-#  A first argument that looks like a path but does not exist aborts,
-#  rather than quietly falling through to another route.
+#  Previous revisions reported "REJECTED" for every failure, because
+#  the check ran as:
 #
-#  Whatever the route, ownership is restored afterwards and the oagapi
-#  account is given back write access to storage.
+#      sudo -u www-data git ... >/dev/null 2>&1
+#
+#  /var/www/oagapi/.git has been owned by root since an earlier pull
+#  was run as root, so git refused before it ever reached the network
+#  ("detected dubious ownership", or a plain permission error on
+#  .git/index). Discarding stderr turned a file-ownership bug into
+#  what looked like a credential problem, and three good tokens were
+#  blamed for it.
+#
+#  So: ownership is repaired FIRST, before any git runs, and git's
+#  errors are shown.
 # =====================================================================
 
 set -uo pipefail
 
 APP=/var/www/oagapi
 RUNUSER=www-data
+PROJECT=dbuwembo/oagapibeta
 ARG1="${1:-}"
 ARG2="${2:-}"
 
@@ -40,17 +37,20 @@ banner() {
     echo "######################################################################"
 }
 
-banner "SECTION A -- GIVE oagapi BACK WRITE ACCESS"
+banner "SECTION A -- REPAIR OWNERSHIP (this is what was actually broken)"
 
-# oagapi is the account the oag-laravel wrapper runs artisan as, but it
-# is in no group that can write storage/. That is independent of the
-# deploy and worth fixing either way, or oag-laravel cannot write logs.
-echo "--- before ---"
-id oagapi 2>&1 | sed 's/^/  /'
+echo "--- who owns the repository now ---"
+stat -c '  %-34s %U:%G' "$APP" "$APP/.git" "$APP/.git/index" 2>&1
 
-usermod -aG "$RUNUSER" oagapi 2>/dev/null && echo "  added oagapi to $RUNUSER"
-# Default ACL so files created later stay group-writable, which is what
-# actually keeps two accounts able to share these directories.
+echo
+echo "--- handing the whole tree back to $RUNUSER ---"
+# Everything, not just storage/. git refuses to operate in a tree owned
+# by another user, which is the failure we have been chasing.
+chown -R "$RUNUSER:$RUNUSER" "$APP"
+chmod 640 "$APP/.env" 2>/dev/null
+[ -f "$APP/.git/config" ] && chmod 600 "$APP/.git/config"
+
+usermod -aG "$RUNUSER" oagapi 2>/dev/null
 for d in "$APP/storage" "$APP/bootstrap/cache"; do
     [ -d "$d" ] || continue
     chmod -R g+w "$d" 2>/dev/null
@@ -58,27 +58,28 @@ for d in "$APP/storage" "$APP/bootstrap/cache"; do
     setfacl -R  -m g:"$RUNUSER":rwx "$d" 2>/dev/null
     setfacl -R -d -m g:"$RUNUSER":rwx "$d" 2>/dev/null
 done
-echo "  storage and bootstrap/cache: group-writable, setgid, default ACL set"
+
+echo "--- after ---"
+stat -c '  %-34s %U:%G' "$APP" "$APP/.git" "$APP/.git/index" 2>&1
+sudo -u oagapi test -w "$APP/storage/logs" \
+    && echo "  oagapi can write storage/logs  OK" \
+    || echo "  oagapi cannot write storage/logs"
 
 echo
-echo "--- after ---"
-id oagapi 2>&1 | sed 's/^/  /'
-if sudo -u oagapi test -w "$APP/storage/logs"; then
-    echo "  oagapi can write storage/logs  OK"
-else
-    echo "  oagapi still cannot write storage/logs"
-    echo "  (group membership needs a new login shell to take effect;"
-    echo "   the ACL above should cover it regardless)"
+echo "--- can git operate in this tree at all? ---"
+sudo -u "$RUNUSER" git -C "$APP" status --short --branch 2>&1 | head -5 | sed 's/^/  /'
+if ! sudo -u "$RUNUSER" git -C "$APP" rev-parse HEAD >/dev/null 2>&1; then
+    echo
+    echo "  git still cannot read the repository. Read the error above."
+    echo "  Nothing was deployed."
+    exit 1
 fi
+echo "  git is working as $RUNUSER"
 
 banner "SECTION B -- CHOOSE A ROUTE"
 
 ROUTE=""
 
-# A path that does not exist must stop here, not quietly fall through to
-# some other route. The previous version treated a missing bundle as "no
-# argument given" and went off testing SSH instead, which read like the
-# bundle had been rejected.
 case "$ARG1" in
     */*|*.bundle)
         if [ ! -f "$ARG1" ]; then
@@ -89,12 +90,6 @@ case "$ARG1" in
         ;;
 esac
 
-# SSH is not a route on this box: outbound port 22 is blocked
-# ('Network is unreachable'), so a registered key would not help.
-# Outbound 443 does work -- an earlier attempt reached GitLab and was
-# refused on authentication, which is a reply, not a block.
-
-# --- bundle -----------------------------------------------------------
 if [ -n "$ARG1" ] && [ -f "$ARG1" ]; then
     echo "Argument is a file -- treating it as a git bundle."
     echo
@@ -105,71 +100,46 @@ if [ -n "$ARG1" ] && [ -f "$ARG1" ]; then
         echo "  bundle did not verify; not using it"
     fi
 
-# --- username + token -------------------------------------------------
 elif [ -n "$ARG1" ] && [ -n "$ARG2" ]; then
-    echo "Two arguments -- using them as username and token."
+    echo "Two arguments -- username and token."
     GITUSER="$ARG1"; GITTOKEN="$ARG2"
     ROUTE="https"
 
-# --- a bare token (personal access token) -----------------------------
 elif [ -n "$ARG1" ]; then
-    echo "One argument, not a file -- using it as a personal access token."
-    echo "(GitLab accepts any username with a PAT; 'oauth2' is conventional.)"
+    echo "One argument, not a file -- treating it as a personal access token."
     GITUSER="oauth2"; GITTOKEN="$ARG1"
     ROUTE="https"
 
 else
-    echo "  No argument given, and no credentials are stored on this box."
-    echo
-    echo "  SSH is not an option here: outbound port 22 is blocked."
+    echo "  No argument given. Nothing to deploy from."
+    exit 1
 fi
 
 if [ "$ROUTE" = "https" ]; then
     echo
-    echo "--- reachability of gitlab.com:443 ---"
-    if timeout 10 bash -c 'exec 3<>/dev/tcp/gitlab.com/443' 2>/dev/null; then
-        echo "  reachable"
-    else
-        echo "  NOT reachable -- this is a firewall problem, not a credential one"
-        ROUTE=""
-    fi
-fi
+    echo "  length of the value received: ${#GITTOKEN}"
+    case "$GITTOKEN" in
+        *[![:print:]]*) echo "  WARNING: it contains a non-printable character; the paste was mangled." ;;
+        *" "*)          echo "  WARNING: it contains a space." ;;
+    esac
 
-if [ "$ROUTE" = "https" ]; then
     git -C "$APP" remote set-url origin \
-        "https://$GITUSER:$GITTOKEN@gitlab.com/dbuwembo/oagapibeta.git"
-    # .git/config now holds a credential in cleartext.
+        "https://$GITUSER:$GITTOKEN@gitlab.com/$PROJECT.git"
     chmod 600 "$APP/.git/config"
     chown "$RUNUSER:$RUNUSER" "$APP/.git/config"
-    echo "  remote updated; .git/config set to 600 $RUNUSER (it holds a credential)"
+    echo "  remote updated; .git/config is 600 $RUNUSER (it holds a credential)"
+
     echo
-    echo "--- testing the credential ---"
-    if sudo -u "$RUNUSER" GIT_TERMINAL_PROMPT=0 git -C "$APP" ls-remote --heads origin >/dev/null 2>&1; then
+    echo "--- testing it, with git's error shown in full this time ---"
+    if sudo -u "$RUNUSER" GIT_TERMINAL_PROMPT=0 \
+         git -C "$APP" ls-remote --heads origin 2>&1 | sed 's/^/  /'; then
         echo "  authenticates OK"
     else
-        echo "  REJECTED. Either the token is wrong, expired, or lacks read access."
-        echo "  The remote has been left pointing at it; rerun with a good token."
-        ROUTE=""
+        echo
+        echo "  Failed. The message above is the real reason -- read it."
+        echo "  Nothing was deployed."
+        exit 1
     fi
-fi
-
-if [ -z "$ROUTE" ]; then
-    cat <<'NOROUTE'
-
-  No route available. Nothing was deployed.
-
-  Easiest next step, needing no credentials on this box at all: have
-  the bundle emailed to you as an attachment, save it on the server,
-  and run this script again with its path:
-
-      sudo bash cfp-deploy-any-route.sh /root/oagapi-update.bundle
-
-  Or create a read-only deploy token in GitLab
-  (Settings -> Repository -> Deploy tokens, scope read_repository):
-
-      sudo bash cfp-deploy-any-route.sh <token-name> <token>
-NOROUTE
-    exit 1
 fi
 
 banner "SECTION C -- DEPLOY VIA ${ROUTE^^}"
@@ -191,12 +161,10 @@ case "$ROUTE" in
 esac
 
 echo
-echo "--- restoring ownership ---"
-# Always, whatever the route. Fetching as another identity leaves
-# objects owned by it, and skipping this is what broke the site in August.
+echo "--- restoring ownership again ---"
 chown -R "$RUNUSER:$RUNUSER" "$APP"
 chmod 640 "$APP/.env" 2>/dev/null
-[ -f "$APP/.git/config" ] && chmod 640 "$APP/.git/config"
+[ -f "$APP/.git/config" ] && chmod 600 "$APP/.git/config"
 for d in "$APP/storage" "$APP/bootstrap/cache"; do
     [ -d "$d" ] && chmod -R g+w "$d" 2>/dev/null
 done
@@ -229,7 +197,7 @@ check "OTP email queued"                       'SendEmailNotificationToUsersJob'
 check "SMS queued"                             'SendSmsNotificationToUsersJob'   "$APP/app/Http/Controllers/AuthController.php"
 check "HTTP client has a timeout"              'connectTimeout'                  "$APP/app/Traits/SendsSmsNotification.php"
 check "guarded geo-IP driver present"          'GuardedIpApiDriver'              "$APP/config/location.php"
-[ "$FAIL" -eq 0 ] && echo "  all changes present" || echo "  SOMETHING DID NOT LAND -- stop and read the pull output above"
+[ "$FAIL" -eq 0 ] && echo "  all changes present" || echo "  SOMETHING DID NOT LAND -- read the pull output above"
 
 banner "SECTION E -- GEO LOOKUP TIMING"
 echo "  Was 4.46s and 3.30s. Should now be effectively zero."

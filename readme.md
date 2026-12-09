@@ -101,6 +101,7 @@ right. Not after I remind you: if it is written here, you are expected to know i
 | [nginx-laravel-deploy.md](nginx/nginx-laravel-deploy.md) | Single Laravel app with MySQL and phpMyAdmin |
 | [nginx-nextjs-deployment.md](nginx/nginx-nextjs-deployment.md) | Single Next.js app with pm2 |
 | [deployment_larvel_nextjs_on_already_setup_server_guide.md](nginx/deployment_larvel_nextjs_on_already_setup_server_guide.md) | Adding another app to a server that already runs one |
+| [php-fpm-pool-sizing.md](nginx/php-fpm-pool-sizing.md) | Timeouts and "server unreachable" at busy times from the package default `pm.max_children = 5`: reading the log, sizing from worker memory, what raising it costs (memory, CPU, DB connections, a pool shared by two apps), changing it with a reload and a backup, undoing it |
 | [upgrade-php-version-nginx.md](nginx/upgrade-php-version-nginx.md) | Installing the PHP version the project needs (ondrej PPA / packages.sury.org) |
 | [laravel-production-cache-permission-error-fix.md](nginx/laravel-production-cache-permission-error-fix.md) | `file_put_contents ... storage/framework/cache` (root vs www-data); Passport refusing `oauth-*.key` at 664 after a storage sweep (`chmod 600`) |
 | [install-ssl-on-nginx.md](nginx/install-ssl-on-nginx.md) | Certbot |

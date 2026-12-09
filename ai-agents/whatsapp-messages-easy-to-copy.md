@@ -5,6 +5,12 @@ Markdown does not survive that: the chat window renders `- item` and `> quote` a
 take from it loses them, so the message lands as one block of text (28 Nov 2026: "when I copy and paste to WhatsApp the
 bullets go away"). Write it so it pastes as it reads.
 
+**It happened again on 9 Dec 2026 (NICE)**: an agent gave the messages for Marvin and the group as rendered Markdown,
+with no copy button; pasted, they lost every break and indent ("you make the same mistake day by day"). This note
+existed, but nothing made the agent read it. Since then the rule is also in the global `C:\Users\bk\.claude\CLAUDE.md`,
+which every Claude Code session loads, whatever the project. If you are another kind of agent, put it in your own
+always-loaded instructions.
+
 ## How to write it
 
 - **Plain text only.** No Markdown lists (`- `, `1. ` with indents), no `>` quotes, no tables, no headings (`#`).

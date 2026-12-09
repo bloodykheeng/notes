@@ -191,3 +191,7 @@ enough. Windows restarts anyway after a few seconds. Not related to HackBGRT.
 - Can't get into Windows: F9 at power-on > **Windows Boot Manager**, then uninstall.
 - The MOK hash stays enrolled in shim's list (harmless). Remove it with `mokutil` from Linux, or MokManager >
   Delete MOK, if you want it gone.
+
+**Not caused by HackBGRT (checked 2026-12-09):** a laptop battery stuck at 4% / hot in the bag a few days after
+installing it was a worn battery plus the power key set to Sleep (Modern Standby). See
+[laptop-battery-not-charging-sleep-heat.md](laptop-battery-not-charging-sleep-heat.md).

@@ -329,7 +329,9 @@ widget adds the symbols it draws by itself (your dot, clusters) so no screen for
 
 ## 32. Release key, Google sign-in, a sharp logo (1 Dec, closing)
 
-- **One release key for the whole team, from the first build anyone hands out.** Two laptops' debug keys meant
+- **One release key for the whole team, from the first build anyone hands out.** (A NEW key is right here because
+  nobody used the app yet; once people use an app daily, keep the key their phones have: see
+  `android/app-signing-keep-the-key-people-have.md`, NICE 9 Dec.) Two laptops' debug keys meant
   testers uninstalled (losing unsent work) whenever they switched builds. Make the keystore once (`keytool
   -genkeypair ... -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 10000`, passwords random, passed with
   `-storepass:env`), keep it and `key.properties` outside every repo with a README (what it is, never in git or chat,

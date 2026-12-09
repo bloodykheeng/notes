@@ -1748,6 +1748,17 @@ How (script `tools/twrp_r8_to_r10_upgrade.sh` in the S10 workspace):
 5. Reboot: boot_completed in ~85 s, Magisk 31.1, Enforcing, verifiedbootstate green, all 16 modules unchanged, no crashes,
    Vector hooks loaded (SDHMS fix, hotword), hotspot band still 2.4 GHz.
 
+Still missing in r10's own /system (checked by mounting `/dev/block/by-name/system` read-only on a separate mount point,
+so Magisk overlays don't hide it): SamsungDeviceHealthManagerService, SLocation, Semantic Core. Also still open: the
+sound-trigger lib (vendor unchanged since r8), the Storage Agent stub, and the dual-band hotspot default. Reported as XDA
+[#930](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90853037)
+(2026-12-10), along with #926-#929 (Thalles KSU mount, mohsenksn Shizuku/root, hotspot band, sun test passed).
+
+**Integrity on r8+:** the ROM ships its own Play Integrity Fix (`PlayIntegrityHooks` in framework.jar, toggle
+`persist.sys.unica.pif` in Settings > YuROM Ultra, default ON, Pixel 8 `shiba_beta` fingerprint in `persist.sys.pif.*`).
+The dev's notes claim BASIC only, with no bank/payment support. On this phone BASIC comes from the genuine Samsung TEE with
+the toggle on or off (§17), and DEVICE/STRONG can't pass on an unlocked S10 without forged attestation.
+
 ## Battery: "drained overnight", empty usage chart, standby (2026-12-05)
 
 **"Charged overnight, 9% at noon" = it never charged.** `dumpsys batterystats --history` (reset at the last unplug)

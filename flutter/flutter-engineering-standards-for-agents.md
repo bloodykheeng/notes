@@ -139,6 +139,11 @@ minutes measured), so batch table changes into one build.
   permission-loading code into screens.
 - **Errors:** the server's per-field reason shown on the field (422); network failure says what will happen ("Saved on
   this computer, will send when online"); never swallow an exception, never `print` as error handling (use a logger).
+- **Sync retries by status:** resend only on no network, a timeout or a 5xx; a 422 is final (show it under "Needs
+  attention", move on to the next item). That only works if the API answers refusals with 422: check it does. An
+  automatic action (auto check-out) never skips the "send the visit's work first" step, and a gate fails closed when
+  the reachability probe fails. Why: [../ai-agents/nice-lessons.md](../ai-agents/nice-lessons.md) (a refused order
+  resent for weeks, 09/12/2026).
 - **Forms:** numbered sections, shape checks on the device, rules on the server, confirm before writing, keep what was
   typed on failure, dates with Today and Clear, 12-hour times.
 

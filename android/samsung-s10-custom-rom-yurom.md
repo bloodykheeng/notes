@@ -1723,6 +1723,31 @@ launcher icon: open it with `am start -a com.samsung.android.app.galaxyregistry.
 works on the S10: accelerometer detector (`[GR]_BackTapSensorManager: BackTapAccelerometer started Listening`), starts
 again by itself after a reboot. Set: Back-Tap On, Double Tap = "Take and share screenshot".
 
+### 22. R37 r8 -> r10 without Format Data (2026-12-10, done, skipped r9)
+
+r9 (2026-12-07) and r10 (2026-12-08) are system-only updates: r10 writes vendor/boot/dtb/dtbo/vbmeta too, but boot is
+byte-identical to r8's stock boot (`5aad17f6...`), so **our r8 Magisk boot (`2f2fe84c...`) is also the right rooted boot for
+r10**. New in r9/r10: Galaxy AI Photo Assist (S26 hooks), AI Eraser, Galaxy Store language packs `-9` fix
+(`libenn_user_lib.so`), video pause/resume fix (`libstagefright`), cutout/status bar overlay, softer haptics, per-model
+About phone names. And **r10 sets `COMMON_SUPPORT_BIXBY` back to TRUE** (our `textcall_bixby_flag` log now says
+`source was: TRUE`), so the Text call menu is fixed upstream and that module is a harmless no-op.
+
+How (script `tools/twrp_r8_to_r10_upgrade.sh` in the S10 workspace):
+1. Read the new installer first: `artisan/upgrade-sources.tsv` lists every accepted source (v35-beta, r1-r9) with
+   vbmeta/dtb/dtbo/system/vendor hashes and 8 boot hashes each; `chunks.tsv` has the target images. The check order is
+   vbmeta, dtb, dtbo, boot, system, then vendor; any mismatch aborts before writing ("userdata was not changed").
+2. Hash the phone's partitions in Android (root): vendor/vbmeta/dtb/dtbo matched stock r8, boot = Magisk. Gotcha: a one-shot
+   `dd | head -c 5916614656 | sha256sum` of system gave a wrong hash on the phone (toybox `head -c` over 4 GB); hashing per
+   1 GiB chunk against `chunks.tsv` showed system was untouched. Check in chunks.
+3. Download on the laptop (C:, D: was full), check `SM-G973F_SHA256SUMS.txt`, take the stock boot from
+   `DATA_6of6.zip` -> `images/boot/0000.part`.
+4. `adb reboot recovery`, push the 7 zips into `/data/yurom_ota/` **from TWRP** (17 MB/s, ~6 min), stock boot + script into
+   `ours/`. Script: dd stock r8 boot -> run `update-binary 3 9 <zip>` -> dd Magisk boot back -> check.
+   The OUTFD trick printed `can't create /proc/self/fd/9` this time (no installer text), but rc=0, and the line numbers ran
+   through write + readback to the end. Verified afterwards: system chunks = r10 `chunks.tsv`.
+5. Reboot: boot_completed in ~85 s, Magisk 31.1, Enforcing, verifiedbootstate green, all 16 modules unchanged, no crashes,
+   Vector hooks loaded (SDHMS fix, hotword), hotspot band still 2.4 GHz.
+
 ## Battery: "drained overnight", empty usage chart, standby (2026-12-05)
 
 **"Charged overnight, 9% at noon" = it never charged.** `dumpsys batterystats --history` (reset at the last unplug)

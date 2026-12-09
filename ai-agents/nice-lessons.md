@@ -7,7 +7,8 @@ stock, check merchandising, and the dashboard reports it. Laravel 12 API, Next.j
 (start with its `CLAUDE.md`, `DEPLOYMENT.md`, `.claude/handoffs/`). Read [who-i-am-and-how-i-work.md](who-i-am-and-how-i-work.md)
 first; the offline sync rules from Letshego are in [../flutter/offline-field-app-lessons-letshego.md](../flutter/offline-field-app-lessons-letshego.md).
 
-**Status:** started 09/12/2026 (lessons 1 to 12: the "orders stuck, server unreachable" complaints). Add to it.
+**Status:** started 09/12/2026 (lessons 1 to 12: the "orders stuck, server unreachable" complaints; 13 to 17: the
+app's own code, read the same day). Add to it.
 
 ---
 
@@ -43,6 +44,29 @@ the audit trail said otherwise:
 | 10 | **Moving a folder VS Code has open.** `Move-Item` moved `.git` and the top-level files, then failed on locked files. | A repo split in two places. | Close VS Code (or clone fresh) before moving a repo. After any failed move, look at **both** folders before the next step; finish with a copy (`robocopy /E`), then check `git status`. |
 | 11 | **Tool noise in a commit.** `flutter analyze` / opening the project rewrites `pubspec.lock` and the generated plugin files. | Unrelated changes in a fix commit. | `git restore pubspec.lock linux macos windows` before committing; commit only the files you changed. |
 | 12 | **PowerShell commit messages.** `git commit -F -` with a here-string as an argument does not pipe it: git took the text as a path. | Nothing committed, a confusing error. | Write the message to a file in the scratchpad and `git commit -F <file>`. |
+
+### The app itself (read on 09/12, written by a teammate's weaker agent: check its work, don't trust it)
+
+| # | Mistake | What it cost | The rule now |
+| --- | --- | --- | --- |
+| 13 | **The server chosen by commenting lines** in `config.dart`. | One forgotten comment ships the reps a test-server build (or the reverse). | `--dart-define-from-file=env/<environment>.json`; a build without one opens on "This build has no server address" (Letshego's pattern). Commands in the app's README. |
+| 14 | **Errors in black toasts** (`Fluttertoast`, 176 calls) that vanish in 2 s, with "Exception: " in the text. | Reps never read why something failed. | One `showAppToast` (MRDRS's pattern): light card, coloured icon, close button, stays while touched, errors 10 s; context-free through the MaterialApp's `scaffoldMessengerKey`, so providers can call it. |
+| 15 | **Release builds signed with the debug key** of whoever's PC builds them. | Only that PC can ever ship an update; another PC's build forces an uninstall, which deletes unsent work on the phone. | Find out who signs before offering to build; move to a real keystore once, after every phone has synced. |
+| 16 | **Payments sent with no timeout and no queue.** | On a weak network the screen spun, the rep tried again, the server had already saved it: "already has a transaction recorded". | A time limit on every request (one place: the HTTP client in `main.dart`); "already recorded" (one payment per order) is shown as "already paid", in green. |
+| 17 | **Whole responses printed** on every list load. | Time and battery on reps' phones; noise when debugging. | Debug printing is off in release (`kReleaseMode`); never print a whole response. |
+| 18 | **A paged list undone by a full download.** After every plan save, edit or approval, `fetchJourneyPlans()` downloaded every plan the person can see (no paging, customers and statuses with each) and put all of them in place of the 20-row page. | Slow saves; schedule lists mixed into "My plans". | After a write, reload page 1 of the list on screen. Before trusting "it paginates", search for every caller of the list's GET: a sync or a refresh may call it without `paginate`. |
+| 19 | **Taps with no feedback.** 25 `GestureDetector`s give none; 85 `InkWell`s paint their ripple *under* the child, so a card with its own background hides it. | Reps tap again ("it didn't work"), which opens things twice. | One `Pressable` (`widgets/app_ui.dart`, fades while pressed, like TouchableOpacity) for every tap target. |
+| 20 | **A sheet opened after a download.** The agent picker waited for the agent list, *then* opened: the first tap looked dead, the second opened a second sheet. Its sync button also cleared the picked agent on purpose. | "The agent goes away", two sheets. | Open at once with skeleton rows and fill in; a flag so a second tap never opens a second sheet; a refresh never clears what the person picked, and ignores taps while it runs. |
+| 21a | **A spinner on the splash; then a splash that stood still.** | A generic start that says nothing about NICE. Then (09/12) a still picture on Android's launch screen, and a 16-frame animation that played 0.9 s and then sat on its last frame for the 4-5 s a debug start takes: "still the first splash is a static image, so boring". | The WHOLE logo (the user: "it doesn't write NICE House of Plastics"), the app's colours, never a bare mark. Android 12+ plays an animated VECTOR traced from the logo (`res/drawable/splash_animated.xml`, made by a marching-squares script from `assets/icons/nice-logo-base.png` and `nice-pane-*.png`): the logo fades and rises in, the four window panes pop in, then they bounce in turn with `repeatCount="infinite"`, so it moves for as long as the start takes. A vector costs nothing; frames cost a full bitmap each and stop. The first Flutter frame waits 0.7 s so a fast phone does not cut the pop-in off; Flutter draws the same logo at the same size (168 x 81dp) and place and carries the same bounce on, the name fading in under it. Launch screen always white (the app's own dark setting is not read yet); `values-night-v31` needed, or `values-night` wins over `values-v31`. Check by screenshots taken during a cold start, not by one look at the end. |
+| 21 | **Work started inside `build()`.** The splash called `loadUserFromStorage()` in build: each load notified, rebuilt the splash, loaded again. | A load loop for as long as the splash shows. | Loads go in `initState` (or a provider), never in `build`. |
+
+### Our own mistakes on 09/12 (so the next agent skips them)
+
+| # | Mistake | What it cost | The rule now |
+| --- | --- | --- | --- |
+| 22 | **`dart format lib` on a teammate's repo.** The new formatter rewrote 134 files nobody had touched. | A review buried in 2,000 lines of layout. | Format only the files you changed (`dart format <file> ...`). To take it back out: restore files that differ from HEAD only by layout (compare with HEAD run through the formatter, line endings normalised); for files you really edited, `git merge-file --ours current formatted-HEAD HEAD` puts HEAD's layout back around your edits. **Analyze afterwards**: the merge broke one file. |
+| 23 | **`git restore pubspec.lock` after a deliberate upgrade.** Lesson 11's habit threw away the upgraded lock. | A lock that no longer matched `pubspec.yaml`. | Restore the lock only when you did not mean to change packages. If it happened: `flutter pub get` resolves it again from `pubspec.yaml`; check the key versions. |
+| 24 | **A speed change nobody needed.** A "preload" (`cacheExtent`) added to 19 lists, when the slow page was the network (23 s for one page, under 0.1 s in the app). | Changes to revert; the user's time. | Measure where the time goes (logcat timestamps) before changing anything. A slow network is not a bug in an infinite list: show skeleton cards while the next page comes. |
 
 ## 3. Habits that found it quickly
 

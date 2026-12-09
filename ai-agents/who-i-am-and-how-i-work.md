@@ -72,6 +72,9 @@ follow this, I should not have to repeat myself.
 
 ## 5. How a project is set up
 
+The full layout (root map, old/new split, what stays outside git) and how to tidy an old project safely:
+[organise-a-project-folder.md](organise-a-project-folder.md).
+
 - **A workspace repo** (instructions, plan, decisions, handoffs) with the app repos inside it, git-ignored, each its
   own repo: a change across API, web and docs is three commits in three repos. **If I have the root folder above the
   workspace open in VS Code**, add a `.vscode/settings.json` there with `git.scanRepositories` listing each repo, or
@@ -157,7 +160,10 @@ Data and API:
 - **Every Laravel + MySQL connection is pinned to UTC** (`'timezone' => env('DB_TIMEZONE', '+00:00')` on mysql and
   mariadb in `config/database.php`). `APP_TIMEZONE=UTC` alone does not do it: `TIMESTAMP` columns follow the MySQL
   session zone, which defaults to the server's. Check it in every project you open, old or new
-  ([dates-and-timezones-with-an-ai-agent.md](dates-and-timezones-with-an-ai-agent.md) trap 7).
+  ([dates-and-timezones-with-an-ai-agent.md](dates-and-timezones-with-an-ai-agent.md) trap 7). **Exception: an old
+  project whose `docs/decisions.md` settles its own rule wins** (PPDA, built before this rule: `Africa/Kampala`, no
+  pin, works for the client). There, report what you see and follow the project's pattern; never "fix" it in passing,
+  since every stored date was written under the old rule.
 
 Lists and screens:
 - **Every list is the standard table**: server paging (5 per page), rows-per-page, skeleton, search, one Filters

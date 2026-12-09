@@ -1675,6 +1675,38 @@ and won't scroll, while its last ~50 px are below the screen. Nothing else is hi
 it all fits). Workaround: one step smaller font. uiautomator clips node bounds to the screen, so use `dumpsys activity top`
 for real view sizes.
 
+**Hotspot on mobile data: tile turns on, then straight off (2026-12-09, fixed by a setting).** Worked only after Wi-Fi was
+switched on first. Not the old close_range / SELinux bugs (§8, §9c). Cause: the hotspot band was the One UI default
+"dual band" (2.4 + 5 GHz). Samsung keeps that in its own provider, not in AOSP's softap config:
+`content query --uri content://com.samsung.android.wifi.softap/softapInfo` showed `CURR_DUAL_AP=1`, channels `{1=0, 2=149}`.
+The chip can't run two APs here (`supportBridgedApStaConcurrency false`), so `SoftApManager` logs `Fallback to single AP mode
+with band 3` (band 3 = 2.4|5 GHz), and the S10's old HIDL hostapd can't take a combined band: `CreateHostapdConfig: band= 3`
+-> `Failed to create config params` -> `WIFI_AP_STATE_CHANGED` 14 (failed). With Wi-Fi on, the framework logs "forcing to
+enable in 2.4GHz in dualap because of Wi-Fi ON", sends band 1, and it works; that's why tapping Wi-Fi first "fixed" it.
+Fix: Settings -> Connections -> Mobile Hotspot -> Configure -> Band = **2.4 GHz** -> Save (afterwards `CURR_DUAL_AP=0`,
+`CURR_BAND=[1]`). "5 GHz preferred" was not tested (it may hit the same combined-band path). Verified with Wi-Fi off and
+mobile data on: hotspot stays enabled (AP state 13). A `content update` on the provider alone does not change it: system_server keeps its own
+cached copy that only the Settings save path refreshes. Debug path: `logcat -b all | grep -iE "SoftApManager|hostapd|
+WifiApConfig|AP_STATE"` while tapping the tile, then decompile `/system/framework/semwifi-service.jar`
+(`SemWifiApConfigStore`) to find where the band comes from.
+
+**"Auto rotate turns itself on" (2026-12-09, open, no culprit found).** Checked: no Modes and Routines (`routine.db` has
+none), no third-party app with WRITE_SETTINGS (`appops get <pkg> WRITE_SETTINGS` over `pm list packages -3`), RegiStar back-tap is set to
+screenshot only. Only one record survives: `settings list` history (`dumpsys settings`) keeps just the **last** change per key,
+and the `events` log ring (512 KiB) only reaches back about an hour, so earlier causes are gone by the time you look. How to
+read it: `logcat -b events | grep wm_user_rotation_changed` -> `[mode, rotation, callerPid]`; the Quick Settings tile shows
+as SystemUI's pid with `SRotationLockTile: handleClick` in main log and `PUT_ret(/system/accelerometer_rotation),
+callingPackage:android`. Gotcha: every `uiautomator dump` logs `[0,0,pid]` (it freezes rotation while dumping), so ignore
+those. Most likely an accidental tap on the Auto rotate tile (first tile of the second row, right under where the thumb
+swipes down). To catch it for sure: a Magisk `service.d` script running `logcat -b events,main,system -f <file> -r 512 -n 3
+-e 'wm_user_rotation_changed|SRotationLockTile|accelerometer_rotation'`, or raise the log buffer (Developer options ->
+Logger buffer sizes).
+
+**Phone "temperature unusual / crashing?" check (2026-12-09):** no crashes or unexpected reboots found, CPU 47-51 °C
+while charging (normal). `uptime` load
+~13 comes from TrustZone kernel threads (`tz_worker_threa`) parked in D state, which counts toward load but uses no CPU:
+cosmetic.
+
 XDA [#906](https://xdaforums.com/t/rom-port-yurom-ultra-v35-one-ui-9-android-17-galaxy-s10e-s10-s10-exynos.4805709/post-90848521)
 (2026-12-07, `xda_post_40_r8_status_for_dev.txt`, `textcall_bixby_flag.zip` attached): r8 status for the dev: fixed in r8
 (audio lib = ours, engmode, close_range, SELinux mappings, prism/optics, QuickTool, TTS/IVS/Quick Share as system apps,

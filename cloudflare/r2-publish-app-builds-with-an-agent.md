@@ -86,6 +86,15 @@ put builds/test/release.json           app/test/release.json           applicati
   the company's name removes the "Unknown publisher" (an OV certificate, paid yearly; Microsoft's cheap cloud signing is
   limited to a few countries). Until then the download page says "More info, then Run anyway".
 
+## 4. Before choosing a name: find what already links to the bucket
+
+NICE, 9 Dec 2026: I uploaded new APKs under `nice/production/` and `nice/test/` (MRDRS's layout) without looking.
+The web dashboard's User Manual already had download buttons pointing at `nice-apks/nhop-prod.apk` and
+`nice-apks/nhop-dev.apk` (through `NEXT_PUBLIC_..._APP_LINK` env values, so a search of the code for `r2.dev` finds
+nothing). Before the first upload for an app: **list the bucket** (`GET <endpoint>/<bucket>?list-type=2`, signed like
+a PUT; split the XML on `<Contents>`), search the web app for env names like `APP_LINK` / `DOWNLOAD`, and ask which
+links are printed in manuals or sent to people. Then replace those files in place; never start a second set.
+
 ## 4a. Backing up a secret (a signing key) in the same public bucket
 
 NICE, 9 Dec 2026: the user asked to back the reps' app signing key up "in R2 like MRDRS". The only token we have

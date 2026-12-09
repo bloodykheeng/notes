@@ -200,7 +200,7 @@ right. Not after I remind you: if it is written here, you are expected to know i
 ### laragon
 | Note | What it covers |
 | --- | --- |
-| [mysql-auto-backup-fills-disk.md](laragon/mysql-auto-backup-fills-disk.md) | C: filling up: Laragon's MySQL auto-backup (`BackupInterval=11`) never deletes old dumps (96 GB in a month, [#1413](https://github.com/leokhoa/laragon/issues/1413)) and every dump was silently incomplete (error 1449, missing view DEFINER, [#1627](https://github.com/leokhoa/laragon/issues/1627)); fixes: locked local DEFINER user, keep-newest-5 scheduled task |
+| [mysql-auto-backup-fills-disk.md](laragon/mysql-auto-backup-fills-disk.md) | C: filling up: Laragon's MySQL auto-backup (`BackupInterval=11`) never deletes old dumps (96 GB in a month, [#1413](https://github.com/leokhoa/laragon/issues/1413)) and every dump was silently incomplete (error 1449, missing view DEFINER, [#1627](https://github.com/leokhoa/laragon/issues/1627)); fixes: locked local DEFINER user, keep-newest-5 scheduled task; both fixed upstream in 8.10.0 (`BackupKeepLastN`) |
 
 ### windows
 | Note | What it covers |

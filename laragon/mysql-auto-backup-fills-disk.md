@@ -11,10 +11,15 @@ C: keeps running out of space. `C:\laragon\backup\mysql` grows by about 4 GB a d
 
 ## Two bugs, both reported upstream
 
-| Bug | Issue | Status 2026-12-03 |
+| Bug | Issue | Status 2026-12-10 |
 | --- | --- | --- |
-| Auto backup never deletes old dumps. `laragon.ini` has `BackupInterval=11` (hours) but no keep-last-N setting, although the docs say it keeps 5 | [leokhoa/laragon#1413](https://github.com/leokhoa/laragon/issues/1413), my workaround comment: [#issuecomment-7381333715](https://github.com/leokhoa/laragon/issues/1413#issuecomment-7381333715) | Open. Not fixed in 8.7.0 / 8.8.0 / 8.9.0 (release notes checked) |
-| Dumps are silently incomplete: mysqldump fails with error 1449 (a view's DEFINER user doesn't exist locally), Laragon keeps the partial file | [leokhoa/laragon#1627](https://github.com/leokhoa/laragon/issues/1627) | Open. The owner said they'll work on it |
+| Auto backup never deletes old dumps. `laragon.ini` has `BackupInterval=11` (hours) but no keep-last-N setting, although the docs say it keeps 5 | [leokhoa/laragon#1413](https://github.com/leokhoa/laragon/issues/1413), my workaround comment: [#issuecomment-7381333715](https://github.com/leokhoa/laragon/issues/1413#issuecomment-7381333715) | **Fixed in [8.10.0](https://github.com/leokhoa/laragon/releases/tag/8.10.0)** ([owner's comment](https://github.com/leokhoa/laragon/issues/1413#issuecomment-7527056392)): `BackupKeepLastN` under `[preferences]` in laragon.ini, default 5 |
+| Dumps are silently incomplete: mysqldump fails with error 1449 (a view's DEFINER user doesn't exist locally), Laragon keeps the partial file | [leokhoa/laragon#1627](https://github.com/leokhoa/laragon/issues/1627) | **Closed, fixed in 8.10.0:** failure notifications plus details in `backup\error.log` |
+
+**After upgrading to 8.10.0:** add `BackupKeepLastN=5` (or fewer) under `[preferences]` (Menu > Laragon > laragon.ini), wait for one
+backup, check that old dumps get removed and `backup\error.log` stays empty, then delete the workaround task
+(`Unregister-ScheduledTask -TaskName 'Laragon MySQL backup prune' -Confirm:$false`). Fix 1 (the local DEFINER user) is still
+worth keeping: 8.10.0 reports the failure but can't make mysqldump succeed.
 
 Possibly linked: if Laragon only cleans up after a *successful* backup, a backup that always fails never cleans up.
 

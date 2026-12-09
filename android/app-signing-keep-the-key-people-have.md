@@ -97,7 +97,8 @@ android {
 ## Rules for the key file
 
 - Never in git, never in a chat or group. Share it privately (in person, a Drive folder only the builders open).
-- Back it up the day you get it. Lost key = every user uninstalls to take a new one; a Play listing made with it
+- Back it up the day you get it (NICE: encrypted 7z in R2 with a random name, password kept off the PC:
+  `cloudflare/r2-publish-app-builds-with-an-agent.md` section 4a). Lost key = every user uninstalls to take a new one; a Play listing made with it
   can never be updated.
 - The owner of the original must not delete `~/.android` or move to a new machine without copying the file.
 - Firebase: SHA-1/SHA-256 fingerprints matter only for Google sign-in, phone auth, App Check or key-restricted
@@ -111,4 +112,6 @@ android {
   the Letshego way and proved it on a phone; the user overruled it: the reps use the app every day and a new key would
   make each of them send everything and uninstall. The team key became a private copy of the developer's MacBook
   debug keystore; the proper key was set aside unused for a future reinstall day. Lesson: weigh who would have to
-  reinstall before proposing a new key.
+  reinstall before proposing a new key. Proven the same evening: the developer's keystore's SHA-256 matched the reps'
+  APK (made May 2026, valid to 2056); a release built on our Windows PC with it installed over his Mac-built APK on a
+  phone (`dumpsys package`: firstInstallTime his, lastUpdateTime ours), so a Mac's debug key works from Windows.

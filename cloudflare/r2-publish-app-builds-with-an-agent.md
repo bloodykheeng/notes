@@ -86,6 +86,22 @@ put builds/test/release.json           app/test/release.json           applicati
   the company's name removes the "Unknown publisher" (an OV certificate, paid yearly; Microsoft's cheap cloud signing is
   limited to a few countries). Until then the download page says "More info, then Run anyway".
 
+## 4a. Backing up a secret (a signing key) in the same public bucket
+
+NICE, 9 Dec 2026: the user asked to back the reps' app signing key up "in R2 like MRDRS". The only token we have
+writes to `apps`, which is public (r2.dev). A signing key there in clear would let anyone sign an update the phones
+accept. So:
+
+- **Encrypt first**: `7z a -t7z -mhe=on -mx=9 -p<random 32 chars> backup.7z <folder>\*` (AES-256, `-mhe` hides the
+  file names too). Test it (`7z t -p...`).
+- **Unguessable object name**: `<app>/backups/<what>-<date>-<24 random chars>.7z`. R2's public URL serves an object
+  only by its exact name; the bucket itself answers 404 to a listing from outside (check: `curl <public url>/`).
+- **The password never goes to R2** and never into chat or git: a local file beside the uploads for the user, who
+  must copy it into a password manager off the PC (else the backup dies with the PC).
+- **Restore-test from outside**: download the public URL, `7z x` with the password, check the content (for a
+  keystore, `keytool -list -v` and its SHA-256); a wrong password must fail.
+- A private bucket would be better; it needs a token with rights on that bucket (only the user can make one).
+
 ## 5. Don't
 
 - Don't give the token Admin rights or access to every bucket.

@@ -1730,7 +1730,7 @@ byte-identical to r8's stock boot (`5aad17f6...`), so **our r8 Magisk boot (`2f2
 r10**. New in r9/r10: Galaxy AI Photo Assist (S26 hooks), AI Eraser, Galaxy Store language packs `-9` fix
 (`libenn_user_lib.so`), video pause/resume fix (`libstagefright`), cutout/status bar overlay, softer haptics, per-model
 About phone names. And **r10 sets `COMMON_SUPPORT_BIXBY` back to TRUE** (our `textcall_bixby_flag` log now says
-`source was: TRUE`), so the Text call menu is fixed upstream and that module is a harmless no-op.
+`source was: TRUE`), so the Text call menu is fixed upstream and that module is a harmless no-op. Removed it (Magisk `remove` flag). User-tested on r10: Text call in a real call and AI Eraser work.
 
 How (script `tools/twrp_r8_to_r10_upgrade.sh` in the S10 workspace):
 1. Read the new installer first: `artisan/upgrade-sources.tsv` lists every accepted source (v35-beta, r1-r9) with

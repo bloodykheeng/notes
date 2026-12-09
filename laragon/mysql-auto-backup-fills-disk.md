@@ -21,6 +21,13 @@ backup, check that old dumps get removed and `backup\error.log` stays empty, the
 (`Unregister-ScheduledTask -TaskName 'Laragon MySQL backup prune' -Confirm:$false`). Fix 1 (the local DEFINER user) is still
 worth keeping: 8.10.0 reports the failure but can't make mysqldump succeed.
 
+Done on this laptop 2026-12-10: `LaragonUpdater.exe` (sha256 matched the release; signed "DEVYRA LABS LLC", the same
+publisher as the official 8.9.0 installer per [#1638](https://github.com/leokhoa/laragon/issues/1638), while older
+`laragon.exe` builds are signed "KHOA LE NGOC") -> 8.10.0.31208, laragon.ini kept. Run silently
+(`/SILENT /SUPPRESSMSGBOXES`) it exits with code 2 when nobody answers the UAC prompt; run it normally and click Yes.
+`BackupKeepLastN=5` added. Laragon reads laragon.ini only at start, so the setting applies after its next restart; the
+prune task stays until a backup after that restart proves the retention works.
+
 Possibly linked: if Laragon only cleans up after a *successful* backup, a backup that always fails never cleans up.
 
 ## Check whether your dumps are complete

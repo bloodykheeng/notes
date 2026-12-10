@@ -33,9 +33,18 @@ one "MAIN MENU" heading said nothing.
    route list in `proxy.ts` (deny-by-default) must list every link, or the link opens the 404.
 8. **The collapsed icon rail shows root icons only**, centred, with the name as a `title`; children never render
    there (dots with no labels mean nothing). A line between groups stands in for the headings. Hovering widens the
-   rail, and then the folders open.
+   rail, and then the folders open. **Tapping a folder's icon on a docked rail opens the sidebar with that folder
+   out**: there is nowhere else to show its pages, and a tap that does nothing visible reads as broken (Kheengz,
+   10 Dec 2026). On the rail the folder holding the page is the one filled row, since its page row is hidden.
+   No two root icons one reader sees may look alike (Kheengz had Vendors and Users both as people).
 9. **Page names and links do not change** when you regroup. People, the manual and the e2e specs know them; only
    where they sit moves. Update the user manual's "modules" section to name the groups.
+10. **Stand alone what is opened every day; fold what is opened now and then.** Kheengz (10 Dec 2026): Vendors,
+    Shops, Orders and Users stand alone; Money (Overview, Payments, Payouts, Refunds), Catalogue, Setup and System
+    fold. The Admin's 16 rows became 9 and fit a 686 px window. Mark the page's row `aria-current="page"`: it is
+    the lit row for screen readers and the handle the e2e spec checks.
+11. **Read this note before adding a page to the menu.** Menus grow one flat row per feature unless each new page
+    is placed in a group or folder when it is added (Kheengz reached 16 rows in six steps).
 
 ## The shape of the data
 
@@ -70,4 +79,6 @@ A Playwright spec at a laptop viewport (1366 x 768), signed in as the user who s
 - open a three-level folder and see its deepest link;
 - screenshots in light and dark, and LOOK at them.
 
-NICE's: `nice-next-js-phase-two/e2e/admin/sidebar.spec.ts`.
+NICE's: `nice-next-js-phase-two/e2e/admin/sidebar.spec.ts`. Kheengz's (`kheengz-nextjs/e2e/admin/sidebar.spec.ts`)
+adds: the nav has no scroll (`scrollHeight - clientHeight <= 0`), a folder opens itself when the page is opened from
+the address bar, and docked, a folder's icon opens the sidebar with its pages.

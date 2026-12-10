@@ -118,8 +118,14 @@ The full layout (root map, old/new split, what stays outside git) and how to tid
 Working:
 - **Write every request down the moment it arrives**, mid-task included, as a row in the project's tracked list, then
   carry on; never only answer in chat. Questions are rows too. How: [docs-and-requests-on-a-shared-project.md](docs-and-requests-on-a-shared-project.md).
-- **Add, create and new buttons sit on the right** of a list's toolbar or a header, on phones too (most people are
-  right-handed): use the shared button helper, never a header slot that lands on the left.
+- **Action buttons sit on the right** (Add, Save, Pay, Send, Approve: every one, in a page header, a card or at the
+  end of a form), because most people are right-handed. On a phone they fill the width, or go two to a row as equal
+  left and right halves, with a lone or last odd one taking the whole row; never one small button stuck on the left.
+  Do it once in the shared header or button helper, never per screen, and look at it at 393 px (in a 393 px `iframe`
+  when the browser window will not shrink). Web example: Kheengz `kheengz-nextjs/docs/dashboard-patterns.md` §23.
+- **The dashboard sidebar fits a laptop screen folded**: a few headings, daily pages standing alone, the rest folded
+  under one parent, one lit row. Each new page joins a group or folder when it is added, or the menu grows a flat row
+  per feature. How: [../nextjs/dashboard-sidebar-groups.md](../nextjs/dashboard-sidebar-groups.md).
 - **A bug in one place: search for the same pattern everywhere** before calling it fixed.
 - **A message I will paste into WhatsApp** is plain text with `•` bullets and `*bold*`, in a code box in the reply and
   saved as a dated `.txt` in the project's `deployment/` folder; never Markdown lists (they vanish on paste). How:

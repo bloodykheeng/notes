@@ -113,7 +113,8 @@ time. Read it with [flutter-engineering-standards-for-agents.md](flutter-enginee
   side. One helper for every stepped form (MRDRS had the same box pasted into 17).
 - **Header buttons stay on the right, on a phone too** (most people are right-handed): `Row(Expanded(title),
   button)` with a short label ("Add"), never a `Wrap` that drops the button under the title on the left, and never a
-  long label that pushes the button off the screen.
+  long label that pushes the button off the screen. The same for every action button (Save, Pay, Approve): on the
+  right, or full width on a phone, two to a row as equal halves (`Row(Expanded(a), Expanded(b))`).
 - **When one screen has a layout bug, grep for the same construct across the app** before calling it fixed.
 
 ## 9. Forms

@@ -53,6 +53,7 @@ right. Not after I remind you: if it is written here, you are expected to know i
 | **Starting a project, or organising an old one** (folder layout, workspace repo, old/new split, secrets, SSH remotes, moving repos safely, bringing Claude sessions along) | [organise-a-project-folder.md](ai-agents/organise-a-project-folder.md) |
 | Setting up a workspace with app repos inside it (git colours in VS Code) | [vscode/git-colours-for-nested-repos.md](vscode/git-colours-for-nested-repos.md) |
 | A deploy or redeploy | [deploy-with-an-ai-agent.md](ai-agents/deploy-with-an-ai-agent.md) or [deploy-yourself-over-ssh.md](ai-agents/deploy-yourself-over-ssh.md) |
+| **Moving a website off Netlify / Vercel to a VPS**, a domain cutover, DNS on Squarespace | [nginx/vite-spa-with-netlify-edge-functions-to-nginx-vps.md](nginx/vite-spa-with-netlify-edge-functions-to-nginx-vps.md) |
 | **Debugging a user's Windows PC** (same Wi-Fi, "the app cannot reach the server", "the window is off the screen") | [remote-debug-a-windows-pc-over-ssh.md](ai-agents/remote-debug-a-windows-pc-over-ssh.md) |
 | Security patching PHP / Node | [security/patch-php-node-with-an-ai-agent.md](security/patch-php-node-with-an-ai-agent.md) |
 | Publishing app builds (apk, Windows installer) for download, Cloudflare R2 | [cloudflare/r2-publish-app-builds-with-an-agent.md](cloudflare/r2-publish-app-builds-with-an-agent.md) |
@@ -101,6 +102,7 @@ right. Not after I remind you: if it is written here, you are expected to know i
 | [nginx-laravel-deploy.md](nginx/nginx-laravel-deploy.md) | Single Laravel app with MySQL and phpMyAdmin |
 | [nginx-nextjs-deployment.md](nginx/nginx-nextjs-deployment.md) | Single Next.js app with pm2 |
 | [deployment_larvel_nextjs_on_already_setup_server_guide.md](nginx/deployment_larvel_nextjs_on_already_setup_server_guide.md) | Adding another app to a server that already runs one |
+| [vite-spa-with-netlify-edge-functions-to-nginx-vps.md](nginx/vite-spa-with-netlify-edge-functions-to-nginx-vps.md) | Moving a client's React + Vite website (Sanity, Studio at `/studio`, Netlify edge functions for link previews and the sitemap) off Netlify: what to read first, a small Node process under pm2 that imports the edge code unchanged, the Nginx vhost (noindex test copy), certbot, checks, Squarespace domain manager, a no-gap cutover when the live site sends HSTS (DNS-challenge certificate first), rollback, gotchas |
 | [php-fpm-pool-sizing.md](nginx/php-fpm-pool-sizing.md) | Timeouts and "server unreachable" at busy times from the package default `pm.max_children = 5`: reading the log, sizing from worker memory, what raising it costs (memory, CPU, DB connections, a pool shared by two apps), changing it with a reload and a backup, undoing it |
 | [upgrade-php-version-nginx.md](nginx/upgrade-php-version-nginx.md) | Installing the PHP version the project needs (ondrej PPA / packages.sury.org) |
 | [laravel-production-cache-permission-error-fix.md](nginx/laravel-production-cache-permission-error-fix.md) | `file_put_contents ... storage/framework/cache` (root vs www-data); Passport refusing `oauth-*.key` at 664 after a storage sweep (`chmod 600`) |

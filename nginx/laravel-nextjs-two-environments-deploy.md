@@ -558,3 +558,4 @@ pm2 restart app_test
 | Browser `WebSocket connection failed` | Nginx `/app` block missing the `Upgrade` headers, or `proxy_pass` port is the other environment's. |
 | Push notifications silently stop after deploy | App code reads `env()` directly and `config:cache` is on. Move the values into `config/`. |
 | Next.js shows the wrong API | `.env.production` on that server has the other environment's values; fix and `npm run build` again. |
+| `npm run build` stops at an **"Upgrade now / Skip"** menu, and after "Upgrade now" the site is down (pm2 crash loop, `Could not find a production build`) | Next.js 16.4+ with `experimental.agentUpgrade` asks in a terminal. "Upgrade now" kills the build halfway and **exits 0**, so `&& pm2 restart` starts a broken `.next`. Fix: `env CI=1 npm run build && pm2 restart app_test` (CI hides the menu). On a server always pick Skip or build with `env CI=1`; upgrade locally, test, commit, deploy (Alpha, 3 Dec 2026). |

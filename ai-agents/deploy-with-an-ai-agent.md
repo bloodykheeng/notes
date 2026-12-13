@@ -34,6 +34,7 @@ made on the way.
   | --- | --- |
   | Ubuntu + nginx (the default) | [../nginx/laravel-nextjs-two-environments-deploy.md](../nginx/laravel-nextjs-two-environments-deploy.md), with [../nginx/laravel-reverb-production-nginx.md](../nginx/laravel-reverb-production-nginx.md) if it broadcasts |
   | CentOS / RHEL + Apache (httpd) | [../centos/laravel-nextjs-apache-centos-deploy.md](../centos/laravel-nextjs-apache-centos-deploy.md) and [../centos/laravel-nextjs-apache-centos-redeploy.md](../centos/laravel-nextjs-apache-centos-redeploy.md) |
+  | A static React / Vite website moving off Netlify (edge functions, Sanity) | [../nginx/vite-spa-with-netlify-edge-functions-to-nginx-vps.md](../nginx/vite-spa-with-netlify-edge-functions-to-nginx-vps.md) |
   | Anything else / adding an app to a busy box | the closest recipe above, adapted; say what you changed and why |
 
   Mail, Firebase, Google sign-in and reCAPTCHA values:

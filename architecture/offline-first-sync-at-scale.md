@@ -68,6 +68,14 @@ How:
 ## The first sign-in on a new device
 
 - Check the person with the server **before** anything downloads (the server issues the device token only then).
+  **That check includes whether the app serves this account at all** (its role, its kind, its site): an Admin or a
+  head-office account on a field app is refused at sign-in, with a sentence saying where to go ("Sign in on the web
+  at ..."), and gets no token, so nothing downloads. Letshego and MRDRS (14 Dec 2026) both downloaded the data first
+  and refused after.
+- **A refusal is never a dead end.** Every screen that stops a signed-in person (wrong role, suspended, device
+  removed, site left, app too old) has **Sign out** and **Sign in as someone else** (and Switch site when there is
+  another one). Letshego's and MRDRS's refusals were a sentence and no button, so the only way out was to uninstall
+  the app. Signing out sends what is unsent first (or says what is waiting), then clears that account's local copy.
 - **Finish the whole first download before letting anyone in.** We first let people in after the staff tables and
   brought the rest in the background. In testing that left a gap: someone opens Patients during the download, searches
   for a returning patient who has not arrived yet, finds nothing and registers them twice; price lists and lab tests

@@ -64,6 +64,8 @@ Every note starts with a header block:
 | Alpha | [2026-12-14 Inline rate limits share one counter](alpha/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
 | SDS | [2026-12-14 Inline rate limits share one counter](sds/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
 | MRDRS | [2026-12-14 Inline rate limits share one counter](mrdrs/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) (17 unnamed limits) | Kheengz |
+| Letshego | [2026-12-14 A wrong role downloads everything, then is stuck with no way out](letshego/2026-12-14-from-kheengz-wrong-role-dead-end-after-download.md) | Kheengz |
+| MRDRS | [2026-12-14 An account the app does not serve: download first, refusal after, no way out](mrdrs/2026-12-14-from-kheengz-wrong-role-dead-end-after-download.md) (reproduce first) | Kheengz |
 
 ## Done (kept for reference)
 
@@ -105,4 +107,6 @@ recorded why not); a row is never deleted.
 | 2026-12-14 Inline rate limits share one counter (from Kheengz) | Alpha | | | |
 | 2026-12-14 Inline rate limits share one counter (from Kheengz) | SDS | | | |
 | 2026-12-14 Inline rate limits share one counter (from Kheengz) | MRDRS | | | |
+| 2026-12-14 Wrong role: download first, dead end after (from Kheengz) | Letshego | | | |
+| 2026-12-14 Wrong role: download first, dead end after (from Kheengz) | MRDRS | | | |
 | 2026-12-14 Inline rate limits share one counter (from Kheengz) | NICE, Letshego, Elevate Pesa | 14/12/2026 (checked by Kheengz, read-only) | | did not apply: NICE and Letshego have one unnamed limit each (nothing to share with), Elevate Pesa has no rate limits at all |

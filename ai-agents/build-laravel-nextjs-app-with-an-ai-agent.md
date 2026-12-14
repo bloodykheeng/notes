@@ -520,6 +520,15 @@ Each repo has its own `CLAUDE.md` / `AGENTS.md` and `.claude/skills`; the worksp
 
 ## 14. Testing
 
+- **Tests never reach the outside world.** `Http::preventStrayRequests()` in `tests/TestCase.php`'s `setUp` fails any
+  HTTP call a test did not fake, and `phpunit.xml` blanks every outward address (`STOREFRONT_REVALIDATE_URL`, webhook
+  targets). Kheengz's suite passed for weeks only because a web app happened to run on :3000: a job posted to the
+  developer's `.env` address, and with the web app stopped 7 tests failed (14 Dec 2026). Run the suite with the
+  other servers stopped before trusting a green.
+- **An audit greps the whole codebase for the pattern, not the files at hand.** Kheengz's search audit fixed four
+  raw `like "%{$v}%"` searches and missed ten more; two of those returned everyone (a name matched the phone on no
+  digits, `like '%%'`). Grep `'like', '%'` across `app/`, fix every hit with the shared helper, and add a test per
+  kind of hit.
 - **Loading states are proved on a production build, not `next dev`** (dev neither prerenders nor prefetches): build
   against the local API (`NEXT_PUBLIC_API_BASE_URL=... next build`, it writes beside `next dev`'s `.next/dev`), serve
   on another port beside the dev server, and give the spec an env flag so it skips otherwise. First load = block only

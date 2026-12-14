@@ -17,7 +17,7 @@ First written 14 Dec 2026, when Joseph (a workmate) asked: who are you, school, 
 - **What I build:** complete business systems: Laravel API, Next.js web dashboard, Flutter or React Native apps for
   staff in the field, MySQL, Reverb for live screens, deployed on Ubuntu + nginx.
 - **Projects I have led (work):**
-  - PPDA: CMS
+  - PPDA: CMS, the Contract Monitoring System
   - OAG: CFP
   - SDS: Service Delivery Standards tool (MOPS, an inspection tool)
   - MWE: monitoring and evaluation
@@ -26,8 +26,9 @@ First written 14 Dec 2026, when Joseph (a workmate) asked: who are you, school, 
   - Letshego Uganda: field sales app for micro-lending, works offline
   - GiftNest: online gifting platform
 
-  Expand an acronym only if a project's own docs spell it out; never guess what PPDA's "CMS" or OAG's "CFP" stand
-  for in a message I will send.
+  Expand an acronym only if I or the project's own docs spell it out; never guess what one stands for in a message
+  I will send (14 Dec 2026: an agent read PPDA's "CMS" as "case management system"; it is the Contract Monitoring
+  System). OAG's "CFP" is not spelled out here yet: ask, or leave it as "CFP".
 
 ## What to leave out
 
@@ -77,7 +78,7 @@ About 6 years of building software: 4 years professionally, after 2 years of tea
 I build complete business systems: the Laravel API, the Next.js web dashboard, and Flutter or React Native apps for staff in the field, deployed on Ubuntu servers.
 
 *Projects I have led*
-• PPDA: case management system
+• PPDA: Contract Monitoring System
 • OAG: CFP system
 • SDS: Service Delivery Standards inspection tool
 • MWE: monitoring and evaluation system
@@ -94,5 +95,3 @@ It also works the other way: when I find a better way or a problem in a new proj
 Letshego's field officers work in areas where the network keeps dropping. I built their app to keep working offline: officers record clients and sales in the field, and everything syncs to the main system on its own once the network is back, without losing any work.
 What I learned there now goes into every new system I build, and I upgraded my earlier projects with it as well.
 ```
-
-"Case management system" for PPDA was the agent's reading of "CMS" in that message; confirm it before reusing.

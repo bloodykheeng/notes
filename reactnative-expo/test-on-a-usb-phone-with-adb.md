@@ -48,3 +48,24 @@ yourself"). It found two bugs in ten minutes that type checks and lint never wou
   as the person, so Home crashed on `user.name`. Read the controller for the real shape; never guess one.
 - **A refusal in a developer's words:** "A Cancelled order cannot become Confirmed." became "The buyer marked it
   Cancelled (Bought elsewhere) before this reached Kheengz, so it cannot become Confirmed."
+- **A photo upload that never left the phone** (Kheengz, same night): the stock change sent, the photo stayed
+  "Waiting to send" and the app said "Offline" with Wi-Fi on. React Native's `FormData` file (`{ uri, name, type }`)
+  failed in 50 ms because Expo Go's app folder has `%2540anonymous%252F` in its path. Fix: `fetch` from `expo/fetch`,
+  appending the expo-file-system `File` itself (`form.append("photos[]", file, file.name)`); it reads the bytes
+  through the file module. Lesson two: the sync engine took any non-network error for "offline" and retried forever;
+  a failure on the phone itself is now kept on the item with its reason.
+- **Sign-out lost work not sent:** a 401 wiped the phone's copy, outbox included, so the waiting photo vanished. Only a
+  sign-out the person chooses (after a warning) wipes; a refused token keeps the copy, and the next sign-in wipes it
+  only if it is someone else.
+
+## Traps while testing
+
+- **Saving `api.ts` or the session file signs the phone out** (dev only): Fast Refresh reloads the module holding the
+  token. Expect to sign in again after editing them, or edit them before signing in.
+- **The gallery is my real one.** Never upload my own photos as test data: make a plain test picture (PowerShell
+  `System.Drawing`), `adb push` it to `/sdcard/Pictures/`, `am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE
+  -d file:///sdcard/Pictures/<name>`, pick it, and `adb shell rm` it afterwards.
+- **Type into the right box.** Taps move when the keyboard opens (the form slides up): screenshot after focusing a box,
+  then type. A password typed into the email box shows on screen.
+- **Buttons move as content grows** ("Add photo" shifts right with each photo): screenshot before each tap rather than
+  replaying old coordinates.

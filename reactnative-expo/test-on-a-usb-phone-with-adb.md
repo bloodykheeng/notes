@@ -1,0 +1,50 @@
+# Testing an Expo app on my Android phone over USB, by the agent itself
+
+**For the AI agent.** My Android phone is often plugged into the PC by USB with USB debugging on. You can then test the
+app yourself: open it in Expo Go, take screenshots, tap, type, and switch the Wi-Fi off and on to test offline. Do it
+before telling me a screen works (14 Dec 2026, Kheengz: "bro, you have access to my phone, you can test it out
+yourself"). It found two bugs in ten minutes that type checks and lint never would (below).
+
+## The tools
+
+- **adb** ships with scrcpy on this PC: `C:\scrcpy-win64-v3.3.1\adb.exe` (not on PATH). `adb devices -l` lists the
+  phone (a Samsung, model `SM_G973F`). `scrcpy` in the same folder mirrors the screen if I want to watch.
+- **Screenshot**, scaled down so it is cheap to read: `adb shell screencap -p /sdcard/s.png`, `adb pull`, delete it
+  from the phone, resize to 540 wide (PowerShell `System.Drawing`). The phone is 1080 x 2280: a point on a 540-wide
+  picture is twice that on the phone.
+- **Tap / type / keys:** `adb shell input tap X Y` (phone pixels), `adb shell input text "..."`, `adb shell input
+  keyevent 4` (Back).
+- **Open the app in Expo Go:** `adb shell am start -a android.intent.action.VIEW -d "exp://<PC address>:8081"
+  host.exp.exponent`; to reload from scratch, `adb shell am force-stop host.exp.exponent` first.
+- **Offline:** `adb shell svc wifi disable` / `enable`. USB keeps adb connected; mobile data may stay on, but the
+  local API is then unreachable, which the app must treat as offline. That is the real test of an offline-first app.
+- **Is the phone awake?** `adb shell dumpsys power | findstr mWakefulness`. If it is locked with a PIN, ask me to
+  unlock it: never type my PIN.
+
+## Before you start
+
+- **The PC's address changes** when the router hands out a new one (192.168.1.5, then .22, then .3 in one day). Check
+  it (`Get-NetIPAddress -AddressFamily IPv4`), and test from the phone: `adb shell "toybox nc -z -w 3 <PC> 8081 && echo
+  open"` (Metro) and port 8000 (the API). Then put that address in the app's `.env` and restart Expo.
+- **Expo Go's "Failed to download remote update"** means the phone cannot reach Metro: almost always the address.
+- **Have data to look at.** An empty list proves nothing. Place test records through the real API, as a user would
+  (Kheengz: a buyer token from the code, then `POST public/orders` with a ULID `checkout_id`), with SMS on the `log`
+  driver so nobody is texted. Check the server side with `php artisan tinker`.
+- **Memory:** one heavy job at a time (`ai-agents/dev-pc-memory-and-servers.md`); the website's dev server off.
+
+## A walk that proves offline first (Kheengz, 14 Dec 2026)
+
+1. Open the app: the first download, Home, the list with its counts.
+2. Open a record, Wi-Fi off: the sync line says offline; take a step (Confirm), then another (Packed): both saved,
+   "2 waiting to send"; the server still has the old state (tinker).
+3. Wi-Fi on: the phone sends both by itself; the server has the new state with the phone's times (`moved_at`) and the
+   device; the line says "All sent".
+4. A refusal: Wi-Fi off, take a step; meanwhile change the record on the server (the buyer cancels); Wi-Fi on: the
+   phone shows Kheengz's reason and the record as the server has it; "Understood" clears it.
+
+## What it caught that checks did not
+
+- **A response shape read wrongly:** the app took `GET auth/profile`'s whole answer (`{ message, user, permissions }`)
+  as the person, so Home crashed on `user.name`. Read the controller for the real shape; never guess one.
+- **A refusal in a developer's words:** "A Cancelled order cannot become Confirmed." became "The buyer marked it
+  Cancelled (Bought elsewhere) before this reached Kheengz, so it cannot become Confirmed."

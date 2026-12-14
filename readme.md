@@ -58,6 +58,7 @@ right. Not after I remind you: if it is written here, you are expected to know i
 | Security patching PHP / Node | [security/patch-php-node-with-an-ai-agent.md](security/patch-php-node-with-an-ai-agent.md) |
 | Publishing app builds (apk, Windows installer) for download, Cloudflare R2 | [cloudflare/r2-publish-app-builds-with-an-agent.md](cloudflare/r2-publish-app-builds-with-an-agent.md) |
 | **Someone asks who I am** (school, experience, projects led, a success story), or "improve my response" | [my-profile-and-introductions.md](ai-agents/my-profile-and-introductions.md) |
+| **Checking a phone app's screens yourself** (my Android phone on USB: screenshots, taps, offline) | [reactnative-expo/test-on-a-usb-phone-with-adb.md](reactnative-expo/test-on-a-usb-phone-with-adb.md) |
 | **Starting servers, a build, a test suite or an install on my PC** (16 GB; VS Code froze) | [dev-pc-memory-and-servers.md](ai-agents/dev-pc-memory-and-servers.md) |
 
 ## Contents
@@ -224,7 +225,7 @@ right. Not after I remind you: if it is written here, you are expected to know i
 | [git/](git/) | Switching HTTPS token auth to SSH; [`git pull` refusing after `chmod -R`](git/git-pull-refuses-after-chmod-file-mode.md) (file mode changes, `core.fileMode false`); [pushing when SSH port 22 is blocked](git/push-when-ssh-port-22-is-blocked.md) (GitLab / GitHub SSH on 443); [deploying when no git route works](git/deploying-when-no-git-route-works.md) (ownership faults that look like rejected credentials, carrying the patch as base64 inside the command block) |
 | [sql/](sql/) | Export/import a database via File Browser |
 | [supabase/](supabase/) | Supabase crash course |
-| [reactnative-expo/](reactnative-expo/) | EAS builds (cloud, local, Docker, WSL), Expo dev on WSL |
+| [reactnative-expo/](reactnative-expo/) | EAS builds (cloud, local, Docker, WSL), Expo dev on WSL; [testing on my USB phone with adb](reactnative-expo/test-on-a-usb-phone-with-adb.md) (screenshots, taps, Wi-Fi off for offline, the PC's changing address) |
 | [aws/](aws/) | Domain registration |
 | [cfp/](cfp/) | Apache to Nginx migration on the CFP servers; the 0-byte vhost outage, running a locked-down box without root, the slow login caused by geo-IP lookups on the request thread, and the repair scripts |
 

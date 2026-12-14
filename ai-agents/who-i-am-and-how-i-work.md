@@ -19,7 +19,9 @@ follow this, I should not have to repeat myself.
 - **bloodykheeng** (my git name and handle), a developer in Kampala, Uganda, working at present under **New Wave
   Technologies**. I build business systems for clients: Letshego Uganda (micro-lending field sales), NICE House of Plastics (sales, distribution,
   merchandising), the Alpha Fund (CPA accounts), SDS / MOPS (an inspection tool), GiftNest. They share a foundation:
-  each new one is built on the newest one before it.
+  each new one is built on the newest one before it. For introductions ("who are you", school, experience, a
+  success story) use [my-profile-and-introductions.md](my-profile-and-introductions.md); my personal projects
+  (Kheengz) never go in work introductions.
 - **Stack:** Laravel (latest, PHP 8.4) API, Next.js (latest, App Router) web dashboard, Flutter or React Native for
   the field app, MySQL, Reverb for realtime, Ubuntu + nginx servers (two environments on one box). Windows dev PC
   with Laragon, VS Code and Claude Code; the PC is not powerful, so heavy checks go one at a time.

@@ -57,12 +57,14 @@ right. Not after I remind you: if it is written here, you are expected to know i
 | **Debugging a user's Windows PC** (same Wi-Fi, "the app cannot reach the server", "the window is off the screen") | [remote-debug-a-windows-pc-over-ssh.md](ai-agents/remote-debug-a-windows-pc-over-ssh.md) |
 | Security patching PHP / Node | [security/patch-php-node-with-an-ai-agent.md](security/patch-php-node-with-an-ai-agent.md) |
 | Publishing app builds (apk, Windows installer) for download, Cloudflare R2 | [cloudflare/r2-publish-app-builds-with-an-agent.md](cloudflare/r2-publish-app-builds-with-an-agent.md) |
+| **Someone asks who I am** (school, experience, projects led, a success story), or "improve my response" | [my-profile-and-introductions.md](ai-agents/my-profile-and-introductions.md) |
 
 ## Contents
 
 ### ai-agents
 | Note | What it covers |
 | --- | --- |
+| [my-profile-and-introductions.md](ai-agents/my-profile-and-introductions.md) | Who I am for introductions: name, school (MUK), experience (4 years professional after 2 self-taught), the work projects I led, what to leave out (Kheengz is personal), how I want to come across (every project carries the lessons before it, and older systems get upgraded), a true success story (Letshego offline), and the message sent to Joseph |
 | [whatsapp-messages-easy-to-copy.md](ai-agents/whatsapp-messages-easy-to-copy.md) | A message I will paste into WhatsApp (for a teammate, a testers' group): plain text, `•` bullets, `*bold*`, in a code box and a dated .txt in deployment/, never Markdown lists |
 | [docs-and-requests-on-a-shared-project.md](ai-agents/docs-and-requests-on-a-shared-project.md) | Several people and their agents on one project: write every request down as it arrives (a tracked list, one row each, status), one truth per fact (decisions, plan, deployment) and personal notes in docs/people/<name>/ dated and labelled, branches per person, a shared Google Sheet log (the other person's tab, our tab with ids back to the tracker, a Summary of counts, written through the Sheets connector), checklist for an agent joining |
 | [organise-a-project-folder.md](ai-agents/organise-a-project-folder.md) | How every project folder is laid out (root map, `old` / `new` split, the workspace repo with app repos inside, deployment / changes / notes / resources outside git), secrets never in a repo, SSH remotes (GitLab on SSH, these notes on HTTPS, a new GitLab project's template commit), Claude Code sessions after a move or rename (slug folders, copy not move), tidying an old project safely on Windows (whole-folder moves that half-copy, `safe.directory`), old projects keeping their own settled rules (PPDA dates), and a checklist. Examples: SDS, Letshego, PPDA, OAG |

@@ -60,6 +60,10 @@ Every note starts with a header block:
 | NICE | [2026-11-29 Time zones and the Next.js upgrade](nice/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
 | MRDRS | [2026-11-29 Time zones and the Next.js upgrade](mrdrs/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
 | Elevate Pesa | [2026-11-29 Time zones and the Next.js upgrade](elevate-pesa/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
+| GiftNest | [2026-12-14 Inline rate limits share one counter](giftnest/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) (the full write-up; the routes Kheengz copied) | Kheengz |
+| Alpha | [2026-12-14 Inline rate limits share one counter](alpha/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
+| SDS | [2026-12-14 Inline rate limits share one counter](sds/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
+| MRDRS | [2026-12-14 Inline rate limits share one counter](mrdrs/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) (17 unnamed limits) | Kheengz |
 
 ## Done (kept for reference)
 
@@ -96,3 +100,9 @@ recorded why not); a row is never deleted.
 | 2026-11-29 Time zones and the Next.js upgrade | GiftNest | | | |
 | 2026-11-29 Time zones and the Next.js upgrade | Elevate Pesa | | | |
 | 2026-11-29 Time zones and the Next.js upgrade | Letshego | 29/11/2026 (the source) | API 9d64eb9, web 9100c07 | the audit of plan/target periods, date of birth, disbursement day and the app is tracker row 55 |
+| 2026-12-14 Inline rate limits share one counter (from Kheengz) | Kheengz | 11/12/2026 (the source) | API 4851f2f (`throttle:N,1,<name>`, tests/Feature/RateLimitsTest.php) | |
+| 2026-12-14 Inline rate limits share one counter (from Kheengz) | GiftNest | | | |
+| 2026-12-14 Inline rate limits share one counter (from Kheengz) | Alpha | | | |
+| 2026-12-14 Inline rate limits share one counter (from Kheengz) | SDS | | | |
+| 2026-12-14 Inline rate limits share one counter (from Kheengz) | MRDRS | | | |
+| 2026-12-14 Inline rate limits share one counter (from Kheengz) | NICE, Letshego, Elevate Pesa | 14/12/2026 (checked by Kheengz, read-only) | | did not apply: NICE and Letshego have one unnamed limit each (nothing to share with), Elevate Pesa has no rate limits at all |

@@ -196,6 +196,10 @@ Each repo has its own `CLAUDE.md` / `AGENTS.md` and `.claude/skills`; the worksp
   Choose the title in the parent layout from the same cookie.
 - Signing out cancels in-flight queries and clears the session; sign-in clears the query cache before the new session.
 - Login: email OTP second factor, reCAPTCHA v3, rate limits. Social sign-in through a bridge page.
+- **Every inline rate limit names its counter**: `throttle:10,1,debt-prompts`, not `throttle:10,1`. Laravel keys an
+  unnamed inline limit on the account (or the IP signed out), not the route, so all of them share one count: in
+  Kheengz a vendor who had browsed more than 10 requests was refused a payment prompt, and storefront reads used up
+  the IP's sign-ins (11 Dec 2026). Or use a named `RateLimiter::for`. Test it by making other requests first.
 - **Social sign-in: the API never believes the browser.** Alpha's and SDS's `social-login` took `email` and
   `provider_id` from the request body and issued a token for whoever had that email: a forged POST with an admin's
   address got a Super Admin token, no password, no OTP (found 12 Nov 2026). The bridge sends only Google's `id_token`
@@ -261,6 +265,11 @@ Each repo has its own `CLAUDE.md` / `AGENTS.md` and `.claude/skills`; the worksp
 - **No hidden default filters.** A list with no filter in the URL shows everyone; any narrowing is a visible,
   removable chip. Letshego's pipeline hid dropped clients by default with nothing showing and the user thought a
   client was lost (10/11/2026). Rows in a special state stay in the list with a tag (a red "Dropped").
+  View buttons (`All | Waiting | Open`) put All first as the empty value; what needs attention is reached by a link
+  that carries its filter (`/orders?view=waiting`, a bell notice to `/refunds?view=owed`) and a count on the button
+  (`Waiting (3)`). Kheengz broke this on four lists in one month (Orders on Waiting, Refunds on To send, Money on
+  Owing, Notifications on an in-memory Unread) though this rule was here (10/12/2026): grep every `getParam("view")`
+  and `useState` filter for an empty value that narrows.
 - **Back returns to the list where it was left** (page, filters, search, sort): each list saves its address as it
   changes (sessionStorage, per tab) and record pages' back buttons and the breadcrumb read it (Letshego
   `lib/listReturn.ts`, `useListReturn(path)`); the first paint uses the bare path so the markup matches the server.

@@ -39,6 +39,8 @@ Sibling playbooks: [deploy-with-an-ai-agent.md](deploy-with-an-ai-agent.md), and
 - **Commit only when asked**, in the repo the change belongs to, with a message that says what and why for a person.
   No AI attribution trailers unless the user wants them.
 - **Low-RAM PCs:** heavy checks one at a time (full test suites, `tsc`, a full browser run); lint changed files only.
+  Run only the servers of the app you are working on, and stop the ones you started when done:
+  [dev-pc-memory-and-servers.md](dev-pc-memory-and-servers.md) (16 GB, three apps, what froze VS Code).
   A full browser run against the local API makes it slow for the person using it: run it when they are away.
 - **Ask before anything destructive** (dropping data, deleting files, force pushes, migrations on live data).
 - **Brainstorm, then decide, then record.** A new module starts as a model in plain words, agreed before any table;

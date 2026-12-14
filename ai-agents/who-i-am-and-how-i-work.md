@@ -24,7 +24,9 @@ follow this, I should not have to repeat myself.
   (Kheengz) never go in work introductions.
 - **Stack:** Laravel (latest, PHP 8.4) API, Next.js (latest, App Router) web dashboard, Flutter or React Native for
   the field app, MySQL, Reverb for realtime, Ubuntu + nginx servers (two environments on one box). Windows dev PC
-  with Laragon, VS Code and Claude Code; the PC is not powerful, so heavy checks go one at a time.
+  with Laragon, VS Code and Claude Code; the PC is not powerful (16 GB of RAM), so heavy checks go one at a time and
+  only the servers of the app being worked on run, or VS Code freezes: read
+  [dev-pc-memory-and-servers.md](dev-pc-memory-and-servers.md) before starting servers, builds, suites or installs.
 - **People I work with:** clients (who decide), teammates who build parts with their own agents (the mobile app is
   often another developer's, built from a guide I keep in the workspace), and colleagues who send documents that are
   not the client's word (see §4).

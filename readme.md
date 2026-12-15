@@ -59,6 +59,7 @@ right. Not after I remind you: if it is written here, you are expected to know i
 | Publishing app builds (apk, Windows installer) for download, Cloudflare R2 | [cloudflare/r2-publish-app-builds-with-an-agent.md](cloudflare/r2-publish-app-builds-with-an-agent.md) |
 | **Someone asks who I am** (school, experience, projects led, a success story), or "improve my response" | [my-profile-and-introductions.md](ai-agents/my-profile-and-introductions.md) |
 | **Checking a phone app's screens yourself** (my Android phone on USB: screenshots, taps, offline) | [reactnative-expo/test-on-a-usb-phone-with-adb.md](reactnative-expo/test-on-a-usb-phone-with-adb.md) |
+| **The same with no phone plugged in** (the Android emulator, no window, no Android Studio) | [reactnative-expo/android-emulator-without-android-studio.md](reactnative-expo/android-emulator-without-android-studio.md) |
 | **Starting servers, a build, a test suite or an install on my PC** (16 GB; VS Code froze) | [dev-pc-memory-and-servers.md](ai-agents/dev-pc-memory-and-servers.md) |
 
 ## Contents
@@ -66,7 +67,7 @@ right. Not after I remind you: if it is written here, you are expected to know i
 ### ai-agents
 | Note | What it covers |
 | --- | --- |
-| [dev-pc-memory-and-servers.md](ai-agents/dev-pc-memory-and-servers.md) | My 16 GB development PC with three apps per project: what froze VS Code (MRDRS's big SQL file, Kheengz 14 Dec 2026), roughly what each server, check and install takes, one app at a time (which servers each task needs), free memory checked before anything heavy (3 GB / 2 GB), heavy jobs one after another, stopping whole process trees, and the signs it is happening |
+| [dev-pc-memory-and-servers.md](ai-agents/dev-pc-memory-and-servers.md) | My 16 GB development PC with three apps per project: what froze VS Code (MRDRS's big SQL file, Kheengz 14 Dec 2026, the emulator on 15 Dec), roughly what each server, check, install and the emulator takes, how to see what uses memory, one app at a time (which servers each task needs), free memory checked before anything heavy (3 GB / 2 GB), heavy jobs one after another, stopping whole process trees, and the signs it is happening |
 | [my-profile-and-introductions.md](ai-agents/my-profile-and-introductions.md) | Who I am for introductions: name, school (MUK), experience (4 years professional after 2 self-taught), the work projects I led, what to leave out (Kheengz is personal), how I want to come across (every project carries the lessons before it, and older systems get upgraded), a true success story (Letshego offline), and the message sent to Joseph |
 | [whatsapp-messages-easy-to-copy.md](ai-agents/whatsapp-messages-easy-to-copy.md) | A message I will paste into WhatsApp (for a teammate, a testers' group): plain text, `•` bullets, `*bold*`, in a code box and a dated .txt in deployment/, never Markdown lists |
 | [docs-and-requests-on-a-shared-project.md](ai-agents/docs-and-requests-on-a-shared-project.md) | Several people and their agents on one project: write every request down as it arrives (a tracked list, one row each, status), one truth per fact (decisions, plan, deployment) and personal notes in docs/people/<name>/ dated and labelled, branches per person, a shared Google Sheet log (the other person's tab, our tab with ids back to the tracker, a Summary of counts, written through the Sheets connector), checklist for an agent joining |
@@ -225,7 +226,7 @@ right. Not after I remind you: if it is written here, you are expected to know i
 | [git/](git/) | Switching HTTPS token auth to SSH; [`git pull` refusing after `chmod -R`](git/git-pull-refuses-after-chmod-file-mode.md) (file mode changes, `core.fileMode false`); [pushing when SSH port 22 is blocked](git/push-when-ssh-port-22-is-blocked.md) (GitLab / GitHub SSH on 443); [deploying when no git route works](git/deploying-when-no-git-route-works.md) (ownership faults that look like rejected credentials, carrying the patch as base64 inside the command block) |
 | [sql/](sql/) | Export/import a database via File Browser |
 | [supabase/](supabase/) | Supabase crash course |
-| [reactnative-expo/](reactnative-expo/) | EAS builds (cloud, local, Docker, WSL), Expo dev on WSL; [testing on my USB phone with adb](reactnative-expo/test-on-a-usb-phone-with-adb.md) (screenshots, taps, Wi-Fi off for offline, the PC's changing address) |
+| [reactnative-expo/](reactnative-expo/) | EAS builds (cloud, local, Docker, WSL), Expo dev on WSL; [testing on my USB phone with adb](reactnative-expo/test-on-a-usb-phone-with-adb.md) (screenshots, taps, Wi-Fi off for offline, the PC's changing address); [the Android emulator without Android Studio](reactnative-expo/android-emulator-without-android-studio.md) (started lean with no window, the matching Expo Go, localhost through adb reverse, signing in safely, what goes wrong) |
 | [aws/](aws/) | Domain registration |
 | [cfp/](cfp/) | Apache to Nginx migration on the CFP servers; the 0-byte vhost outage, running a locked-down box without root, the slow login caused by geo-IP lookups on the request thread, and the repair scripts |
 

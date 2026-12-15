@@ -85,29 +85,6 @@ yourself"). It found two bugs in ten minutes that type checks and lint never wou
 - **Memory:** Expo Go's Metro grows to about 600 MB over a session. Stop the servers once phone testing is done and
   before PHPStan or a test suite.
 
-## No phone plugged in: the Android emulator, without Android Studio (Kheengz, 15 Dec 2026)
+## No phone plugged in
 
-The emulator Android Studio installed runs on its own from the command line, with no window, and adb drives it
-exactly like the phone (screenshots, taps, `uiautomator dump`). Opening Android Studio is not needed. Google's lighter
-"ATD" test images exist too (about 1 GB to download); gaming emulators such as LDPlayer are not for development.
-
-- **Start it lean**, or it takes 3.4 GB and freezes a 16 GB PC: `emulator -avd <name> -no-window -no-audio
-  -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 1536 -skin 720x1600 -cores 2` (about 2.9 GB). Wait
-  for `adb shell getprop sys.boot_completed` to say 1 (about 60 s). It still looks like plain Pixel Android, not the
-  owner's Samsung: check the look on the real phone.
-- **Expo Go must match the SDK.** An old Expo Go says "Project is incompatible with this version of Expo Go". The
-  right one is listed at `https://api.expo.dev/v2/versions/latest` (`sdkVersions["58.0.0"].androidClientUrl`, a
-  GitHub release about 214 MB); `adb install -r` it.
-- **Use localhost for both Metro and the API.** The PC's Wi-Fi address is slow from the emulator (420 ms a packet)
-  and Expo Go would not reach an API on a different host than the bundle. What works: `adb reverse tcp:8081
-  tcp:8081`, `adb reverse tcp:8000 tcp:8000`, start Expo with `--localhost` and the API address set for that run
-  only (`$env:EXPO_PUBLIC_API_URL = 'http://localhost:8000/api'`; the variable wins over `.env`, which stays
-  untouched), open `exp://localhost:8081`. In CI mode (`CI=1`) Metro does not reload edits: restart it.
-- **The PC's Wi-Fi address changes** (192.168.1.5 one day, .16 the next): check `ipconfig` before blaming the app,
-  and update the phone's `.env` when it moves.
-- **adb hangs** after a long session (even `adb devices`): stop the old `adb.exe` and run `adb start-server`. Run adb
-  calls with a time limit (`Start-Job` + `Wait-Job -Timeout`) so one hang does not block the session.
-- **Typing a password:** the keyboard drops or changes characters when a whole password is sent at once. Send it
-  one character at a time, read it from the seed file inside the script, reveal the box, compare it to the seed with
-  `uiautomator dump` inside the same script (printing only "matches"), hide it again, then submit. A box that was
-  half typed is cleared fastest by reopening the app.
+Use the emulator, with no window and no Android Studio: [android-emulator-without-android-studio.md](android-emulator-without-android-studio.md).

@@ -355,8 +355,30 @@ widget adds the symbols it draws by itself (your dot, clusters) so no screen for
 - **Bigger text on sign-in**: field labels 15, subtitle 16 on a phone held outdoors; a layout test that taps a button
   near the bottom of the 800 x 600 test screen must `ensureVisible` first, as a person scrolls.
 
-## 33. Agent habits
+## 33. Forms that close, forget and hide what is missing (15 Dec)
+
+- **A silent save must never close a form.** The KYC saved itself between sections and closed whenever the saved
+  record came back "completed". An already completed KYC always does, so "Next: ID & photos" shut the form on Update
+  KYC. Close only on the save the person asked for (`complete || (!quiet && result.isCompleted)`).
+- **`DropdownButtonFormField` reads `initialValue` only when it is first built.** Filling the form in after it was
+  drawn left Gender, Marital status and Occupation blank while the text fields showed their values. Fill in
+  everything before the first draw (keep the spinner up until then).
+- **Dropdown menus are wider than their field by default** (16 px left, 24 px right of the text):
+  `ThemeData(buttonTheme: ButtonThemeData(alignedDropdown: true))` once in the app theme puts every menu over its
+  field.
+- **Show what is missing on the field, not only in a message.** A list at the bottom and a snack bar were missed
+  ("most people forget the checks"); a red border and the reason under each field (and tick) after the first
+  Validate, plus opening the section of the first one, is what a web form with zod already does. Keep the rules the
+  API enforces; the people asking to "remove the checks" were really asking to see what was pending.
+- **A role the app does not serve is refused before anything downloads, and never stranded**: the API answers
+  `role_not_on_app` at sign-in (the app says it is the app in a header); the app shows the reason and Sign out
+  (architecture/offline-first-sync-at-scale.md, "The first sign-in on a new device").
+
+## 34. Agent habits
 
 - Writing multi-line Dart or Python through a Bash heredoc failed again and again on quotes; write the script with
   the file tool and run it.
 - When the user asks for something "like MRDRS", open the MRDRS note first and copy what it settled, item by item.
+- **Look before reseeding a local database.** `migrate:fresh --seed` for a browser test wiped five test accounts the
+  user had made only locally (15 Dec); the setup file saved last time had gone with the old scratchpad. Before a
+  reseed, list what is not from the seeders (users, branches) and save it somewhere that lasts.

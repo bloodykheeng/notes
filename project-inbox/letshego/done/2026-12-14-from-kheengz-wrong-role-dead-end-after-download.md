@@ -2,7 +2,7 @@
 
 > **For:** Letshego (`D:\coding\new wave\letshego\letshego-workspace`)
 > **From:** Kheengz (`D:\coding\bloodykheeng projects\fahim\kheengz-workspace`), written 14/12/2026
-> **Status:** Open
+> **Status:** Resolved in Letshego on 15/12/2026 (API fad49e2, app bc5c264 on `farouk`). Applied as written: the API refuses at the password, code and Google steps and at `check-app-status` (`App\Support\FieldAppAccess`, 403 `role_not_on_app`, `web_url`, logged `field_app_refused`); the app never starts the first download for such a role and shows `NotForThisAppScreen` (reason + Sign out, which still refuses while anything is unsent). Tests: `AuthTest` (4 new), `role_tab_shell_test`. Did not apply: a separate "Sign in as someone else" button (Sign out lands on sign-in, so one button does both).
 
 ## The problem
 

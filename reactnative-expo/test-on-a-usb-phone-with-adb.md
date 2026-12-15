@@ -69,3 +69,45 @@ yourself"). It found two bugs in ten minutes that type checks and lint never wou
   then type. A password typed into the email box shows on screen.
 - **Buttons move as content grows** ("Add photo" shifts right with each photo): screenshot before each tap rather than
   replaying old coordinates.
+- **Read positions off a 540-wide screenshot** (scale 2), not a 270-wide one: at scale 4 a misread of a few pixels
+  missed "Add an option" and looked like a bug in the form for twenty minutes (Kheengz, 15 Dec 2026). When a tap seems
+  to do nothing, put a `console.warn` in the handler and read `adb logcat -d -s ReactNativeJS:V` before suspecting code.
+- **Back (keyevent 4) closes the screen when the keyboard is already down**, and typed work goes with it: close the
+  keyboard with its own Done key or a tap on empty space. Typing (`input text`) with no box focused reaches Expo's
+  dev shortcuts and can switch on the element inspector: turn it off from the dev menu (`input keyevent 82`).
+- **A swipe can land on the keyboard** and type a digit into the focused box: close the keyboard before scrolling.
+- **After editing a module that is not a screen** (the sync engine), Fast Refresh can leave the old code running: a
+  test then "fails" on code already fixed. Reload from the dev menu (keyevent 82, Reload) before trusting the result.
+- **A double tap** needs both taps in one shell: `adb shell "input tap X Y & sleep 0.08; input tap X Y"`; two adb calls
+  are too slow. Pinch cannot be sent with `input`: ask me to try it.
+- **The phone sleeps** during long waits (the screenshot is black, the bundle stalls at "downloading"): `adb shell
+  input keyevent 224` wakes it; if Expo Go is stuck, force-stop it and open the `exp://` link again.
+- **Memory:** Expo Go's Metro grows to about 600 MB over a session. Stop the servers once phone testing is done and
+  before PHPStan or a test suite.
+
+## No phone plugged in: the Android emulator, without Android Studio (Kheengz, 15 Dec 2026)
+
+The emulator Android Studio installed runs on its own from the command line, with no window, and adb drives it
+exactly like the phone (screenshots, taps, `uiautomator dump`). Opening Android Studio is not needed. Google's lighter
+"ATD" test images exist too (about 1 GB to download); gaming emulators such as LDPlayer are not for development.
+
+- **Start it lean**, or it takes 3.4 GB and freezes a 16 GB PC: `emulator -avd <name> -no-window -no-audio
+  -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 1536 -skin 720x1600 -cores 2` (about 2.9 GB). Wait
+  for `adb shell getprop sys.boot_completed` to say 1 (about 60 s). It still looks like plain Pixel Android, not the
+  owner's Samsung: check the look on the real phone.
+- **Expo Go must match the SDK.** An old Expo Go says "Project is incompatible with this version of Expo Go". The
+  right one is listed at `https://api.expo.dev/v2/versions/latest` (`sdkVersions["58.0.0"].androidClientUrl`, a
+  GitHub release about 214 MB); `adb install -r` it.
+- **Use localhost for both Metro and the API.** The PC's Wi-Fi address is slow from the emulator (420 ms a packet)
+  and Expo Go would not reach an API on a different host than the bundle. What works: `adb reverse tcp:8081
+  tcp:8081`, `adb reverse tcp:8000 tcp:8000`, start Expo with `--localhost` and the API address set for that run
+  only (`$env:EXPO_PUBLIC_API_URL = 'http://localhost:8000/api'`; the variable wins over `.env`, which stays
+  untouched), open `exp://localhost:8081`. In CI mode (`CI=1`) Metro does not reload edits: restart it.
+- **The PC's Wi-Fi address changes** (192.168.1.5 one day, .16 the next): check `ipconfig` before blaming the app,
+  and update the phone's `.env` when it moves.
+- **adb hangs** after a long session (even `adb devices`): stop the old `adb.exe` and run `adb start-server`. Run adb
+  calls with a time limit (`Start-Job` + `Wait-Job -Timeout`) so one hang does not block the session.
+- **Typing a password:** the keyboard drops or changes characters when a whole password is sent at once. Send it
+  one character at a time, read it from the seed file inside the script, reveal the box, compare it to the seed with
+  `uiautomator dump` inside the same script (printing only "matches"), hide it again, then submit. A box that was
+  half typed is cleared fastest by reopening the app.

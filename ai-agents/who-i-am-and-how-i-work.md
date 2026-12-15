@@ -111,6 +111,12 @@ The full layout (root map, old/new split, what stays outside git) and how to tid
 - **No clutter, no repeated notices.** Don't print what the screen already shows. Help (i) only on technical fields
   (a rate, a repayment period, an upload limit) and on figures (how they are counted, the formula, an example).
 - **Short, plain copy** that says what the reader sees. Labels, not essays. No em dashes. No internal names.
+- **A box's placeholder says what to type, never a sample value.** "Enter the product name", "Enter the rider's phone
+  number", "Search categories"; never "Round basin 20 L", "Musa Kato", "Home Nest", "0772 123 456" or "Kikuubo". A
+  sample name reads as a real record, and a sample number can be someone's. A rule the value must follow (8 or more
+  characters, as on the national ID) goes in the hint under the label, and an error says the rule ("10 digits starting
+  with 07"), not a made-up example. (Kheengz, 15 Dec 2026: "placeholders in forms don't use names of products or
+  people ... put words like enter item name".)
 - **Calm attention.** A row of always-on icons or arrows distracts: secondary affordances appear on hover/focus.
 - **Consistent everywhere.** The same thing looks and behaves the same on every screen; a new screen starts from an
   existing standard one, never from scratch.

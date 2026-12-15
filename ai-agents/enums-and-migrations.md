@@ -34,6 +34,11 @@ validated with `Rule::enum(...)`, mirrored on the web in `lib/enums/*.ts`. Never
 - **Explanations above the column**, `comment()` short: the values, the enum, the format with an example
   (`'e.g. "Mon", "Mon, Thu"'`), or what moment a UTC `dateTime` holds.
 - **No `date` columns**: every date is a UTC `dateTime` (Letshego's rule).
+- **Text columns take the default length:** `$table->string('name')` (255), never `string('name', 60)`. A shorter
+  column saves nothing and turns a longer name into a database error; how long a value may be is a validation rule
+  (`max:60`), shown under the box, and changed without a migration. Only lengths over 255 are written out (a URL,
+  2048), plus the ones Laravel ships (Sanctum's `token` 64, the session's `ip_address` 45). (Kheengz, 15 Dec 2026:
+  "most of these strings you don't need to limit, just leave them, by default they give them 255".)
 - **Foreign keys** at the bottom, `->onDelete('restrict')` for references and audit columns, `cascade` only for parts,
   `set null` only with a comment saying why (and ask whether the key should exist at all).
 - **The file name says what it does now**; rename a migration whose job changed before the deploy.

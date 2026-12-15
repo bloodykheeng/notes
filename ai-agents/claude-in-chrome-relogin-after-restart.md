@@ -29,3 +29,14 @@ Don't keep retrying in Claude Code: after 2 failures, ask the user to log in to 
   [#82300](https://github.com/anthropics/claude-code/issues/82300) (+1 comment added).
 - Our comment on the logout bug, with the suggestion to reuse the Claude Code login:
   [#97344 comment](https://github.com/anthropics/claude-code/issues/97344#issuecomment-7421591809).
+
+## Switching Claude accounts (16 Dec 2026)
+
+Switching the Claude account in Claude Code (and in Chrome's side panel) left the session with **no browser tools at
+all** ("Browser extension is not connected", then the tools vanished from the session); `list_connected_browsers`
+returned nothing. Running the chrome skill again does not help. What worked: restart VS Code (the user did), or
+`/chrome` to reconnect. After 2 failures, say so and ask, don't loop.
+
+Artifacts published to claude.ai belong to one account: after a switch they "get lost" and their comment monitor
+stops ("couldn't restart in this session"). **Make artifacts as local files** (HTML or Markdown in the project's
+docs) and publish only when asked.

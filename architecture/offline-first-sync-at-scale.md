@@ -119,11 +119,20 @@ How:
 - On a PC, the test and production builds (and a developer's runs) can share one data folder: record which server
   each saved account belongs to and list only the current server's.
 
+## Screens that feel instant (Letshego, 15 Dec 2026)
+
+- The local database is the source of truth for every screen; the network only feeds it in the background
+  (Flutter's offline-first guidance; WhatsApp-style apps save first, show at once, sync later).
+- Index every lookup column; check `EXPLAIN QUERY PLAN` for "SCAN" on any table that grows with the portfolio.
+- On a single-connection driver (sqflite), long write transactions block every read: write in short transactions.
+- Keep recently read records in memory for the session; show a skeleton only after ~300 ms.
+
 ## Checklist before go-live
 
 - [ ] Same id twice never doubles (test with counts before and after).
 - [ ] Network cut and app killed mid-download: resumes, no duplicates.
 - [ ] Load test with two years of fake data: no table in one reply; page times flat; `EXPLAIN` checked.
+- [ ] Device database: every lookup column indexed; a record opens in the first frame from a full portfolio.
 - [ ] Photos and files outside the pulls; API JSON compressed.
 - [ ] First download finished on the sign-in screen before anyone goes in, with real progress; resumes after a
       dropped connection and after the app is closed.

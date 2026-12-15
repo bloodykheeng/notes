@@ -374,7 +374,35 @@ widget adds the symbols it draws by itself (your dot, clusters) so no screen for
   `role_not_on_app` at sign-in (the app says it is the app in a header); the app shows the reason and Sign out
   (architecture/offline-first-sync-at-scale.md, "The first sign-in on a new device").
 
-## 34. Agent habits
+## 34. Instant from the phone: indexes, one lock, memory, a skeleton only for a wait (15 Dec)
+
+- **Index every column a row is looked up by, from the first table.** Letshego's phone database had one index in
+  all; "this client's lead / visits / KYC / applications" each scanned the whole portfolio. Measured on a PC: 2 to
+  4 ms a lookup at 20,000 leads and 40,000 visits, 0.003 ms indexed; a phone is several times slower, and a record
+  makes six of them. Add the index in the same migration as the column (`CREATE INDEX IF NOT EXISTS`), and validate
+  the indexes like columns.
+- **sqflite runs every read and write one at a time behind one lock** (its docs: a global mutex). A long sync
+  transaction makes the screen's reads wait behind it: milliseconds become seconds. Keep write transactions short
+  (a page at a time), never `getAll()` to find one row, and remember the sync's own "does this row exist?" checks
+  need the same indexes.
+- **The screen reads the phone, never the network** (Flutter's offline-first guide: the repository is the source of
+  truth; the network is a background job). Opening a record must not trigger a pull: a pull runs on its own schedule
+  and a change notifier redraws what is open.
+- **WhatsApp's way: what you saw last is there at once.** Keep the last-read rows of recent records in memory for the
+  session and show them in the first frame, then refresh behind; pass the list row into the detail screen so its
+  header is drawn before any read.
+- **A skeleton is for a wait, not a blink.** Show it only if the read takes longer than about 300 ms; a fast read
+  that flashes a skeleton (or makes a card "drop in") looks broken. Spinners only for pull-to-refresh and a button
+  at work.
+- **Measure on the phone before calling anything slow**: a `debugPrint('[record] read in N ms')` shows in a release
+  build's `adb logcat -s flutter`.
+- **Iterate with `flutter run` and hot reload**, not an APK per change: `flutter run -d <phone>
+  --dart-define-from-file=env/test.json`, then `r` (hot reload, under a second) or `R` (hot restart). A release APK is
+  only for handing out. A debug build is signed with the laptop's debug key, so it cannot replace the team-signed app
+  without uninstalling it once (unsent work goes with it); a second app id (`.dev`) avoids that but must be added in
+  Firebase too.
+
+## 35. Agent habits
 
 - Writing multi-line Dart or Python through a Bash heredoc failed again and again on quotes; write the script with
   the file tool and run it.

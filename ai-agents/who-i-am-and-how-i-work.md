@@ -41,6 +41,9 @@ follow this, I should not have to repeat myself.
   whether it is right, recommend one option with the reason, short. Do not list five options and leave me to pick.
 - **"I agree", "go ahead", "implement fully", "we have discussed enough"** means build all of it, end to end (API,
   web, mobile guide, docs, tests) without stopping to ask about details you can settle with good defaults.
+- **How I test, and what I see that your tests miss** (first frames, the same screen as another role, labels against
+  what I just did, offline then online, your automation running on my phone), and what to do with a ChatGPT review I
+  paste: [how-the-user-finds-bugs.md](how-the-user-finds-bugs.md). Run its checklist before you hand me a build.
 - **"Hope it's not in other places"** is always in the air: when I report one instance of a problem, find and fix
   every instance of it before answering. A fix to one screen of a pattern that is wrong on six is not a fix.
 - I can lose dev data ("we are still in dev and test"), but ask before wiping it, and tell me what to restart after.

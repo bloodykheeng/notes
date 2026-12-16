@@ -13,7 +13,7 @@ found, what was fixed and why, and not make the same mistake again.
 ```
 project-inbox/
   README.md                       this file: rules, the open list, who has done what
-  <receiving project>/            alpha, sds, letshego, nice, elevate-pesa, giftnest, mrdrs...
+  <receiving project>/            alpha, sds, letshego, nice, elevate-pesa, giftnest, mrdrs, kheengz...
     YYYY-MM-DD-from-<source project>-<topic>.md      open: still to check and apply
     done/
       YYYY-MM-DD-from-<source project>-<topic>.md    resolved (or found not to apply), kept for reference
@@ -62,6 +62,8 @@ Every note starts with a header block:
 | GiftNest | [2026-12-14 Inline rate limits share one counter](giftnest/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) (the full write-up; the routes Kheengz copied) | Kheengz |
 | Alpha | [2026-12-14 Inline rate limits share one counter](alpha/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
 | SDS | [2026-12-14 Inline rate limits share one counter](sds/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
+| Letshego | [2026-12-16 The business calendar on the phone, the zone in one place, half-open day ends](letshego/2026-12-16-from-mrdrs-business-calendar-on-the-phone-and-day-ends.md) | MRDRS |
+| Kheengz | [2026-12-16 The business zone written in the apps, a fixed +3 fallback, half-open day ends](kheengz/2026-12-16-from-mrdrs-business-zone-written-in-the-apps.md) | MRDRS |
 
 ## Done (kept for reference)
 
@@ -110,3 +112,5 @@ recorded why not); a row is never deleted.
 | 2026-12-14 Wrong role: download first, dead end after (from Kheengz) | Letshego | 15/12/2026 | API fad49e2 (`FieldAppAccess`, `AuthTest`), app bc5c264 (`NotForThisAppScreen`) | a separate "Sign in as someone else" button (Sign out lands on sign-in) |
 | 2026-12-14 Wrong role: download first, dead end after (from Kheengz) | MRDRS | 16/12/2026 | nothing to change | did not apply: no role refusal in MRDRS; what was seen was an old pre-encryption copy opened from Windows search |
 | 2026-12-14 Inline rate limits share one counter (from Kheengz) | NICE, Letshego, Elevate Pesa | 14/12/2026 (checked by Kheengz, read-only) | | did not apply: NICE and Letshego have one unnamed limit each (nothing to share with), Elevate Pesa has no rate limits at all |
+| 2026-12-16 Business calendar on the phone, zone in one place, half-open day ends (from MRDRS) | Letshego | | | |
+| 2026-12-16 Business zone written in the apps, fixed +3 fallback, half-open day ends (from MRDRS) | Kheengz | | | |

@@ -213,3 +213,10 @@ UI-thread freeze); add to it as Track A (the fix) and Track B (the rebuild) go o
     `user_roles`), so the announcement form offered "Everyone with a role" and listed positions. When a name in the
     schema is wrong, label from what the data is, check each screen that reads that table, and write the trap in the
     project's agent notes so the next screen does not repeat it.
+39. **Three clocks, three jobs: UTC to store and send, the facility's zone for what the facility counts, the person's
+    clock for what they see and pick.** On 16 Dec 2026 the app first moved everything onto the device's clock to
+    serve a UK user; a second opinion showed the facility's figures (dashboard, record-number month, DHIS2 periods,
+    birth dates on the wire) must stay on the facility's days. Each facility now has its own IANA zone on the server
+    (Kenya: Africa/Nairobi), sent to its devices and kept offline; a device on another clock gets a notice, never a
+    block. Ranges became half-open (`< next day's start`): the old "+1 ms" end missed rows kept with microseconds.
+    Rule in [dates-and-timezones-with-an-ai-agent.md](dates-and-timezones-with-an-ai-agent.md) §1 and §5.

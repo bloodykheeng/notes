@@ -9,9 +9,18 @@ touching any date, filter, report or chart.
 ## 1. The rules (one flow, no exceptions)
 
 1. **Store UTC. Query UTC.** Laravel `app.timezone = UTC`; every datetime column holds a UTC instant.
-2. **"A day" is the business timezone's day**, from one config key (`BUSINESS_TIMEZONE`), never the server's,
-   never the viewer's. It decides where today, a month, a report range starts and ends.
-3. **The viewer's timezone is display only.** The browser and the phone convert UTC to local by themselves.
+2. **"A day" the business counts is the business's own day**: the zone of the facility, branch or shop (an IANA
+   name such as `Africa/Kampala` or `Africa/Nairobi`, never `+03:00`), kept on the server. One config key
+   (`BUSINESS_TIMEZONE`) while every site is in one zone; **a `timezone` column per site** as soon as sites can be in
+   different countries (MRDRS, 16 Dec 2026: a Kenyan facility counts Nairobi days). Never the server's zone, never
+   the viewer's. It decides where the business's today, a month, a report period and its statistics start and end.
+3. **The viewer's timezone is for what a person reads and picks**: times shown, date pickers, a list's From / To.
+   The browser and the phone convert UTC to local by themselves.
+
+   **In a nutshell (three clocks, three jobs; settled 16/12/2026 after a second opinion):**
+   - **UTC** = storing and exchanging time (database, API, sync, the wire).
+   - **The business's (facility's) zone** = when its day, month and reporting periods start and end.
+   - **The viewer's zone** = how people see and pick dates and times.
 
    **Which zone, when** (the owner's rule, 29 Nov 2026, checked against Stripe's and Square's reporting docs):
 
@@ -22,12 +31,23 @@ touching any date, filter, report or chart.
    | Dashboard figures and charts computed on the API **when no dates were sent** ("Today", "This month", month to date, NICE's sell-in cards) | **the business zone** from `.env` (`BUSINESS_TIMEZONE=Africa/Kampala`): the API works out the period's start and end in that zone, **converts them to UTC**, and queries with the UTC values. The owner's exact figures, whatever zone the server is hosted in |
    | Grouping a chart by day, week or month on the API | **the business zone** |
    | What the server runs on its own: crons, scheduled sends, the nightly auto-close | **the business zone** (`->timezone(config('app.business_timezone'))` on the schedule) |
-   | Storage, the wire, the database session | **UTC** (`app.timezone=UTC`, `DB_TIMEZONE=+00:00`). **East Africa Time (or any local time) is never sent to the database** |
+   | Storage, the wire, the database session | **UTC** (`app.timezone=UTC`, `DB_TIMEZONE=+00:00`). **East Africa Time (or any local time) is never sent to the database**. The session pin is the API's only: the apps and the web have no database session, they convert to and from UTC |
+   | **A mobile or desktop app that counts for the business itself, offline** (its dashboard's today and months, a report period such as DHIS2's week, month, quarter, the month in a record number) | **the business's (facility's) zone, sent by the server** at sign-in and on each `/me`, **kept with the session for offline use**, and applied with real zone rules (Dart `timezone` package, `TZDateTime`; Luxon `setZone`). A phone or PC set to the wrong zone, or a visitor's laptop abroad, then counts the same days as the facility. Missing (an older server): the device's own clock stands in. **Never a fixed offset, and never the zone written as a constant in the app** |
+   | A day with no time (a date of birth, a report month) | a **calendar date**: never converted through the device's or the viewer's zone. On the wire either a bare `Y-m-d`, or (the house rule, no `date` columns) the first moment of that day in the **business's** zone, read back in the same zone, so the day is the same on any device |
+   | A device whose zone differs from the facility's | a **notice that never blocks** ("times on screen follow this device; the facility's days follow the facility"). Compare the offsets over the coming year, not the zone names (Windows reports East Africa as `Africa/Nairobi`, the facility says `Africa/Kampala`: the same clock). Never change the device's settings |
 
    - In short: picker in local time → frontend converts to UTC → API and database in UTC → results back in UTC → UI
      shows local time. If no dates came, the API works out the period in the business zone, converts it to UTC,
      then queries.
-   - The app never forces a zone, never sends a zone name for this, and does no business-day maths of its own.
+   - A web app never forces a zone, never sends a zone name for this, and does no business-day maths of its own.
+   - **An app that works offline is the exception**: it must count the business's days itself, so it gets the
+     business's zone FROM THE SERVER (see the table) and keeps it. It still shows times on the person's clock.
+   - **Posting data:** an instant goes out as UTC with its `Z` (`t.toUtc().toIso8601String()`); an offline record
+     keeps the moment it happened (the server adds its own "received" time beside it, never instead of it); a
+     calendar date goes out as a date. **Never convert a date-only value as though it were a moment.**
+   - **Example:** a Kenyan facility (Africa/Nairobi) seen by an officer in Kampala and one in London: each sees the
+     visit times on their own clock; both see the same "today", the same statistics and the same DHIS2 periods,
+     counted on Nairobi days.
    - Sources: [Square, reporting time handling](https://developer.squareup.com/docs/reporting-api/cubes/time) (UTC
      for global totals, the location's zone for business days), [Stripe, time zone in reports](https://support.stripe.com/questions/time-zone-customization-changes-to-reports),
      [Microsoft, dates and times in reporting](https://learn.microsoft.com/en-us/xandr/invest/dates-and-times-in-reporting),
@@ -35,8 +55,13 @@ touching any date, filter, report or chart.
      into the company zone gave global teams wrong meeting times).
 4. **Clients send unambiguous values:** an instant with `Z` or an offset (`2026-11-04T10:00:00.000Z`), or a
    bare date for a whole day (`2026-11-04`). Never a naive `2026-11-04 13:00:00`.
-5. **A bare date means the whole business day; anything with a time is used exactly.** End date
-   `2026-11-05` = to 23:59:59 on the 5th. A picked 1 pm to 3 pm stays 1 pm to 3 pm.
+5. **A bare date means the whole business day; anything with a time is used exactly.** A picked 1 pm to 3 pm stays
+   1 pm to 3 pm. **Ranges are half-open, `[from, to)`:** the end of "to 5 Nov" is the START of 6 Nov, compared with
+   `<`, never `23:59:59`, `endOfDay()` or "+1 ms" with `<=`. Laravel binds a Carbon as `Y-m-d H:i:s`, so an inclusive
+   `23:59:59.999` reaches MySQL as `23:59:59` and a row kept with fractions (`DATETIME(6)`, 23:59:59.4) falls out of
+   its own day (MRDRS, 16 Dec 2026). A client sending a picked day sends the next day's first moment as `to`. Build
+   the next day by calendar arithmetic (`startOf('day').plus({days: 1})`), never `+ 24 hours`: a day with a daylight
+   saving change is 23 or 25 hours.
 6. **One helper turns request dates into query bounds** (`App\Support\DateBounds`). No controller hand-rolls
    date math.
 7. **No `date` columns in anything new: every date is `dateTime`, in UTC** (Letshego's rule, adopted by NICE
@@ -303,6 +328,17 @@ Each of these cost a round of the user's time. They are about method, not dates.
     Europe/Berlin and the live site 1 to 2 hours late on every moved row; the pin came back as the standard the same
     day. Lesson: check the REAL servers (zone, one row read in both zones, a row created just now) before arguing for
     or against a setting; the laptop alone proves neither.
+
+- **Mistake (MRDRS, 16/12/2026): fixing the display by moving the BUSINESS's days onto the device's clock.** An
+  offline medical app had Kampala hard-coded as a fixed +3. Asked "what about someone using it in the UK", the agent
+  put everything on the device's clock: times shown (right) but also the dashboard's today, the month in record
+  numbers and calendar days on the wire (wrong: those are the facility's). A second opinion caught it; the fix gave
+  each facility its own zone on the server, sent to the app and kept offline. Two more slips in the same pass: a
+  second hard-coded `const k = 10800; // Kampala offset` sat in a chart the first sweep never opened (grep for the
+  NUMBER, `10800`, `3 * 3600`, `hours: 3`, not only for zone names), and the DHIS2 report screens built their months
+  with `DateTime(year, month, 1)` on the device all along. Lesson: before changing a time rule, list every place that
+  turns a moment into a day or a day into moments (dashboards, reports, record numbers, calendar dates on the wire,
+  charts) and say for each which of the three clocks it needs.
 
 ## 6. Ship it with docs
 

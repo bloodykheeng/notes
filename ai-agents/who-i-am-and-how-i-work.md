@@ -154,6 +154,11 @@ Working:
   by soonest expiry (first expired, first out), and lookup lists people pick a name from (Ministry positions,
   districts, DHIS2 data elements, the fixed roles) A to Z with search. This rule held in every project before
   (NICE, Alpha, Letshego) and still had to be repeated on MRDRS (28 Nov 2026).
+- **Every list: one toolbar line, a search, room to breathe.** Like the Patients list: the search first, then the
+  date filter (From/To) and the exports on the left, the main action (New) and the columns gear on the right, all on
+  ONE line on a laptop; never a filter alone on a line under the search. Every list that grows has a search and a date
+  filter. Detail pages put each list in its own titled card with room between cards (no thick divider bars, no
+  squeezed buttons). The shared table gives this for free: use it, never a hand-made `DataTable` (MRDRS, 16 Dec 2026).
 - **What is on screen stays live, both ways, when online.** A change made on one side (the app, the web console,
   another computer) shows on the other without closing and reopening anything: the server broadcasts a "something
   changed" signal on Reverb (never the data), devices sync on it and their screens watch the local database; the web

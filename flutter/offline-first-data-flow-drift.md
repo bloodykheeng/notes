@@ -125,3 +125,31 @@ it. Search the code for "optimistic" and "best effort" and check each one.
 - The old file moves in once, unsent rows of every kind included, then is deleted; another person's old file is left;
   a copy that finished without the delete is not doubled.
 - The record's watch: shows a write to this client; ignores a write to another client; two pages both update.
+
+## Server-computed sections: the phone's copy first (16 Dec 2026)
+
+A History tab, an application's approval rounds, a photo: the server computes or holds them and the download does
+not carry them. They still open from the phone. Keep the last answer on the phone, hand it to the page with the
+rest of the record (Letshego's record read includes the kept History), draw it at once, ask the server quietly and
+swap only on a difference. Before this, the History tab showed a skeleton on every tab switch (the tab is rebuilt
+each time and asked the server each time) and the application's History spun about 2 s. A spinner or skeleton in
+front of a server call is the old wiring; a skeleton is for a real wait only (show it after 200 ms, never at once).
+Photos stay out of the download (data cost) but a photo seen once is kept in memory for the session (never on disk:
+ID photos), cleared when the person's database closes.
+
+## Prove "instant" with frames, not only logs (16 Dec 2026)
+
+A log said the record opened in 7 ms, yet the person said the details came late. The frames showed why: the
+search field kept its focus, so the keyboard slid away over the new page, and Back gave the focus back and the
+keyboard came up again. Record the phone (`adb shell screenrecord --time-limit 6 /sdcard/x.mp4`, wait the full
+time before `adb pull`, or the file has no index) and tile the frames (`ffmpeg -i x.mp4 -vf "fps=8,scale=180:-1,
+tile=8x5" -frames:v 1 x.png`). Fix for the keyboard: every search field lets go on a touch elsewhere
+(`onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus()`); Android does not do it by itself.
+
+## A WebSocket channel signed for the old socket (16 Dec 2026)
+
+Pusher-protocol servers (Reverb) sign a private channel for one socket id. On resume the socket reconnected while
+the app was fetching a signature for the old id, sent it on the new socket and got 4009 "Connection is
+unauthorized"; live updates stayed off until the next drop (a minute). After the signature returns, check the
+socket and its id are still the ones it was asked for; on a 4xxx refusal close and reconnect, at most three in a row
+(a server that keeps refusing must not be asked every two seconds).

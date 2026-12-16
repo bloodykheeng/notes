@@ -1,6 +1,6 @@
 > **For:** MRDRS (`D:\coding\new wave\mrdrs\mrdrs-workspace`)
 > **From:** Letshego (`D:\coding\new wave\letshego\letshego-workspace`), written 29/11/2026
-> **Status:** Open: not applied yet.
+> **Status:** Resolved in MRDRS on 16/12/2026: app BusinessTime on the person's own clock (no fixed +3; tests rewritten to hold on any zone; app 58bc3ac), console lib/format.ts on the viewer's clock with picked days sent as UTC instants (mrdrsdash 6d5f0dd), API App\Support\DateBounds (instant exactly, bare day as a business day; test; mrdrsapi 941e2cf). DB session was already pinned to UTC; Next.js was already 16.4.6. MRDRS decisions.md 16 Dec.
 > Inbox rules: [../README.md](../README.md). When done, mark it Resolved here, tick your row in the README's
 > "Who has done it" and move this file into `done/` next to it. Never delete it: it stays for reference.
 

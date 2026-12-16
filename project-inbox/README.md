@@ -58,7 +58,6 @@ Every note starts with a header block:
 | GiftNest | [2026-11-16 Letshego shares the joingiftnest.com server; the MySQL session](giftnest/2026-11-16-from-letshego-shared-server-and-mysql-session.md) | Letshego |
 | GiftNest | [2026-11-29 Time zones and the Next.js upgrade](giftnest/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
 | NICE | [2026-11-29 Time zones and the Next.js upgrade](nice/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
-| MRDRS | [2026-11-29 Time zones and the Next.js upgrade](mrdrs/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
 | Elevate Pesa | [2026-11-29 Time zones and the Next.js upgrade](elevate-pesa/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
 | GiftNest | [2026-12-14 Inline rate limits share one counter](giftnest/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) (the full write-up; the routes Kheengz copied) | Kheengz |
 | Alpha | [2026-12-14 Inline rate limits share one counter](alpha/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
@@ -74,6 +73,7 @@ Every note starts with a header block:
 | Letshego | [2026-11-12 Numbers reused after a delete, crash screens, sign-out in every tab](letshego/done/2026-11-12-from-alpha-numbers-loading-crashes.md) | Alpha | 16/11/2026 |
 | Letshego | [2026-11-14 MySQL session pinned to UTC](letshego/done/2026-11-14-from-elevate-pesa-mysql-utc-session-pin.md) | Elevate Pesa | 16/11/2026 |
 | Letshego | [2026-12-14 A wrong role downloads everything, then is stuck with no way out](letshego/done/2026-12-14-from-kheengz-wrong-role-dead-end-after-download.md) | Kheengz | 15/12/2026 |
+| MRDRS | [2026-11-29 Time zones and the Next.js upgrade](mrdrs/done/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego | 16/12/2026 |
 | MRDRS | [2026-12-14 Inline rate limits share one counter](mrdrs/done/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz | 16/12/2026 |
 | MRDRS | [2026-12-14 An account the app does not serve (did not apply)](mrdrs/done/2026-12-14-from-kheengz-wrong-role-dead-end-after-download.md) | Kheengz | 16/12/2026 |
 
@@ -95,7 +95,7 @@ recorded why not); a row is never deleted.
 | 2026-11-14 MySQL session pinned to UTC | Letshego | 16/11/2026 | API 7331b54 (`config/database.php`) | |
 | 2026-11-15 Found while copying the foundation (from Kheengz) | GiftNest | | | |
 | 2026-11-16 Shared server and MySQL session (from Letshego) | GiftNest | | | |
-| 2026-11-29 Time zones and the Next.js upgrade | MRDRS | | | |
+| 2026-11-29 Time zones and the Next.js upgrade | MRDRS | 16/12/2026 | app 58bc3ac (BusinessTime), mrdrsdash 6d5f0dd (format.ts), mrdrsapi 941e2cf (DateBounds) | Next.js already on 16.4.6 |
 | 2026-11-29 Time zones and the Next.js upgrade | NICE | | | |
 | 2026-11-29 Time zones and the Next.js upgrade | Alpha | 03/12/2026 | API 0c74639, web 892fa1e (Next 16.4.6), 671b823 | business-day data (NAV, breaches, statements, fund reports) kept on business days; firebase 13 and xlsx wait for the owner |
 | 2026-11-29 Time zones and the Next.js upgrade | SDS | | | |

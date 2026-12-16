@@ -41,3 +41,90 @@ Hi team, *MRDRS 1.0.11 is ready to test*. Install it over the old one.
 
 Please report anything odd with a screenshot and the time. Thank you!
 ```
+
+## The two messages every release needs (from Letshego, 16 Dec 2026; use them on every project)
+
+Each release has **two** messages, both written as the owner sent them for Letshego. Keep the section order; fill the
+`<...>` parts. Test accounts and passwords go only in the testers' message, and only for a **test** server; the
+developer's message never carries a secret ("with me privately").
+
+**1. The testers' group: "new version ready for testing"**
+
+```
+Hello team 👋
+
+*<App>: new version ready for testing*
+
+The web dashboard and the Android app (version <x.y.z (build)>) are updated on the test server. Please test them with the accounts below and send what you find.
+
+*Links*
+🌐 Dashboard: <url>
+📱 Android app: <apk url>
+💻 Windows: <installer url>
+
+<How to install: over the old one; what to do if the phone refuses.>
+
+*What we have worked on since <date of the last message>*
+
+The app
+1. <change in the user's words: what they will notice>
+2. ...
+
+The dashboard
+1. ...
+
+*Test accounts*
+Sign in with <how: facility code, username, password, code>.
+
+*<Role>*
+<username>
+
+*Password (every account)*
+<test-only password>
+
+*Please try*
+1. <role>: <the main walk-through for that role>
+2. Offline: <turn off data, work, turn it back on, check it was sent>
+
+🐞 *How to send what you find*
+Please put everything in one Word document and send the document (not loose screenshots in the chat). For each issue write:
+1. A short title, numbered (Issue 1, Issue 2 ...)
+2. Phone or web, and the account you used
+3. The steps you took, one per line
+4. What you expected, and what happened instead
+5. The screenshot(s), pasted right under that issue
+
+Name the file with your name and the date, for example <App> test - Your name - <date>.docx.
+
+Thank you 🙏
+```
+
+**2. The other developer and their agent: "ready, and the notes for your agent"**
+
+```
+*<App> <version>: ready, and the notes for your agent*
+
+Hi <name>, the app is on <version> and everything is pushed to the <branch> branch of <the repos>. The test server runs the same code. <What was tested, on what.>
+
+*Links*
+• App (test server): <url>
+• Dashboard: <url>
+• Code: <repo url and branch>
+• <Shared sheet or tracker, if any>
+
+<Install note: over the earlier builds; unsent work is kept.>
+
+*What changed since <the last build they had>*
+1. <change, as a developer needs it: the rule, the endpoint, the screen>
+2. ...
+
+*For your agent*
+Tell your agent to pull the <branch> branch and read these first, in this order:
+1. <the repo's CLAUDE.md, the sections that matter>
+2. <the dated hand-over in docs/<person>/>
+3. <the data-flow or architecture note>
+
+Checks: <tests that pass, devices tried>. <The passwords, env files and signing key are with me privately.>
+```
+
+Save each one as a `.txt` in the project's `deployment/` folder (with who and the date), as above.

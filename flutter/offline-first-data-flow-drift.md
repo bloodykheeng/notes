@@ -3,6 +3,34 @@
 Learned on the Letshego field app, 15-16 Dec 2026 (Flutter, Android, a Laravel sync API). The full record with the
 numbers is in that app's repo: `docs/farouk/2026-12-16-data-flow.md`.
 
+## Checklist before you say a screen is "instant" (read this first, every time)
+
+Every line below is a mistake an agent made on Letshego and the user found on the phone. Check each one.
+
+1. **Nothing on screen waits for the network.** Not a list, not a record, not a tab, not a History, not approval
+   rounds, not photos seen before. What the server computes is kept on the phone and drawn at once; the server is
+   asked quietly and the page redraws only on a difference. A spinner or skeleton in front of a server call is the
+   bug. (Letshego, 16 Dec: the History tab, a skeleton on every tab switch; the loan History, a 2 s spinner.)
+2. **Tabs are rebuilt when you switch.** A tab that reads in `initState` reads again on every switch: hand it its
+   data from the record's own read (or keep it alive), never let it fetch.
+3. **A page opens with its data.** The opener reads (milliseconds on Drift) and pushes the page with it; the page
+   then watches its tables. No read in `initState` that leaves a first frame empty.
+4. **A skeleton only for a real wait**: show it after 200 ms, never at once. A grey flash before rows that took
+   10 ms to read is still a flash.
+5. **One owner per fact.** Never two sources (a provider's copy and the database) for the same thing on one page:
+   it flickers between them.
+6. **Optimistic changes carry an unsent mark** on their row, or the next refresh puts the server's old copy back
+   (offline reads of notifications came back unread).
+7. **The keyboard is part of "instant".** A search field keeps focus when you open a result; the keyboard slides
+   over the new page and comes back on Back. Every search field: `onTapOutside` lets go.
+8. **Prove it on the phone with frames**, not a log line alone: `adb shell screenrecord`, frames tiled with ffmpeg
+   (section "Prove instant with frames" below). Before and after, both recorded.
+9. **Integration tests:** anything that animates for ever (a skeleton's pulse) makes `pumpAndSettle` wait for ever.
+   Switch the pulse off in tests (a static flag), as the unit tests do; a test stuck on a screen that looks right
+   is this.
+10. **Release builds print too**: `debugPrint` timings (`[record] read in 5 ms`, `[list] ... read in 12 ms`) show
+    in `adb logcat -s flutter` on the build the testers use, so measure there.
+
 ## The symptom
 
 - "When I open a client, it is empty first, then things appear. The second time it is instant."

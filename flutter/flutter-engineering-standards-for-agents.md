@@ -63,7 +63,7 @@ lib/
 | Navigation | **go_router** (typed routes), redirect on auth state |
 | HTTP | **dio** with interceptors: base URL, Bearer token, `Accept`, `X-App-Version`, `X-Socket-ID`, 401 → sign out, errors mapped to one `ApiError` |
 | Models | **freezed** + **json_serializable**: no `Map<String, dynamic>` passed around screens |
-| Local data | **drift** with DAOs (never sqflite for real data: no reactivity, no encryption, one queued connection; [offline-first-data-flow-drift.md](offline-first-data-flow-drift.md)); indexes on what you filter by; migrations tested; one encrypted file per person; **a page opens with its data** (the opener reads it) and stays current through a watched query; pages never call the network (sync does) |
+| Local data | **drift** with DAOs (never sqflite for real data: no reactivity, no encryption, one queued connection; [offline-first-data-flow-drift.md](offline-first-data-flow-drift.md)); indexes on what you filter by; migrations tested; one encrypted file per person; **a page opens with its data** (the opener reads it) and stays current through a watched query; pages never call the network (sync does); what the server computes is kept on the phone and drawn at once, refreshed quietly; **run the checklist at the top of [offline-first-data-flow-drift.md](offline-first-data-flow-drift.md) before saying a screen is instant** |
 | Secure storage | `flutter_secure_storage` (tokens only) |
 | Config per flavour | `--dart-define-from-file=env/<flavour>.json` (local, test, prod); no URLs or keys in source |
 | Realtime | a pure-Dart Reverb client (spike on each platform) |

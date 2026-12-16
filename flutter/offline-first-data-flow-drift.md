@@ -25,9 +25,21 @@ Every line below is a mistake an agent made on Letshego and the user found on th
    over the new page and comes back on Back. Every search field: `onTapOutside` lets go.
 8. **Prove it on the phone with frames**, not a log line alone: `adb shell screenrecord`, frames tiled with ffmpeg
    (section "Prove instant with frames" below). Before and after, both recorded.
-9. **Integration tests:** anything that animates for ever (a skeleton's pulse) makes `pumpAndSettle` wait for ever.
-   Switch the pulse off in tests (a static flag), as the unit tests do; a test stuck on a screen that looks right
-   is this.
+9. **Integration tests against the live app never use `pumpAndSettle`.** It waits until nothing moves, and a live
+   app is never still (a sync's spinner, a skeleton during a download): Flutter documents it, and the test sits for
+   ever on a screen that looks right. Wait for an explicit condition per step (`waitUntil(... reason: 'the Add
+   prospect form')`, so a failure says what never came), and pump a few frames for transitions. To find what keeps
+   drawing: `SchedulerBinding.instance.transientCallbackCount` and the spinners on screen with their ancestors
+   (Flutter's own `debugAssertNoTransientCallbacks` reports an error and fails the test, so do not call it there).
+11. **A spinner that never stops is a bug.** Letshego's lists showed a spinner at their foot whenever there were
+    more rows than shown, not only while the next page was read: it said "loading" when nothing loaded and kept the
+    phone drawing frames (battery). Found by counting running animations on an idle Home (two, then zero after the
+    fix). A spinner is shown only while the work it stands for runs.
+12. **A phone test runs with nobody at the phone.** A test cannot tap Android's permission dialog: grant the runtime
+    permissions from the host (`adb shell pm grant <package> android.permission.ACCESS_FINE_LOCATION`, and the
+    others), again every few seconds for the whole run, because `flutter test` reinstalls the build (Letshego:
+    `tool/run_integration_test.sh`). `flutter test` on a device removes its build when it ends: the app "closing by
+    itself" is that.
 10. **Release builds print too**: `debugPrint` timings (`[record] read in 5 ms`, `[list] ... read in 12 ms`) show
     in `adb logcat -s flutter` on the build the testers use, so measure there.
 

@@ -198,3 +198,24 @@ the app was fetching a signature for the old id, sent it on the new socket and g
 unauthorized"; live updates stayed off until the next drop (a minute). After the signature returns, check the
 socket and its id are still the ones it was asked for; on a 4xxx refusal close and reconnect, at most three in a row
 (a server that keeps refusing must not be asked every two seconds).
+
+## Pushed lists and counts: pre-read too, never draw 0 for "not read yet" (16 Dec 2026)
+
+After the records opened complete, the lists did not: a list pushed from another page (a target's "See them", a
+targets list, "My loan applications", a map with "66 leads" chips) drew its first frame empty with **0** in its
+header, then the rows and the real counts a few milliseconds later. The person reads that as "0, then data", a bug.
+Two rules:
+
+- **The opener pre-reads a list as it does a record**: `Screen.open(context, query)` reads the first page and the
+  header's counts from the phone (together, `(a, b).wait`; milliseconds) and pushes the page with them; the paged
+  list takes that page (`initial:`) and draws it in its first frame with no read of its own.
+- **A count not read yet is unknown, not 0**: keep it nullable and draw nothing until it is read. A tab built at
+  start-up has the same first frame.
+
+## A stage shown on a form comes from what the phone knows (16 Dec 2026)
+
+"Edit lead details" said the person was a Prospect: the chip was hard-coded from when the form only made leads, and
+the cached row says Prospect until the server is read again after a lead made offline. One function decides the
+stage the phone knows (`stageOf(client, hasLead:)`: a lead on the phone is at least a Lead, a later stage is never
+pulled back) and one widget draws it, and every form, header and menu that branches on the stage uses them. Search
+for hard-coded stage words (`'Prospect'`) in widgets when a stage looks wrong in one place: it is rarely only there.

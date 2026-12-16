@@ -63,8 +63,6 @@ Every note starts with a header block:
 | GiftNest | [2026-12-14 Inline rate limits share one counter](giftnest/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) (the full write-up; the routes Kheengz copied) | Kheengz |
 | Alpha | [2026-12-14 Inline rate limits share one counter](alpha/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
 | SDS | [2026-12-14 Inline rate limits share one counter](sds/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
-| MRDRS | [2026-12-14 Inline rate limits share one counter](mrdrs/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) (17 unnamed limits) | Kheengz |
-| MRDRS | [2026-12-14 An account the app does not serve: download first, refusal after, no way out](mrdrs/2026-12-14-from-kheengz-wrong-role-dead-end-after-download.md) (reproduce first) | Kheengz |
 
 ## Done (kept for reference)
 
@@ -76,6 +74,8 @@ Every note starts with a header block:
 | Letshego | [2026-11-12 Numbers reused after a delete, crash screens, sign-out in every tab](letshego/done/2026-11-12-from-alpha-numbers-loading-crashes.md) | Alpha | 16/11/2026 |
 | Letshego | [2026-11-14 MySQL session pinned to UTC](letshego/done/2026-11-14-from-elevate-pesa-mysql-utc-session-pin.md) | Elevate Pesa | 16/11/2026 |
 | Letshego | [2026-12-14 A wrong role downloads everything, then is stuck with no way out](letshego/done/2026-12-14-from-kheengz-wrong-role-dead-end-after-download.md) | Kheengz | 15/12/2026 |
+| MRDRS | [2026-12-14 Inline rate limits share one counter](mrdrs/done/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz | 16/12/2026 |
+| MRDRS | [2026-12-14 An account the app does not serve (did not apply)](mrdrs/done/2026-12-14-from-kheengz-wrong-role-dead-end-after-download.md) | Kheengz | 16/12/2026 |
 
 ## Who has done it
 
@@ -106,7 +106,7 @@ recorded why not); a row is never deleted.
 | 2026-12-14 Inline rate limits share one counter (from Kheengz) | GiftNest | | | |
 | 2026-12-14 Inline rate limits share one counter (from Kheengz) | Alpha | | | |
 | 2026-12-14 Inline rate limits share one counter (from Kheengz) | SDS | | | |
-| 2026-12-14 Inline rate limits share one counter (from Kheengz) | MRDRS | | | |
+| 2026-12-14 Inline rate limits share one counter (from Kheengz) | MRDRS | 16/12/2026 | mrdrsapi 6a8c01d: 17 limits named, `RateLimitsTest` | |
 | 2026-12-14 Wrong role: download first, dead end after (from Kheengz) | Letshego | 15/12/2026 | API fad49e2 (`FieldAppAccess`, `AuthTest`), app bc5c264 (`NotForThisAppScreen`) | a separate "Sign in as someone else" button (Sign out lands on sign-in) |
-| 2026-12-14 Wrong role: download first, dead end after (from Kheengz) | MRDRS | | | |
+| 2026-12-14 Wrong role: download first, dead end after (from Kheengz) | MRDRS | 16/12/2026 | nothing to change | did not apply: no role refusal in MRDRS; what was seen was an old pre-encryption copy opened from Windows search |
 | 2026-12-14 Inline rate limits share one counter (from Kheengz) | NICE, Letshego, Elevate Pesa | 14/12/2026 (checked by Kheengz, read-only) | | did not apply: NICE and Letshego have one unnamed limit each (nothing to share with), Elevate Pesa has no rate limits at all |

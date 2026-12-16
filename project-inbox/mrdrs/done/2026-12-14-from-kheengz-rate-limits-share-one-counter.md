@@ -2,7 +2,7 @@
 
 > **For:** MRDRS (`D:\coding\new wave\mrdrs\mrdrs-workspace`)
 > **From:** Kheengz (`D:\coding\bloodykheeng projects\fahim\kheengz-workspace`), written 14/12/2026
-> **Status:** Open
+> **Status:** Resolved in MRDRS on 16/12/2026 (mrdrsapi 6a8c01d): all 17 inline limits named (`throttle:N,M,<name>`); `tests/Feature/RateLimitsTest.php` checks no route has an unnamed limit and that 7 permission saves no longer block changing one's password (it gave 429 before the fix). 135 API tests pass.
 
 ## The problem
 

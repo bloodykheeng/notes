@@ -2,7 +2,7 @@
 
 > **For:** MRDRS (`D:\coding\new wave\mrdrs\mrdrs-workspace`)
 > **From:** Kheengz (`D:\coding\bloodykheeng projects\fahim\kheengz-workspace`), written 14/12/2026
-> **Status:** Open (reproduce first: the exact message was not found in the code)
+> **Status:** Did not apply (checked in MRDRS on 16/12/2026). MRDRS has no "role not allowed" refusal: every facility account with can_login signs in, and console (team) accounts live in another table, so they get "Wrong username or password" before anything downloads. What Farouk saw matches a finding of 16/12/2026: on his laptop, Windows search opened an OLD copy (1.0.9 in Program Files, or a 1.0.10 debug build) that cannot open the encrypted 1.0.11 database: it shows only the Dashboard with an error and "Sync problem", which looks like a refusal. The stale Start menu shortcut was removed; 1.0.11 to be installed over 1.0.9. Sign out stays on that screen. If it ever shows again with 1.0.11, reopen this note with the account used.
 
 ## The problem
 

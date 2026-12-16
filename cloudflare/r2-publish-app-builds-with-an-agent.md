@@ -50,6 +50,8 @@ put builds/test/release.json           app/test/release.json           applicati
 - Upload the big files first and `release.json` last: the page never announces a version whose files are not there yet.
 - 200 on every PUT, then **check from outside**: `curl -sI <public url>/<key>` (200, the same Content-Length as the
   local file) and `curl -s <public url>/app/<env>/release.json`.
+- **"Could not resolve host ...r2.cloudflarestorage.com"** while other sites work: the PC's DNS is timing out on the
+  storage host (seen 16 Dec 2026). Add `--doh-url https://1.1.1.1/dns-query --retry 3` to the PUT; nothing else changes.
 - If curl prints anything that could contain a key, mask it before it reaches the chat (`sed -E 's/[A-Za-z0-9]{32,}/<masked>/g'`).
 
 ## 4. Before uploading a build

@@ -197,3 +197,9 @@ UI-thread freeze); add to it as Track A (the fix) and Track B (the rebuild) go o
     up, holding the database and the lock. It was found only by launching twice and counting processes just before
     the upload; the taskbar looked fine. Now decided natively in the runner before Flutter starts. How:
     [../flutter/windows-tray-and-notifications.md](../flutter/windows-tray-and-notifications.md).
+36. **After a one-way change (an encrypted database), old copies on the same PC break in a way that looks like a bug.**
+    On the developer's laptop, Windows search opened MRDRS 1.0.9 (Program Files) or a 1.0.10 debug build (a Start
+    menu shortcut left by a dev run), while the taskbar ran 1.0.11. The old copies could not open the encrypted file:
+    "file is not a database", only the Dashboard, "Sync problem", which read like "my account is refused". Before
+    chasing such a report, list every copy (`Start Menu\Programs\*.lnk` targets, `Program Files`, the startup Run key)
+    and its version; remove dev shortcuts; install the new version over the old one.

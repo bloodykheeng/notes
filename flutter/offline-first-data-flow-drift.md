@@ -36,7 +36,9 @@ a cache; a static `Map` cache inside a screen hides the problem and adds stale d
 1. **Drift, not sqflite**, for the records: watched queries across tables, background isolate, read pool,
    typed migrations, encryption (SQLite3MultipleCiphers via `package:sqlite3`, the key pragma first on every
    connection). Drift does not encrypt by itself: check the file on disk does not start with `SQLite format 3`.
-2. **Moving a big sqflite app at once:** declare the tables in `.drift` files with the exact current columns (dump
+2. **Moving a big sqflite app at once** (then **remove sqflite entirely**: Letshego read the old file for the one-time
+   move with `package:sqlite3`, which Drift already ships, copying only the tables and columns both files have, so even
+   an older schema moves): declare the tables in `.drift` files with the exact current columns (dump
    `sqlite_master` from a fresh database), so the models' `toDbMap`/`fromDbMap` stay. Keep the controllers' SQL and
    run it through Drift's `customSelect` / `customInsert` / `customUpdate` with `readsFrom` / `updates` naming the
    tables: that is what makes watched queries re-run. A thin adapter with sqflite's call shapes (query, insert,
@@ -54,6 +56,68 @@ a cache; a static `Map` cache inside a screen hides the problem and adds stale d
    complete; a skeleton only for a real wait (over 300 ms).
 7. Remove a page's own network call only after checking that sync covers it. Here that check found a real gap: the
    sync download carried each KYC's photos but the app dropped them; the page had been hiding it by fetching.
+
+## sqflite or Drift: the downsides of each (so the choice is made knowingly)
+
+| | sqflite | Drift |
+| --- | --- | --- |
+| Where queries run | One connection on the platform side; every query crosses the platform bridge and waits its turn (measured: 13-50 ms of queue for a 14-29 ms read) | A background isolate (the screen's thread stays free) with WAL and a read pool: reads do not queue behind writes |
+| Reacting to changes | Nothing built in: you write your own change events or a global "something changed" counter, and screens re-read everything | Watched queries re-run when a table they read is written; `tableUpdates` for an aggregate of several queries |
+| Encryption | Not with the plain plugin: the file is readable (the SQLCipher plugin is end of life) | SQLite3MultipleCiphers through `package:sqlite3`, the key pragma first on every connection; check the file on disk |
+| Schema and migrations | Hand-written `ALTER TABLE` steps (Letshego reached 23); easy to get a column order or a forgotten step wrong | Declared tables (Dart or `.drift` SQL), a schema version, migration helpers and testable schema snapshots |
+| Tests | Needs `sqflite_common_ffi` and workarounds (its 10 s lock watchdog left fake timers pending in widget tests) | `NativeDatabase.memory()`; real files in tests work the same as on the phone |
+| **Downsides of Drift** | | **Code generation** (`build_runner`): slow and memory-hungry on a big schema in one file (MRDRS: 6 GB, never finished): use modular generation, one file per area. **Two kinds of Dart** to read (tables + generated code). **The isolate** adds a hop per query (fine for reads of rows, not for thousands of tiny calls: batch them). **Native SQLite** is compiled by a build hook (the build machine needs internet once). Watched queries **re-run on any write to the table**: an aggregate should compare its rows before redrawing. A bigger APK (about +1 MB for the native library). |
+| **Downsides of sqflite** | Simple to start, no code generation, small; fine for a tiny cache with no reactivity and no secrets | |
+
+**Rule for new Flutter apps here:** Drift from day one when the app works offline, holds anything personal, or has more
+than a few tables. sqflite only for a throwaway cache. Moving later costs a migration of every user's data (done
+once, carefully, section "The fix that held" item 4) — cheaper never to need it.
+
+## Signing out with unsent work (what we settled)
+
+- **The person taps Sign out:** refused while anything is unsent; the dialog says how many and offers **Send now**
+  (with "Sending…"; signs out if everything went) and **See and delete** (the list, each with its reason if refused,
+  delete one made by mistake). Never "sign out anyway" (an unsent record is someone's visit). Offline: no Send now,
+  "they go when you are back online". Industry practice agrees: sync first, warn before anything unsent is lost
+  ([Hoodie](https://www.github.com/hoodiehq/hoodie-account-client/issues/137),
+  [Google Open Health Stack offline guidelines](https://developers.google.com/open-health-stack/design/offline-sync-guideline),
+  [web.dev sign-out](https://web.dev/articles/sign-out-best-practices)).
+- **Forced sign-out** (the server refuses the session: a new password set elsewhere, a password reset, an admin's
+  new password, Forgot PIN on the lock screen; sessions never expire on their own): rare. Nothing unsent: the
+  person's file and key go. Something unsent: only those rows stay in **their own encrypted file with its key**, and
+  the sign-in screen tells whoever is there: "3 records by Joel Mugisha are kept on this phone, not sent yet. They
+  are sent when Joel signs in again." Another person signs in to their own file and can neither see nor send them;
+  **no one else's sign-out removes them or their key** (wipe secure storage, then put back other people's kept work).
+- **Deactivated account:** the phone is wiped, unsent work included (that person may no longer use it).
+
+## New-device sign-in alert (built for Letshego, 16 Dec 2026)
+
+A lending app should tell people when their account signs in from a device it has not seen (as banks and Google do).
+Each install keeps a random device id (secure storage; the web keeps one in the browser) and sends it with a readable
+name at sign-in; the API keeps each person's devices; a sign-in from an unknown one queues an email (device, time in
+the business zone, "if this wasn't you, change your password: it signs out every other device"). The first device of
+a person is remembered silently (no flood of emails at roll-out). With a code emailed at every password sign-in, the
+alert matters most for Google sign-in (no code) and as an after-the-fact warning. Built: a `user_devices` table
+(one row per person and device id, first and last seen), the email from the sign-in itself (queued), and a "Devices
+signed in" list on the web profile. The phone's id lives in the app's preferences (not secure storage, so it
+survives a sign-out but not a reinstall: a reinstall is a new device, which is honest).
+
+## Server-owned lists the phone changes offline (notifications, 16 Dec 2026)
+
+Some lists are not downloaded records but the server's own pages (an inbox with server search). The phone still
+keeps what it was shown, so it works offline. The trap: the person marks a notice read, or archives it, offline;
+the phone changes its copy; the next online refresh **replaces the row with the server's copy, which is still unread
+and not archived**, so the badge comes back and the archived notice returns to the inbox. A "best effort, the next
+refresh reconciles" comment hid it: the refresh reconciled the wrong way.
+
+The fix is the outbox idea at its smallest: the row carries what is unsent (`unsent_read`, `unsent_archive`); a
+refresh keeps the phone's state for those rows; before each refresh the unsent changes are sent, and each mark is
+cleared only when the server has it. A 4xx (gone, not theirs) clears the mark, a 5xx keeps it, no network stops and
+waits; it never throws, so one bad notice cannot hold the inbox back. Test it as the person lives it: change offline,
+come online with the calls failing (state must hold), then with them working (sent first, then the server's copy).
+
+**Rule:** any optimistic local change to a row a refresh can overwrite needs an unsent mark, or the refresh undoes
+it. Search the code for "optimistic" and "best effort" and check each one.
 
 ## Tests that prove it
 

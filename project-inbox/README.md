@@ -64,6 +64,7 @@ Every note starts with a header block:
 | SDS | [2026-12-14 Inline rate limits share one counter](sds/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
 | Letshego | [2026-12-16 The business calendar on the phone, the zone in one place, half-open day ends](letshego/2026-12-16-from-mrdrs-business-calendar-on-the-phone-and-day-ends.md) | MRDRS |
 | Kheengz | [2026-12-16 The business zone written in the apps, a fixed +3 fallback, half-open day ends](kheengz/2026-12-16-from-mrdrs-business-zone-written-in-the-apps.md) | MRDRS |
+| NICE | [2026-12-16 A fixed +3 in the app and the web; the zone from the server; half-open day ends](nice/2026-12-16-from-mrdrs-fixed-plus-3-in-the-app-and-web.md) (low urgency) | MRDRS |
 
 ## Done (kept for reference)
 
@@ -114,3 +115,4 @@ recorded why not); a row is never deleted.
 | 2026-12-14 Inline rate limits share one counter (from Kheengz) | NICE, Letshego, Elevate Pesa | 14/12/2026 (checked by Kheengz, read-only) | | did not apply: NICE and Letshego have one unnamed limit each (nothing to share with), Elevate Pesa has no rate limits at all |
 | 2026-12-16 Business calendar on the phone, zone in one place, half-open day ends (from MRDRS) | Letshego | | | |
 | 2026-12-16 Business zone written in the apps, fixed +3 fallback, half-open day ends (from MRDRS) | Kheengz | | | |
+| 2026-12-16 Fixed +3 in the app and web, zone from the server, half-open day ends (from MRDRS) | NICE | | | |

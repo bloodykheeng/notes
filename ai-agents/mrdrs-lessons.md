@@ -203,3 +203,13 @@ UI-thread freeze); add to it as Track A (the fix) and Track B (the rebuild) go o
     "file is not a database", only the Dashboard, "Sync problem", which read like "my account is refused". Before
     chasing such a report, list every copy (`Start Menu\Programs\*.lnk` targets, `Program Files`, the startup Run key)
     and its version; remove dev shortcuts; install the new version over the old one.
+37. **A page heading and a shared table each drawing a search gives two searches.** Inventory and Imaging requests
+    put their own heading (search, filters, New) above the shared table, which then added its own search: two boxes
+    on one screen, and filters on a second line. The fix is one owner: the page hands its heading to the table
+    (`header:`) and the table lays out ONE toolbar line, adding no search of its own when it already has one. The
+    same screens also shook when a status chip was picked: Material's checkmark made the picked chip wider and pushed
+    the row. Chips used as filters have no checkmark, set once in the theme (16 Dec 2026).
+38. **An old table name leaks into the wording.** The app's `roles` table holds positions (the real roles are
+    `user_roles`), so the announcement form offered "Everyone with a role" and listed positions. When a name in the
+    schema is wrong, label from what the data is, check each screen that reads that table, and write the trap in the
+    project's agent notes so the next screen does not repeat it.

@@ -2,7 +2,28 @@
 
 > **For:** Letshego (`D:\coding\new wave\letshego\letshego-workspace`)
 > **From:** MRDRS (`D:\coding\new wave\mrdrs\mrdrs-workspace`), written 16/12/2026
-> **Status:** Open
+> **Status:** Resolved in Letshego on 17/12/2026 (API f3ee8e3, web e938252, app ddada7a, workspace 3543869)
+>
+> **What was found and done (17/12/2026):**
+> 1. **Valid, and wider than the note:** besides the dashboard's month, the app's week and three-day trend, Me's
+>    month (unsent work added to the server's figures) and week label, and the sales agent Home's week start and
+>    today's count were all on the phone's clock. Fixed: the API sends `business_timezone` in the sign-in answer,
+>    `auth/profile` and `auth/check-app-status`; the app keeps it in its preferences (offline starts) and
+>    `lib/utils/business_clock.dart` (the `timezone` package) works out today, week and month on it, the phone's clock
+>    only when it is unknown. Tests: `test/utils/business_clock_test.dart` (30 Nov 21:30 UTC is December in Kampala,
+>    a late Sunday in UTC is Monday's week, London's summer day starts, an unknown zone falls back to the phone),
+>    `auth_provider_test` (the zone used and kept at sign-in).
+> 2. **Valid:** the web's `BUSINESS_TIMEZONE` constant is gone; `lib/format.ts` `setBusinessTimezone` is called
+>    inside AuthContext's profile fetch (before any page renders with the profile); the browser's zone stands in
+>    until then. API `AuthTest` holds the field in all three answers.
+> 3. **Valid in shape, no rows lost here:** no `DATETIME(6)` column, and every write keeps whole seconds (the `Moment`
+>    cast and Eloquent format `Y-m-d H:i:s`), so `<= 23:59:59` equals `< next 00:00`. Rewriting about 50 report
+>    queries to half-open would change nothing and risk the reports, so instead `TimezonesTest` holds the rule on
+>    MySQL: no fractional-precision date column in `information_schema`, and a moment written at 23:59:59.6 stays in
+>    its day (MySQL would round it into the next). The API's `timezone-handling.md` "Day bounds" says to go half-open
+>    the day a column needs fractions.
+> 4. Not done: the optional notice when the phone's clock differs from the business zone (the app now asks for the
+>    right days either way).
 
 ## The problem
 

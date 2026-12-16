@@ -69,7 +69,7 @@ lib/
 | Realtime | a pure-Dart Reverb client (spike on each platform) |
 | Push | `firebase_messaging` on Android/iOS/web; Windows: tray + Reverb + `flutter_local_notifications` |
 | Desktop | `window_manager`, `tray_manager`, `launch_at_startup` |
-| Tests | `flutter_test`, `mocktail`, `integration_test` |
+| Tests | `flutter_test`, `mocktail`, `integration_test` (**one walk-through per role, deterministic, hands-off: [integration-tests-on-a-phone.md](integration-tests-on-a-phone.md)**) |
 
 **An app you inherit keeps its state library during a fix-up phase** (do not run Provider and Riverpod side by side
 because one screen was easier): new code follows the existing one, in the new folder structure; the switch is planned
@@ -189,7 +189,7 @@ minutes measured), so batch table changes into one build.
   faded; drawn, it is sharp at every size. Ask the client for the vector file for icons and installers.
 - **Scripted edits across many files: start from a clean git tree, and make the script all-or-nothing.** A brace-matching script that crashed halfway had already saved the files before the crash, one of them with a 200-line cut (its parser misread a raw string `r'\'`). Parse raw strings and comments, write nothing until every file parsed, then check `git diff --numstat` for deletions out of proportion before building.
 - **A global `SelectionArea` around the app gives every label the text cursor** (Text inside a selection area wraps itself in a text-cursor MouseRegion, button labels and links included): clickable things stop showing the hand. Make data selectable where it is shown (table cells, record values) and wrap links in `SelectionContainer.disabled`.
-- **Check your own screens before the client does:** an integration test that signs in (account from `--dart-define`, never a file), opens each screen in light and dark and saves PNGs. On desktop the root layer is in physical pixels: capture `Offset.zero & view.flutterView.physicalSize`, or the picture is cropped on a scaled display. The app syncs every few seconds, so pump for a fixed time instead of `pumpAndSettle`.
+- **Check your own screens before the client does:** an integration test that signs in (account from `--dart-define`, never a file), opens each screen in light and dark and saves PNGs. On desktop the root layer is in physical pixels: capture `Offset.zero & view.flutterView.physicalSize`, or the picture is cropped on a scaled display. The app syncs every few seconds, so never `pumpAndSettle`: wait for a condition per step ([integration-tests-on-a-phone.md](integration-tests-on-a-phone.md)).
 - **Wrapped card rows: round widths down** (`floorToDouble`) and choose columns that divide the cards (4, else 2), or the last card sits alone on a row.
 - **A desktop app draws its own window frame with `window_manager`** (title bar hidden, our minimise / maximise / close, drag areas on the sidebar header and top bars, opened centred). Switch the frame on only after `windowManager.ensureInitialized()` ran, or every widget test fails with MissingPluginException.
 - **Filters are dropdowns that show their value**, never a button opening a dialog of choices; and check what the old dialog assigned: one assigned the choice to a local that shadowed the screen's field, so the filter never applied.

@@ -35,6 +35,11 @@ Every line below is a mistake an agent made on Letshego and the user found on th
     more rows than shown, not only while the next page was read: it said "loading" when nothing loaded and kept the
     phone drawing frames (battery). Found by counting running animations on an idle Home (two, then zero after the
     fix). A spinner is shown only while the work it stands for runs.
+13. **A stand-in built on the phone is not the phone's copy of the server's.** Letshego built a client's History from
+    the phone's records for offline; online it drew that first and replaced it with the server's in a snap (other
+    wording, extra steps): it looked like another person's History. Say which a copy is (`fromServer`), fetch the
+    server's early (as the record opens), and online wait briefly (up to 3 s, a skeleton after 200 ms) rather than
+    draw the stand-in; offline it shows, said so. The same for any section kept only after a first online read.
 12. **A phone test runs with nobody at the phone.** A test cannot tap Android's permission dialog: grant the runtime
     permissions from the host (`adb shell pm grant <package> android.permission.ACCESS_FINE_LOCATION`, and the
     others), again every few seconds for the whole run, because `flutter test` reinstalls the build (Letshego:

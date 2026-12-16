@@ -224,3 +224,14 @@ Four seconds against a private address is the whole bug, visible in one command.
 | Audit timestamps drift under load | the job used `now()` instead of a time pinned by the caller |
 | `ip()` is null in a job | there is no request in a worker; capture it in the caller |
 | Nobody can log in after a deploy | queued OTP mail, and the workers are stopped or stale |
+
+## Second case: Letshego, 16 Dec 2026
+
+Sign-in on the field app "took long to bring the code". The API sent the code with `Mail::send` inside the sign-in
+request (a convention had said "OTP mail sent synchronously: someone is waiting"), and the password-reset code and
+its confirmation the same way; the audit trail's geo-IP lookup was already inside a queued job. Fixed as CFP: all
+three go through one queued job that implements `ShouldBeEncrypted` (the code never rests in plain text in `jobs`
+or `failed_jobs`), failures logged by the job. Tests that asserted "no account email was queued" to prove another
+email was not sent then failed, because the code now uses the same job: assert on the job's view, not the class.
+**Check every app built from the same base for the same synchronous send.** A queued code makes sign-in depend on
+a running worker: supervise it.

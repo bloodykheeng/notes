@@ -220,3 +220,12 @@ UI-thread freeze); add to it as Track A (the fix) and Track B (the rebuild) go o
     (Kenya: Africa/Nairobi), sent to its devices and kept offline; a device on another clock gets a notice, never a
     block. Ranges became half-open (`< next day's start`): the old "+1 ms" end missed rows kept with microseconds.
     Rule in [dates-and-timezones-with-an-ai-agent.md](dates-and-timezones-with-an-ai-agent.md) §1 and §5.
+40. **One bad synced record must never grey out a whole list.** On 17 Dec 2026 a position saved in the app without a
+    vacancy number reached every device of a facility in the field, and the Positions page went grey for all of them:
+    its table read the number with `int.parse(role.vacancyNumber!)`. The same `int.parse(x!)` / `int.parse(x ?? '0')`
+    (which still throws on `''`) sat in 36 more places that draw synced data (fees, lab and imaging prices, stock
+    quantities, DHIS2 report months). Rule now: a number kept as text is read with one safe reader (`intOf` /
+    `doubleOf`, blank or malformed is the fallback) on every screen; the form that writes it validates it as
+    required; and a value whose absence means something (a birth weight) is never defaulted into a figure. When a
+    synced record breaks a screen, the quickest relief is a normal server edit of that record (devices pull it on
+    their next sync), while the app fix ships. Letshego and NICE apps checked the same day: no such parses.

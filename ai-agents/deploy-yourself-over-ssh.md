@@ -34,6 +34,10 @@ The logins file is free text (mine are WhatsApp-style notes). Find the line you 
 ## 2. Secrets: reading them without leaking them
 
 - **Read the logins file with the Read tool or `sed -n 'Np'`** into a variable, never `cat` it into the output.
+- **Never print any part of a secrets file to find its layout**, not even "the first word of each line" or the first
+  25 characters: a password often sits alone on its line, so the "first word" is the whole password (this leaked a
+  root password and an account password into a session). Ask the owner which line holds what, or count lines with
+  `wc -l` and test a line by its use (does ssh log in?), printing nothing.
   When you need to look at a file that holds secrets, mask it first:
 
   ```bash

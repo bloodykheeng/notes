@@ -64,6 +64,20 @@ paid tools: ffmpeg, PowerShell, Python with Pillow.
 - A record cannot always be deleted afterwards (MRDRS keeps patients with visits): a failed take leaves its record;
   plan names so leftovers look natural in the demo list.
 - One long take means one mistake redoes everything, and one app change redoes everything: segments.
+- **A date field can open two pickers in a row** (a date, then a time): a take that presses only the first OK leaves
+  the field empty and the form will not save. Walk the whole field through once, unrecorded, before scripting it.
+- **Filters move buttons:** the same list with a filter on has fewer columns, so the row's open button sits elsewhere.
+  Screenshot the list in the filtered state you will record.
+- **Pull a few frames from every take** (`ffmpeg -ss <t> -frames:v 1`) at the moments that matter (a value picked, a
+  Save) before moving on: a screenshot at the end does not show that a dropdown pick in the middle missed.
+- **Steps that change data cannot be re-taken on the same record** (dispensed, paid): the next take needs a fresh
+  record. Explore those screens with Cancel, then record once.
+- **Explore without side effects:** buttons that send data out (an upload to a government system) are found in the
+  code first and never pressed; generate or preview only, and say in a caption who presses the real button.
+- **No apostrophes or commas in file names the builder puts inside an ffmpeg filter** (`patient's` broke the build):
+  keep the wording on the title card, not in the file name.
+- Check the app's online badge before a take: a brief "Offline" chip in the corner looks like a fault on video.
+- Each video its own calm track (same composer, different mood) helps people tell them apart.
 
 ## 5. Files (MRDRS)
 

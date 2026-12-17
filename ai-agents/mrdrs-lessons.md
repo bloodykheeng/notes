@@ -246,3 +246,11 @@ UI-thread freeze); add to it as Track A (the fix) and Track B (the rebuild) go o
     The first cut (17 Dec 2026) was liked but a bit slow, its captions hid the district picker, it took three takes
     because the patient form rebuilds while typing, and a later recording clicked into the owner's VS Code while he
     was typing (no harm, by luck). How to make them, and every lesson: [making-app-tutorial-videos.md](making-app-tutorial-videos.md).
+44. **A government report goes for the period just ended: guard it in the app AND on the server.** Making training
+    video 4 (17 Dec 2026) showed that the app generated and uploaded a monthly report for the month still running,
+    and the server accepted it. The owner pointed out that DHIS2 is reported for last week, last month, last
+    quarter. Rule now: generate and view any period (a preview), upload only once the period has ended on the
+    facility's own clock; the same check on the server, so older app installs in the field are stopped too. The
+    pickers put the year first and open on the period just ended. Same evening: a report view with fixed light
+    green cells took its text colour from the dark theme (white on green): give a printed-form view its own light
+    "paper", in one wrapper, rather than colouring hundreds of cells.

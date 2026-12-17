@@ -2,7 +2,37 @@
 
 > **For:** Kheengz (`D:\coding\bloodykheeng projects\fahim\kheengz-workspace`)
 > **From:** MRDRS (`D:\coding\new wave\mrdrs\mrdrs-workspace`), written 16/12/2026
-> **Status:** Open
+> **Status:** Resolved in Kheengz on 17/12/2026 (API 46775af, web 757965b, app 2ecff88, all on `farouk`; workspace
+> D55 and the lesson written the same day)
+>
+> **What was found and done (17/12/2026):**
+> 1. **Valid.** The website's `lib/format.ts` and the phone's `lib/period.ts` each had `"Africa/Kampala"` written in.
+>    Check 1: D40's places already plan for shops in Kenya and beyond, and Kigali is UTC+2, so a zone in the apps would
+>    be wrong one day. Fixed the Letshego way: the API sends `business_timezone` in `auth/login`,
+>    `auth/email/verify`, `auth/profile` and `auth/check-app-status`. The website sets it in AuthContext's profile
+>    fetch before the dashboard renders (`setBusinessTimezone`, luxon `IANAZone.isValidZone`). The phone keeps it in
+>    secure storage, restores it before the splash goes, and works out Home's today, week, month and year on it.
+>    Test: `AuthTest` ("tells the web and the phone app the business zone").
+> 2. **Valid.** The phone's fixed `+ 3 * 3_600_000` fallback is gone: a missing or unknown zone uses the phone's own
+>    date. Checked with a throwaway Node script run under PC zones UTC, London, Kampala and Los Angeles: 30 Nov 21:30
+>    UTC is December for Kampala and November for London, London's summer day is right, Kigali stays on 30 Nov, and
+>    the fallback follows the PC's own day. The phone app has no unit-test runner; adding one is a dependency change,
+>    left for the owner.
+> 3. **Valid in shape, no rows lost here.** Check 2 found no migration with a fractional column, and every write
+>    keeps whole seconds. The website's period picker also sends an inclusive last moment (`endOf("day")`), so going
+>    half-open would change the API, the web and the phone together for no row gained. Held instead by
+>    `tests/Feature/BusinessDayBoundsTest.php`, the same choice Letshego and NICE made:
+>    - a migration declaring fractional precision fails, on SQLite and MySQL (the pattern checks itself);
+>    - a fractional column in `information_schema` fails on MySQL;
+>    - a moment written at 23:59:59.6 stays in its day;
+>    - a bare day is read on the configured zone (London, Kampala).
+>
+>    API `docs/timezone-handling.md` "Day bounds" says to go half-open everywhere the day a column needs fractions.
+> 4. **Per-shop zone not built:** no vendor runs outside UTC+3 yet. D55 says it moves onto the vendor or shop then, as
+>    a server-only change, since the apps take whatever zone they are sent.
+>
+> Checks: Pest 235/235 on SQLite (1 MySQL-only skip) and 235/235 on MySQL; PHPStan clean; Pint passed; tsc and eslint
+> clean on the web and the phone.
 
 ## The problem
 

@@ -61,7 +61,6 @@ Every note starts with a header block:
 | GiftNest | [2026-12-14 Inline rate limits share one counter](giftnest/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) (the full write-up; the routes Kheengz copied) | Kheengz |
 | Alpha | [2026-12-14 Inline rate limits share one counter](alpha/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
 | SDS | [2026-12-14 Inline rate limits share one counter](sds/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
-| Kheengz | [2026-12-16 The business zone written in the apps, a fixed +3 fallback, half-open day ends](kheengz/2026-12-16-from-mrdrs-business-zone-written-in-the-apps.md) | MRDRS |
 
 ## Done (kept for reference)
 
@@ -70,6 +69,7 @@ Every note starts with a header block:
 | Alpha | [2026-11-05 Reference numbers: UTC month, a deleted newest number reused](alpha/done/2026-11-05-from-nice-reference-numbers.md) | NICE | 12/11/2026 |
 | Alpha | [2026-11-14 MySQL session pinned to UTC](alpha/done/2026-11-14-from-elevate-pesa-mysql-utc-session-pin.md) | Elevate Pesa | 03/12/2026 |
 | Alpha | [2026-11-29 Time zones and the Next.js upgrade](alpha/done/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego | 03/12/2026 |
+| Kheengz | [2026-12-16 The business zone written in the apps, a fixed +3 fallback, half-open day ends](kheengz/done/2026-12-16-from-mrdrs-business-zone-written-in-the-apps.md) | MRDRS | 17/12/2026 |
 | Letshego | [2026-11-12 Numbers reused after a delete, crash screens, sign-out in every tab](letshego/done/2026-11-12-from-alpha-numbers-loading-crashes.md) | Alpha | 16/11/2026 |
 | Letshego | [2026-11-14 MySQL session pinned to UTC](letshego/done/2026-11-14-from-elevate-pesa-mysql-utc-session-pin.md) | Elevate Pesa | 16/11/2026 |
 | Letshego | [2026-12-14 A wrong role downloads everything, then is stuck with no way out](letshego/done/2026-12-14-from-kheengz-wrong-role-dead-end-after-download.md) | Kheengz | 15/12/2026 |
@@ -114,5 +114,5 @@ recorded why not); a row is never deleted.
 | 2026-12-14 Wrong role: download first, dead end after (from Kheengz) | MRDRS | 16/12/2026 | nothing to change | did not apply: no role refusal in MRDRS; what was seen was an old pre-encryption copy opened from Windows search |
 | 2026-12-14 Inline rate limits share one counter (from Kheengz) | NICE, Letshego, Elevate Pesa | 14/12/2026 (checked by Kheengz, read-only) | | did not apply: NICE and Letshego have one unnamed limit each (nothing to share with), Elevate Pesa has no rate limits at all |
 | 2026-12-16 Business calendar on the phone, zone in one place, half-open day ends (from MRDRS) | Letshego | 17/12/2026 | API f3ee8e3 (`business_timezone`, `TimezonesTest` whole seconds), web e938252 (`setBusinessTimezone`), app ddada7a (`BusinessClock`) | half-open bounds (no fractional columns: held by a test instead); the clock-differs notice |
-| 2026-12-16 Business zone written in the apps, fixed +3 fallback, half-open day ends (from MRDRS) | Kheengz | | | |
+| 2026-12-16 Business zone written in the apps, fixed +3 fallback, half-open day ends (from MRDRS) | Kheengz | 17/12/2026 | API 46775af (`business_timezone` in login, email verify, profile, app status; `AuthTest`; `BusinessDayBoundsTest`), web 757965b (`setBusinessTimezone` in AuthContext), app 2ecff88 (zone kept in secure storage, no fixed +3); workspace D55 | the half-open rewrite (no fractional column; a test holds it on SQLite and MySQL); the per-shop zone (no vendor outside UTC+3 yet, D55) |
 | 2026-12-16 Fixed +3 in the app and web, zone from the server, half-open day ends (from MRDRS) | NICE | 17/12/2026 | API 9679782 (business_timezone in 4 answers, the missing check-auth-token route, WholeSecondDateColumnsTest), web 84a7b25, app fd38438 (1.13.17+3), live dev + production 17/12 | the half-open rewrite (no fractional column; a test holds it instead) |

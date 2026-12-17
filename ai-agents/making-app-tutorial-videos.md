@@ -78,6 +78,15 @@ paid tools: ffmpeg, PowerShell, Python with Pillow.
   keep the wording on the title card, not in the file name.
 - Check the app's online badge before a take: a brief "Offline" chip in the corner looks like a fault on video.
 - Each video its own calm track (same composer, different mood) helps people tell them apart.
+- **Captions ran ~2 s ahead of the actions** (the owner noticed after the links were sent): the recorder starts the
+  screen capture, waits for it to settle, gives the app the keyboard, and only then starts the caption clock, so the
+  video leads the marks by 2.2 to 2.8 s. The builder now measures each segment's lead (video length minus the
+  clock's "end" mark) and cuts it from the start; the kit's raw clips keep it, so their `.srt` times move by the same
+  amount. Check sync on the first build at a click you can see (a dropdown opening), not only that captions exist.
+- **After any change to how segments are cut, compare the picture's length with the music's** (`ffprobe` each
+  stream): when one trimmed part came out a fraction shorter than planned, the crossfade chain stopped there and the
+  video froze after 3 minutes while the music played on. Pad each part with its last frame and cut it to its exact
+  planned length (`tpad=stop_mode=clone`, then `trim=duration=`).
 
 ## 5. Files (MRDRS)
 

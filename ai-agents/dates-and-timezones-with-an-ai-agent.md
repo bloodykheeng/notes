@@ -73,6 +73,30 @@ touching any date, filter, report or chart.
    One column type, one way to write, one way to read. Prove it with a test that reads the RAW stored value.
    Calendar-date columns that already exist (an ERP's posting date) stay as they are.
 
+   **Calendar dates (a date of birth) under this rule: wrap and unwrap with ONE zone** (settled 17/12/2026, after
+   the owner asked "isn't a birthday just like a name?"). A birthday is a day, not a moment: it must read the same
+   day for everyone, everywhere, forever.
+   - The chain: **day picked → the first moment of that day in the business's (facility's) zone → UTC → stored →
+     UTC → the same zone → keep only the day → shown as that day.** "1 Jan 1996" for a Kampala facility is stored
+     `1995-12-31 21:00:00` and always comes back as 1 Jan 1996.
+   - **Never the viewer's or the device's zone, at either end.** Wrapping on the device's clock or unwrapping on the
+     viewer's clock moves birthdays by a day (a viewer in the USA, UTC-5, would see 31 Dec 16:00, so 31 Dec).
+   - **Every reader unwraps.** The API sends a calendar date to a browser as plain `Y-m-d` text (unwrapped on the
+     server in the record's zone); the browser shows the text and never converts it. An app unwraps with the zone it
+     keeps for the facility. A screen that prints the stored value (`1995-12-31 21:00:00`) is a bug (MRDRS console,
+     17 Dec 2026).
+   - **The one trap: changing a site's zone.** If a facility moves to a zone with a DIFFERENT clock, every day already
+     wrapped in the old zone unwraps a day off in the new one. Re-wrap its calendar dates in the same change (a
+     one-off script: unwrap with the old zone, wrap with the new). Same clock (Kampala to Nairobi): nothing to do.
+   - Prove it with tests that run whatever zone the test machine is in: round trips in UTC+3, UTC+0 with summer
+     time, and a device on the wrong zone.
+
+   **Accepted alternative: a plain `date` column for calendar dates.** Stored `1996-01-01`, sent `1996-01-01`, never
+   converted: no wrapping, no unwrapping, and no zone-change trap. It is the textbook type for a birthday and is fine
+   where a project chooses it (keep moments as `dateTime` UTC either way). **The house rule above still wins by
+   default** (one column type, one way to write and read, across every project); choose the plain date only on
+   purpose, write it in the project's decisions, and never mix the two for the same kind of field.
+
 ## 2. Check the column kind before you change anything
 
 | Kind | Example | Compare with | Group by day with |

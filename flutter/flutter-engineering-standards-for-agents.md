@@ -146,6 +146,13 @@ minutes measured), so batch table changes into one build.
   resent for weeks, 09/12/2026).
 - **Forms:** numbered sections, shape checks on the device, rules on the server, confirm before writing, keep what was
   typed on failure, dates with Today and Clear, 12-hour times.
+- **One bad synced record must never break a screen.** A list draws records that came from other devices and the
+  server, so read every field as if it could be missing or malformed: never `int.parse(x!)` or `int.parse(x ?? '0')`
+  (the second still throws on `''`). Use one safe reader (`intOf` / `doubleOf`: blank or malformed becomes the
+  fallback) and show "Not set" where the value matters. A throw inside a table's row builder greys out the WHOLE list in
+  a release build, on every device that synced the record (MRDRS, 17/12/2026: a position saved without a number).
+  The form that writes the value validates it as required; a value whose absence means something (a birth weight) is
+  never defaulted into a figure. Before a release, grep for `\.parse\([^)]*!\)` and `\.parse\([^)]*\?\?` in screens.
 
 ## 6. Screens that look professional
 
@@ -302,6 +309,7 @@ steppers, a date parsed in `onSaved`) and their fixes: [flutter-phones-dialogs-n
 | 52 copy-pasted sync services, 72 screens each loading permissions | one engine from a registry; one permission service |
 | 4,000 to 19,000-line screen files mixing UI, queries and report maths | features, repositories, small widgets, logic in tested classes |
 | Everything a `String` (weight, BP, dates) | typed columns and models |
+| `int.parse(record.field!)` in a list's row builder (one record saved blank greyed the page for every device) | one safe reader (`intOf`), "Not set" on screen, the field required in its form |
 | Credentials handled unsafely on the client | bcrypt hashes; third-party credentials held by the server; per-device tokens; flavour config |
 | `analyze_output*.txt`, `db.sqlite`, DLLs committed | `.gitignore`; run the tools, don't commit their output |
 | Phone layouts stretched on a PC | desktop-first layouts |

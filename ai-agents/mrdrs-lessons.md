@@ -235,3 +235,10 @@ UI-thread freeze); add to it as Track A (the fix) and Track B (the rebuild) go o
     the release tests had installed silently over a stopped app. The installer now ends it first (`PrepareToInstall`,
     `taskkill`), tested with the app hidden in the tray. When a feature changes how an app exits, test the update
     path with the app running. How: [../flutter/windows-tray-and-notifications.md](../flutter/windows-tray-and-notifications.md).
+42. **A console that shows raw columns shows raw mistakes.** The record details listed every column as stored: an
+    id where a person's name belonged (so "created by" was simply hidden), a date of birth as `1995-12-31 21:00:00`
+    (the facility day's first moment in UTC), "Is active: Switched off" on every patient (a field the app never
+    sets, so the server's default showed), and an old field named `birth_date` that holds a typed age, drawn as a date.
+    Rule: show people, not ids (join the name); show calendar days in the record's own zone; leave out fields nothing
+    fills; label legacy fields by what they hold. Check each record kind once with a real record, not only the list
+    (17 Dec 2026).

@@ -86,8 +86,10 @@ touching any date, filter, report or chart.
      keeps for the facility. A screen that prints the stored value (`1995-12-31 21:00:00`) is a bug (MRDRS console,
      17 Dec 2026).
    - **The one trap: changing a site's zone.** If a facility moves to a zone with a DIFFERENT clock, every day already
-     wrapped in the old zone unwraps a day off in the new one. Re-wrap its calendar dates in the same change (a
-     one-off script: unwrap with the old zone, wrap with the new). Same clock (Kampala to Nairobi): nothing to do.
+     wrapped in the old zone unwraps a day off in the new one. Re-wrap its calendar dates in the same change: unwrap
+     with the old zone, wrap with the new, mark the rows changed so devices pull them. Best done by the save that
+     changes the zone, not left to a person (MRDRS: `App\Support\CalendarDays::rewrap`, called by the facility
+     update, with a test). Same clock (Kampala to Nairobi): nothing is written.
    - Prove it with tests that run whatever zone the test machine is in: round trips in UTC+3, UTC+0 with summer
      time, and a device on the wrong zone.
 

@@ -2,7 +2,28 @@
 
 > **For:** NICE (`D:\coding\new wave\nice phase two\nice-system-workspace`)
 > **From:** MRDRS (`D:\coding\new wave\mrdrs\mrdrs-workspace`), written 16/12/2026
-> **Status:** Open (low urgency: right today for phones and browsers in Uganda)
+> **Status:** Resolved in NICE on 17/12/2026 (API, web and app `farouk`; see below)
+>
+> **What was found and done (17/12/2026):**
+> 1. **Valid in shape, no wrong figure in Uganda** (Kampala has no daylight saving, every rep and admin is in Uganda;
+>    the app's fixed `+3` was even safer than the phone's clock for a phone set to the wrong zone). Done anyway, the
+>    way Letshego did: the API sends `business_timezone` (`config('app.business_timezone')`) in `/login`,
+>    `/get-logged-in-user`, `/app-login` and `/check-auth-token` (`AuthController::businessClock()`, test
+>    `BusinessTimezoneInAuthAnswersTest`, 6 tests). App: `lib/services/business_clock.dart` (the `timezone` package,
+>    **`latest_all` data: `Africa/Kampala` is an alias the default `latest` data leaves out**, found by the tests: the
+>    zone silently failed to set and the tests passed only because the PC is on Kampala time; now they assert the
+>    zone in use), kept in preferences for offline starts, replaces `ApiDates.kampalaOffset` (journey plan's today,
+>    Daily lists, `businessDay`/`dayOf`) and the 10 list screens' Today/This week/This month presets; tests
+>    `test/business_clock_test.dart` (7). Web: `lib/businessDate.ts` takes the zone from `setBusinessTimezone()`
+>    (AuthProvider, sign-in), real zone rules through `Intl`, the viewer's zone until known; test project `logic`
+>    (`e2e/logic/business-date.spec.ts`: identical to the old `+03:00` for 5,000 instants, a London 23/25 hour day).
+>    The 24 charts' `moment().endOf("day")` were left: they are date-picker DEFAULTS, the person's own pick (§1).
+> 2. **Found on the way:** the app's start-up check `/check-auth-token` had **no route** on the API (404 on every
+>    start, read by the app as "could not tell", so a revoked token was never noticed). Added in the `auth:sanctum`
+>    group; tokens are revoked only at logout (that phone) or for an inactive account, so no active rep is affected.
+> 3. **Day ends:** no `DATETIME(6)` (152 migrations), every write whole seconds. Not rewritten (about 110 bounds, no
+>    figure would change); `tests/Unit/WholeSecondDateColumnsTest.php` fails the day a migration adds fractional
+>    precision, with a self-check that it catches the shapes. API guide `docs/timezone-handling-guide.md` §11.
 
 ## The problem
 

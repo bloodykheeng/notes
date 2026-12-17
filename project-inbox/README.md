@@ -57,13 +57,11 @@ Every note starts with a header block:
 | GiftNest | [2026-11-15 Found while copying the foundation (numbers "highest + 1" and more)](giftnest/2026-11-15-from-kheengz-found-while-copying-the-foundation.md) | Kheengz |
 | GiftNest | [2026-11-16 Letshego shares the joingiftnest.com server; the MySQL session](giftnest/2026-11-16-from-letshego-shared-server-and-mysql-session.md) | Letshego |
 | GiftNest | [2026-11-29 Time zones and the Next.js upgrade](giftnest/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
-| NICE | [2026-11-29 Time zones and the Next.js upgrade](nice/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
 | Elevate Pesa | [2026-11-29 Time zones and the Next.js upgrade](elevate-pesa/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego |
 | GiftNest | [2026-12-14 Inline rate limits share one counter](giftnest/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) (the full write-up; the routes Kheengz copied) | Kheengz |
 | Alpha | [2026-12-14 Inline rate limits share one counter](alpha/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
 | SDS | [2026-12-14 Inline rate limits share one counter](sds/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
 | Kheengz | [2026-12-16 The business zone written in the apps, a fixed +3 fallback, half-open day ends](kheengz/2026-12-16-from-mrdrs-business-zone-written-in-the-apps.md) | MRDRS |
-| NICE | [2026-12-16 A fixed +3 in the app and the web; the zone from the server; half-open day ends](nice/2026-12-16-from-mrdrs-fixed-plus-3-in-the-app-and-web.md) (low urgency) | MRDRS |
 
 ## Done (kept for reference)
 
@@ -79,6 +77,8 @@ Every note starts with a header block:
 | MRDRS | [2026-11-29 Time zones and the Next.js upgrade](mrdrs/done/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego | 16/12/2026 |
 | MRDRS | [2026-12-14 Inline rate limits share one counter](mrdrs/done/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz | 16/12/2026 |
 | MRDRS | [2026-12-14 An account the app does not serve (did not apply)](mrdrs/done/2026-12-14-from-kheengz-wrong-role-dead-end-after-download.md) | Kheengz | 16/12/2026 |
+| NICE | [2026-11-29 Time zones and the Next.js upgrade](nice/done/2026-11-29-from-letshego-time-zones-and-nextjs-upgrade.md) | Letshego | 17/12/2026 |
+| NICE | [2026-12-16 A fixed +3 in the app and the web; the zone from the server; half-open day ends](nice/done/2026-12-16-from-mrdrs-fixed-plus-3-in-the-app-and-web.md) | MRDRS | 17/12/2026 |
 
 ## Who has done it
 
@@ -99,7 +99,7 @@ recorded why not); a row is never deleted.
 | 2026-11-15 Found while copying the foundation (from Kheengz) | GiftNest | | | |
 | 2026-11-16 Shared server and MySQL session (from Letshego) | GiftNest | | | |
 | 2026-11-29 Time zones and the Next.js upgrade | MRDRS | 16/12/2026 | app 58bc3ac (BusinessTime), mrdrsdash 6d5f0dd (format.ts), mrdrsapi 941e2cf (DateBounds) | Next.js already on 16.4.6 |
-| 2026-11-29 Time zones and the Next.js upgrade | NICE | | | |
+| 2026-11-29 Time zones and the Next.js upgrade | NICE | 17/12/2026 | with the MRDRS note: API 9679782, web 84a7b25, app fd38438 | the Next.js upgrade (already 16.4.6); NICE pickers snap to the BUSINESS day by its own decision |
 | 2026-11-29 Time zones and the Next.js upgrade | Alpha | 03/12/2026 | API 0c74639, web 892fa1e (Next 16.4.6), 671b823 | business-day data (NAV, breaches, statements, fund reports) kept on business days; firebase 13 and xlsx wait for the owner |
 | 2026-11-29 Time zones and the Next.js upgrade | SDS | | | |
 | 2026-11-29 Time zones and the Next.js upgrade | GiftNest | | | |
@@ -115,4 +115,4 @@ recorded why not); a row is never deleted.
 | 2026-12-14 Inline rate limits share one counter (from Kheengz) | NICE, Letshego, Elevate Pesa | 14/12/2026 (checked by Kheengz, read-only) | | did not apply: NICE and Letshego have one unnamed limit each (nothing to share with), Elevate Pesa has no rate limits at all |
 | 2026-12-16 Business calendar on the phone, zone in one place, half-open day ends (from MRDRS) | Letshego | 17/12/2026 | API f3ee8e3 (`business_timezone`, `TimezonesTest` whole seconds), web e938252 (`setBusinessTimezone`), app ddada7a (`BusinessClock`) | half-open bounds (no fractional columns: held by a test instead); the clock-differs notice |
 | 2026-12-16 Business zone written in the apps, fixed +3 fallback, half-open day ends (from MRDRS) | Kheengz | | | |
-| 2026-12-16 Fixed +3 in the app and web, zone from the server, half-open day ends (from MRDRS) | NICE | | | |
+| 2026-12-16 Fixed +3 in the app and web, zone from the server, half-open day ends (from MRDRS) | NICE | 17/12/2026 | API 9679782 (business_timezone in 4 answers, the missing check-auth-token route, WholeSecondDateColumnsTest), web 84a7b25, app fd38438 (1.13.17+3), live dev + production 17/12 | the half-open rewrite (no fractional column; a test holds it instead) |

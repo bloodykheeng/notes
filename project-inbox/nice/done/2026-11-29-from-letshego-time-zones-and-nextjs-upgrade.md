@@ -1,6 +1,11 @@
 > **For:** NICE (`D:\coding\new wave\nice phase two\nice-system-workspace`)
 > **From:** Letshego (`D:\coding\new wave\letshego\letshego-workspace`), written 29/11/2026
-> **Status:** Open: not applied yet.
+> **Status:** Resolved in NICE on 17/12/2026, together with MRDRS's 16/12 note
+> ([2026-12-16-from-mrdrs-fixed-plus-3-in-the-app-and-web.md](2026-12-16-from-mrdrs-fixed-plus-3-in-the-app-and-web.md):
+> the business zone from the server in the API, web and app, whole-second day ends held by a test).
+> Next.js: already on 16.4.6 (nothing to do). DB session: pinned. Pickers: NICE's pickers snap to the BUSINESS day
+> (a documented NICE decision, API guide §11); their defaults stay on the viewer's clock. `VisitsByHourReportView`'s
+> "Africa/Kampala" is only a fallback label for the zone the API reports.
 > Inbox rules: [../README.md](../README.md). When done, mark it Resolved here, tick your row in the README's
 > "Who has done it" and move this file into `done/` next to it. Never delete it: it stays for reference.
 

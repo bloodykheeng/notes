@@ -64,8 +64,9 @@ touching any date, filter, report or chart.
    saving change is 23 or 25 hours.
 6. **One helper turns request dates into query bounds** (`App\Support\DateBounds`). No controller hand-rolls
    date math.
-7. **No `date` columns in anything new: every date is `dateTime`, in UTC** (Letshego's rule, adopted by NICE
-   05/11/2026 at the user's request). A day ("from 9 November") is stored as **the first moment of that business
+7. **Moments are `dateTime`, in UTC. Calendar dates: a plain `date` in NEW projects (17/12/2026, see the end of this
+   rule); the projects below keep their wrapped `dateTime` rule.** The original rule (Letshego's, adopted by NICE
+   05/11/2026 at the user's request) reads: no `date` columns, every date is `dateTime` in UTC. A day ("from 9 November") is stored as **the first moment of that business
    day in UTC** (`2026-11-08 21:00:00` for Kampala, never UTC midnight), written through a `Moment` cast (a bare
    `Y-m-d` becomes that first moment; an instant is kept exactly), read back as the business day
    (`DateBounds::businessDayOf()` or a model helper such as `effectiveFromDay()`), never `->toDateString()`,
@@ -93,11 +94,21 @@ touching any date, filter, report or chart.
    - Prove it with tests that run whatever zone the test machine is in: round trips in UTC+3, UTC+0 with summer
      time, and a device on the wrong zone.
 
-   **Accepted alternative: a plain `date` column for calendar dates.** Stored `1996-01-01`, sent `1996-01-01`, never
-   converted: no wrapping, no unwrapping, and no zone-change trap. It is the textbook type for a birthday and is fine
-   where a project chooses it (keep moments as `dateTime` UTC either way). **The house rule above still wins by
-   default** (one column type, one way to write and read, across every project); choose the plain date only on
-   purpose, write it in the project's decisions, and never mix the two for the same kind of field.
+   **NEW projects (from 17/12/2026): a calendar date is a plain `date` column.** The owner's decision after the
+   wrapping above proved to carry a trap most agents would not know about. Moments stay `dateTime` in UTC; a value
+   that is a day by nature (a date of birth, a report month, a day off, a plan date, a period's first and last day)
+   is a `date`:
+   - stored `1996-01-01`, sent and received as `1996-01-01` (bare `Y-m-d`, no time, no `Z`), shown as that day;
+   - never converted through any zone, so nothing to wrap or unwrap, no zone-change trap, and the same day for every
+     person, device and server;
+   - "today" for comparing with it (is the plan for today? who has a birthday?) is worked out in the business's zone
+     and compared as a `Y-m-d`;
+   - in the app: keep it as a day (`DateTime(y, m, d)` locally, or a `Y-m-d` string), send `Y-m-d`, never
+     `toUtc()` it; in the web: never `new Date('1996-01-01')` (that is UTC midnight, the day before in the
+     Americas): keep it a string or use Luxon `DateTime.fromISO(day, {zone})` only to format it.
+   **EXISTING projects already on the wrapped `dateTime` rule** (MRDRS, NICE, Letshego) keep it until they choose to
+   move (a planned, backed-up migration, never a side job): follow the wrapping chain and the zone-change handling
+   above exactly. Never mix the two for the same kind of field in one project.
 
 ## 2. Check the column kind before you change anything
 

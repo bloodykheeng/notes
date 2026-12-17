@@ -242,3 +242,7 @@ UI-thread freeze); add to it as Track A (the fix) and Track B (the rebuild) go o
     Rule: show people, not ids (join the name); show calendar days in the record's own zone; leave out fields nothing
     fills; label legacy fields by what they hold. Check each record kind once with a real record, not only the list
     (17 Dec 2026).
+43. **Training videos made by an agent: segments, a caption strip, a clean demo place, and hands off a busy laptop.**
+    The first cut (17 Dec 2026) was liked but a bit slow, its captions hid the district picker, it took three takes
+    because the patient form rebuilds while typing, and a later recording clicked into the owner's VS Code while he
+    was typing (no harm, by luck). How to make them, and every lesson: [making-app-tutorial-videos.md](making-app-tutorial-videos.md).

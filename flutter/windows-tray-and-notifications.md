@@ -93,7 +93,13 @@ proven line for field PCs), `window_manager` (already used for the custom title 
   running, Start with Windows registered as `uhfmris.exe --hidden` under `HKCU...CurrentVersionRun`.
 - **Rebuilding while it sits in the tray fails** (`MSB3073 ... INSTALL.vcxproj`, exit code 1): the X no longer stops
   the app, so the old exe in `build\windows\x64\runner\Release` is locked. Quit it from the tray menu (or
-  `Stop-Process -Name <exe>`) before `flutter build windows`. The same goes for installers: close it before updating.
+  `Stop-Process -Name <exe>`) before `flutter build windows`.
+- **The installer must end the app itself.** Inno Setup's `CloseApplications=yes` asks running apps to close (Windows
+  Restart Manager), and a tray app treats that like the X: it hides and keeps running, so the update stops at "Setup
+  was unable to automatically close all applications" until the person quits from the tray (MRDRS, 17 Dec 2026, on
+  every Windows update). Fix in the `.iss`: a `PrepareToInstall` that runs `taskkill /F /T /IM <exe>` and waits a
+  moment, before any file is copied. Test it the real way: start the app, close its window (tray), run the installer,
+  check the exe's timestamp changed. Safe when every save is a database transaction; say so in the comment.
 
 ## Situations to walk on real devices
 
@@ -117,3 +123,4 @@ proven line for field PCs), `window_manager` (already used for the custom title 
 - [ ] Windows: tray menu with the options, close and minimise behaviour, start with Windows hidden, a first-time
       notice, a fallback when there is no tray.
 - [ ] One copy at a time: a second launch brings the running one forward.
+- [ ] The installer ends the running app (`PrepareToInstall` + `taskkill`); tested with the app hidden in the tray.

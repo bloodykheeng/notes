@@ -229,3 +229,9 @@ UI-thread freeze); add to it as Track A (the fix) and Track B (the rebuild) go o
     required; and a value whose absence means something (a birth weight) is never defaulted into a figure. When a
     synced record breaks a screen, the quickest relief is a normal server edit of that record (devices pull it on
     their next sync), while the app fix ships. Letshego and NICE apps checked the same day: no such parses.
+41. **A tray app needs an installer that closes it.** After the close-to-tray feature (1.0.11), every Windows update
+    stopped at "Setup was unable to automatically close all applications": the installer's polite close request was
+    treated like the X and the app hid in the tray. Nobody saw it until Farouk updated with MRDRS open (17 Dec 2026);
+    the release tests had installed silently over a stopped app. The installer now ends it first (`PrepareToInstall`,
+    `taskkill`), tested with the app hidden in the tray. When a feature changes how an app exits, test the update
+    path with the app running. How: [../flutter/windows-tray-and-notifications.md](../flutter/windows-tray-and-notifications.md).

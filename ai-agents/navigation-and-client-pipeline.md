@@ -7,6 +7,9 @@ build any list, record page, details dialog or "where is this person at" screen.
 
 Pair it with [look-at-your-own-screens.md](look-at-your-own-screens.md) (prove it on the real screens) and the design
 skills in [agent-skills.md](agent-skills.md).
+Building a demo for a new client or industry? Read
+[client-demo-prototype-lessons.md](client-demo-prototype-lessons.md) first (Dec 2026: the flow, roles, places and
+look I had to teach in three rounds).
 
 ## 1. The rules I keep repeating
 

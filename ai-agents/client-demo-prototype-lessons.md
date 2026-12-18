@@ -3,7 +3,7 @@
 Read this before you build a clickable demo for a client in a business you have not modelled before. On 18 Dec 2026
 an agent built an edition of the FieldSense AI prototype for an investment fund manager (Alpha Asset Managers). The
 first pass was a generic CRM with approvals, small type, one cramped form and a sign-in copied from another client. I
-called it "ugly, makes no sense". It took four rounds of my screenshots to get a demo worth presenting. Every lesson
+called it "ugly, makes no sense". It took five rounds of my screenshots to get a demo worth presenting. Every lesson
 below is one of those rounds: learn them here, not from me.
 
 Pair it with [navigation-and-client-pipeline.md](navigation-and-client-pipeline.md) (lists, record pages, the
@@ -20,6 +20,7 @@ pipeline), [how-the-user-finds-bugs.md](how-the-user-finds-bugs.md) (how I test)
 | 2 | The right flow, but small type, a busy map, buttons that went nowhere, five roles, an "Advisors" page with "Add advisor", "Clients" twice in the sidebar, County missing, light and dark looking the same | "Words not clear, things are small", "the map is not professional", "Add place isn't working", "only two roles, be serious", "advisor is a role", "why do you skip county", "how do they add another account" | Sections 3 to 6: two roles, a report instead of the page, all six place levels, every button opens a screen, larger type, a calm map, light first |
 | 3 | Two sign-in pages (one per edition), demo role cards on the app sign-in | "How do I go back to choose NGO", "having two is confusing", "roles on the login make no sense" | Section 5: one sign-in per platform with the industry chips; a demo-only role choice on its own screen, only where an industry has two roles |
 | 4 | Distribution's and NGO's menus opened Lending's planning and admin pages (Lending's menu, loan roles); nothing said which industry you were in; Sign in always led into Lending | "How do I know I'm in Distribution or Lending", "I came in as Distribution and saw Lending's roles", "serious inconsistencies, maybe in other sectors too" | Section 5b: every industry stands on its own, a badge everywhere, the sign-in follows the chip, and an automatic check |
+| 5 | Saves that opened the previous screen anew, a calculator with Save and "Share with the client", the pipeline newest first | "You get lost in screens", "what is Save in a calculator", "why still so inconsistent", "prospects first, then leads, then investors" | Section 4: Back returns where you came from (and a build check), a tool has no Save, lists follow the flow |
 
 ## 2. Model the business before drawing anything
 
@@ -65,6 +66,13 @@ pipeline), [how-the-user-finds-bugs.md](how-the-user-finds-bugs.md) (how I test)
   `s.links = []` before drawing it.)
 - **Run a link checker before every push**: every target exists, and every screen can be reached from another one.
   The snippet is in section 8.
+- **Back returns where you came from.** Every back arrow follows the history; Save, Cancel and close go *back*, never
+  forward to a fresh copy of the screen you came from (that made Back land on the form again: "you get lost in
+  screens"). A wizard's Done goes *up* to the record it started from and drops the steps. Check it in the build: no
+  two app screens may open each other anew (the check found 15 such pairs the first time it ran).
+- **A tool has no Save.** A calculator updates as you type; what leaves it is a PDF through the phone's share sheet,
+  not "Share with the client" pointing at a client page.
+- **Lists follow the flow**: prospects, then leads, then investors, not newest first.
 - **No item repeats its group's name in the menu.** The group "CLIENTS" with the item "Clients" read as a mistake. Use
   MONITOR (Overview, Field map, Reports), SALES (Client pipeline, Accounts), ADMIN (Users, Roles & permissions,
   Locations, Audit trail).

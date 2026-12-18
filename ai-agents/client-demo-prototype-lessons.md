@@ -3,7 +3,7 @@
 Read this before you build a clickable demo for a client in a business you have not modelled before. On 18 Dec 2026
 an agent built an edition of the FieldSense AI prototype for an investment fund manager (Alpha Asset Managers). The
 first pass was a generic CRM with approvals, small type, one cramped form and a sign-in copied from another client. I
-called it "ugly, makes no sense". It took three rounds of my screenshots to get a demo worth presenting. Every lesson
+called it "ugly, makes no sense". It took four rounds of my screenshots to get a demo worth presenting. Every lesson
 below is one of those rounds: learn them here, not from me.
 
 Pair it with [navigation-and-client-pipeline.md](navigation-and-client-pipeline.md) (lists, record pages, the
@@ -19,6 +19,7 @@ pipeline), [how-the-user-finds-bugs.md](how-the-user-finds-bugs.md) (how I test)
 | 1 | Generic sales CRM: approvals, "Record application" form with squeezed words, no way to add a client, a sign-in that looked like the previous client's | "No add client", "words are squeezed", "your flow is ugly, makes no sense", "the login is so Letshego" | Model the client's real work first (section 2): Prospect, Lead, Investor; no approvals, their own system decides |
 | 2 | The right flow, but small type, a busy map, buttons that went nowhere, five roles, an "Advisors" page with "Add advisor", "Clients" twice in the sidebar, County missing, light and dark looking the same | "Words not clear, things are small", "the map is not professional", "Add place isn't working", "only two roles, be serious", "advisor is a role", "why do you skip county", "how do they add another account" | Sections 3 to 6: two roles, a report instead of the page, all six place levels, every button opens a screen, larger type, a calm map, light first |
 | 3 | Two sign-in pages (one per edition), demo role cards on the app sign-in | "How do I go back to choose NGO", "having two is confusing", "roles on the login make no sense" | Section 5: one sign-in per platform with the industry chips; a demo-only role choice on its own screen, only where an industry has two roles |
+| 4 | Distribution's and NGO's menus opened Lending's planning and admin pages (Lending's menu, loan roles); nothing said which industry you were in; Sign in always led into Lending | "How do I know I'm in Distribution or Lending", "I came in as Distribution and saw Lending's roles", "serious inconsistencies, maybe in other sectors too" | Section 5b: every industry stands on its own, a badge everywhere, the sign-in follows the chip, and an automatic check |
 
 ## 2. Model the business before drawing anything
 
@@ -77,6 +78,20 @@ pipeline), [how-the-user-finds-bugs.md](how-the-user-finds-bugs.md) (how I test)
 - **Demo-only choices never sit on the sign-in.** In real use the account decides the role. Lending has two app roles,
   so tapping Lending opens a "Sign in as" screen. Industries with one role go straight in.
 
+## 5b. Several industries in one demo: each stands on its own
+
+- **No industry borrows another's pages.** "Shared" admin pages drawn for one industry carry that industry's menu
+  and roles, so one click moves the viewer into it. Draw each industry's own Users, Roles, Locations, Plans,
+  Field map and Reports, from its own data.
+- **Always show where the viewer is**: an industry badge in the dashboard sidebar and on the app's Me. Changing it is
+  signing out, to that industry's sign-in, where the chips are.
+- **The sign-in follows the chip**: "Sign in to Distribution" goes into Distribution. On the app every industry passes
+  the same code step; only an industry with two app roles asks which one, after the code.
+- **Same pattern everywhere**: if one industry has a badge, a sign-out target or an Add user dialog, all have it. I
+  test by entering each industry and clicking the same things.
+- **Check it automatically.** The build counts links whose target belongs to another industry (only the sign-in
+  chips may cross) and prints "no link leaves its industry". A crossing is a bug, not a detail.
+
 ## 6. Look and feel
 
 - **Size type for how the demo is viewed.** It is shown scaled down inside a browser, not full screen. On a 1920 web
@@ -120,3 +135,12 @@ for f in ("prototype.html", "alpha.html"):
 ```
 
 `!back:` and `!tab:` links count as ways in. The screen the viewer opens on (a splash) is reached by the viewer itself; any other unreachable screen is a bug, sign-ins included.
+
+The industry check (add to the build; `sector` per screen, the sign-in keys allowed to cross):
+
+```python
+bad = sorted({(d["key"], t) for d in data for l in d["links"]
+              for t in [re.sub(r"^!(back|tab):", "", l[-1])] if t in sec and sec[t] != d["sector"]
+              and not (d["key"] in SIGN_INS and t in SIGN_INS)})
+print("Industry check:", "no link leaves its industry." if not bad else f"{len(bad)} crossings: {bad}")
+```

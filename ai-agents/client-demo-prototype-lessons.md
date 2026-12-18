@@ -51,6 +51,9 @@ pipeline), [how-the-user-finds-bugs.md](how-the-user-finds-bugs.md) (how I test)
   only), say so on the form.
 - **The dashboard runs the whole process too.** An Admin adds a client, edits one, makes a lead (with the application
   number), records the account number and opens another account, all from the web. It is not only a monitor.
+- **What belongs to a record lives on that record.** Accounts belong to the client: a section of the client's page with
+  "Open another account", never a menu item of their own. A separate Accounts page made the demo look like an account
+  management system, which the client's own system already is.
 - **A client's location is visible**: a map on the record page (web) and a small map on the phone, plus the
   coordinates linking to Google Maps.
 

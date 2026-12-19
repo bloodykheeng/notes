@@ -1788,6 +1788,10 @@ the toggle on or off (§17), and DEVICE/STRONG can't pass on an unlocked S10 wit
   headphone button/gesture can be assigned to toggle game mode in the app's control settings (if the BoomPop Pro offers
   it). A Quick Settings tile would mean speaking JieLi RCSP over the headset's SPP channel
   (`fe010000-1234-5678-abcd-00805f9b34fb`) from our own app, while the oraimo app may hold the same link.
+  **Not needed:** the BoomPop Pro Quick Start Guide (from the oraimo app) says the right cup's lower slot button does
+  x1 = ANC, x2 = ambient/transparency, **x3 = game mode** (user-confirmed 2026-12-19). Right touch panel: double tap = play/pause or answer/end,
+  hold 1 s = reject, swipes = track/volume, **palm cover = mic mute**. That palm gesture is the most likely cause of the
+  "they can't hear me" calls above (mic muted while the user swapped the cups); wearing L/R swapped also hurts call quality.
 
 ## Battery: "drained overnight", empty usage chart, standby (2026-12-05)
 

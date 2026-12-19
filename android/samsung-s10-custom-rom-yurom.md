@@ -1764,7 +1764,7 @@ the toggle on or off (§17), and DEVICE/STRONG can't pass on an unlocked S10 wit
 - **New contacts never show in WhatsApp** (even after Refresh): WhatsApp's Contacts permission was denied
   (`dumpsys package com.whatsapp` -> `READ_CONTACTS: granted=false`, `appops get com.whatsapp READ_CONTACTS` -> `ignore`),
   so it only shows its old cached list. Fix: `pm grant com.whatsapp android.permission.READ_CONTACTS` (+ WRITE_CONTACTS),
-  `appops set com.whatsapp READ_CONTACTS allow`, then WhatsApp > Contacts > Refresh. The contacts themselves are fine
+  `appops set com.whatsapp READ_CONTACTS allow`, then WhatsApp > Contacts > Refresh (user-confirmed working 2026-12-19). The contacts themselves are fine
   (Google + Samsung accounts in `content://com.android.contacts/raw_contacts`).
 - **"I hear them, they can't hear me" on calls and WhatsApp with oraimo BoomPop Pro:** `dumpsys telecom` showed every
   call that evening (failing and working) routed to `TYPE_BLUETOOTH_SCO` = the headphones' mic, `MUTE_OFF`. `dumpsys

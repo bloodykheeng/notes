@@ -1759,6 +1759,36 @@ sound-trigger lib (vendor unchanged since r8), the Storage Agent stub, and the d
 The dev's notes claim BASIC only, with no bank/payment support. On this phone BASIC comes from the genuine Samsung TEE with
 the toggle on or off (§17), and DEVICE/STRONG can't pass on an unlocked S10 without forged attestation.
 
+### 23. r10 checks 2026-12-19: WhatsApp contacts, call uplink on BT headphones, lag, auto-rotate, oraimo game mode
+
+- **New contacts never show in WhatsApp** (even after Refresh): WhatsApp's Contacts permission was denied
+  (`dumpsys package com.whatsapp` -> `READ_CONTACTS: granted=false`, `appops get com.whatsapp READ_CONTACTS` -> `ignore`),
+  so it only shows its old cached list. Fix: `pm grant com.whatsapp android.permission.READ_CONTACTS` (+ WRITE_CONTACTS),
+  `appops set com.whatsapp READ_CONTACTS allow`, then WhatsApp > Contacts > Refresh. The contacts themselves are fine
+  (Google + Samsung accounts in `content://com.android.contacts/raw_contacts`).
+- **"I hear them, they can't hear me" on calls and WhatsApp with oraimo BoomPop Pro:** `dumpsys telecom` showed every
+  call that evening (failing and working) routed to `TYPE_BLUETOOTH_SCO` = the headphones' mic, `MUTE_OFF`. `dumpsys
+  bluetooth_manager` showed SCO opening normally each time (mSBC 16 kHz, `BTA_AG_SCO_OPEN_EVT`). So the phone side was
+  the same in the bad and good calls. Uplink on SCO comes from the headset mic, so the likely cause is the headphones
+  (mic state / game mode / a hiccup in the headset's HFP link), not the network and not the ROM. Quick test when it
+  happens: tap the in-call audio button and switch to Phone; if they hear you then, it's the headset mic.
+  Where to look: `dumpsys telecom` (per-call `AudioRoute[...]` history), `dumpsys bluetooth_manager` (HeadsetStateMachine
+  `rec[...]`, `BTA_AG_SCO_*`, `setAudioParameters() ... g_bt_sco_codec_type`).
+- **Lag:** CPU mostly idle (load ~13-16 is TrustZone D-state threads, §21), light thermal throttling while charging
+  (status 1-2, AP 45-47 °C). The real cost: ~2.7 GB in swap after 33 h uptime with heavy apps resident (two Photos apps,
+  Maps, Gmail, Health, YT Music). Restart now and then, close the duplicate Photos app, consider RAM Plus off.
+- **Auto-rotate:** the v1 logger (§21) showed ~22 changes Dec 15-18, all `PUT_ret(/system/accelerometer_rotation),
+  callingPackage:android` with **no** `SRotationLockTile: handleClick` before them, so not the QS tile; `callingPackage:android`
+  only means the write happened in system_server (tile, Settings, Game Booster and WindowManager all look like that). Its
+  `-e` filter also matched no `events` lines, so the caller wasn't recorded. v2 (2026-12-19) adds foreground app
+  (`ActivityTaskManager: START/Displayed`), `SGM:GameManager`, Game Booster, rotation-lock and `user_rotation` lines,
+  1 MB x 4 files.
+- **oraimo game mode without opening the app:** oraimo Sound (`com.transsion.oraimosound` 1.3.5) is built on JieLi's RCSP
+  SDK (`com.jieli.bluetooth`); its code has `BUTTON_SETTINGS_CONTROL_GAME_MODE` / `KEY_FUNCTION_GAME_MODE`, i.e. a
+  headphone button/gesture can be assigned to toggle game mode in the app's control settings (if the BoomPop Pro offers
+  it). A Quick Settings tile would mean speaking JieLi RCSP over the headset's SPP channel
+  (`fe010000-1234-5678-abcd-00805f9b34fb`) from our own app, while the oraimo app may hold the same link.
+
 ## Battery: "drained overnight", empty usage chart, standby (2026-12-05)
 
 **"Charged overnight, 9% at noon" = it never charged.** `dumpsys batterystats --history` (reset at the last unplug)

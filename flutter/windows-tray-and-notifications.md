@@ -124,3 +124,15 @@ proven line for field PCs), `window_manager` (already used for the custom title 
       notice, a fallback when there is no tray.
 - [ ] One copy at a time: a second launch brings the running one forward.
 - [ ] The installer ends the running app (`PrepareToInstall` + `taskkill`); tested with the app hidden in the tray.
+
+## Two traps found after a Windows Update restart (Dec 2026)
+
+- **Close-to-tray blocks a Windows restart.** On a restart or shut-down Windows (and Windows Update's Restart
+  Manager) asks every window to close. An app that turns close into "hide to the tray" (`setPreventClose(true)`) never
+  closes, so Windows lists it under "This app is preventing restart". Handle `WM_QUERYENDSESSION` / `WM_ENDSESSION` in
+  `windows/runner` (or the close handler) and really quit when the session is ending; close-to-tray is only for the X.
+- **Running a build straight from `build\windows\...\Release` registers THAT exe in Windows' startup list** (the
+  start-with-Windows plugin writes `Platform.resolvedExecutable`). Rebuild the folder for another environment and the
+  next login starts the wrong app (a production build that was never signed in: it looked like a lost session). After
+  a test run from the build folder, point `HKCU\...\Run` back to the installed exe, in the plugin's exact format
+  (`<path> --hidden`, no quotes), or the app's own switch reads it as off.

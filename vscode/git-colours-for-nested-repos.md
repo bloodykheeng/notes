@@ -23,11 +23,15 @@ each repo:
 }
 ```
 
-Then **Reload Window** (Ctrl+Shift+P, "Developer: Reload Window"). If the workspace folder is itself a repo, add
+Then **Reload Window** (Ctrl+Shift+P, "Developer: Reload Window"): VS Code reads the list only when the window opens, so
+a window that was open before the file was written still shows no colours, and dims the apps as ignored (SMS Portal,
+Dec 2026). If the workspace folder is itself a repo, add
 `"<project>-workspace"` to the list too.
 
 **For the agent:** when you set up a project's workspace with the app repos inside it, check which folder I have open
 (the IDE shows it). If it is the root above the workspace, create this file there at setup, without waiting for me to
-ask. If I open the workspace folder itself, its `<project>.code-workspace` (one folder per repo) already does the job.
+ask, **and tell me to reload the window**: it is my click. Proof of what VS Code found: `Opened repository` lines in the
+newest `%APPDATA%\Code\logs\*\window*\exthost\vscode.git\Git.log`. Files already committed have no colour, which is
+right. If I open the workspace folder itself, its `<project>.code-workspace` (one folder per repo) already does the job.
 
 Examples: `D:\coding\bloodykheeng projects\elevate_pesa\.vscode\settings.json`, `D:\coding\new wave\mrdrs\.vscode\settings.json`.

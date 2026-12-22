@@ -61,6 +61,7 @@ Every note starts with a header block:
 | GiftNest | [2026-12-14 Inline rate limits share one counter](giftnest/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) (the full write-up; the routes Kheengz copied) | Kheengz |
 | Alpha | [2026-12-14 Inline rate limits share one counter](alpha/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
 | SDS | [2026-12-14 Inline rate limits share one counter](sds/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
+| NICE | [2026-12-22 Stop paying for SMS nobody reads](nice/2026-12-22-from-smsportal-stop-paying-for-sms-nobody-reads.md) | SMS Portal |
 | NICE | [2026-12-22 The SMS gateway answers 200 to errors](nice/2026-12-22-from-smsportal-sms-gateway-answers-200-to-errors.md) | SMS Portal |
 | GiftNest | [2026-12-22 The SMS gateway answers 200 to errors](giftnest/2026-12-22-from-smsportal-sms-gateway-answers-200-to-errors.md) | SMS Portal |
 | Letshego | [2026-12-22 The SMS gateway answers 200 to errors](letshego/2026-12-22-from-smsportal-sms-gateway-answers-200-to-errors.md) | SMS Portal |
@@ -120,6 +121,7 @@ recorded why not); a row is never deleted.
 | 2026-12-16 Business calendar on the phone, zone in one place, half-open day ends (from MRDRS) | Letshego | 17/12/2026 | API f3ee8e3 (`business_timezone`, `TimezonesTest` whole seconds), web e938252 (`setBusinessTimezone`), app ddada7a (`BusinessClock`) | half-open bounds (no fractional columns: held by a test instead); the clock-differs notice |
 | 2026-12-16 Business zone written in the apps, fixed +3 fallback, half-open day ends (from MRDRS) | Kheengz | 17/12/2026 | API 46775af (`business_timezone` in login, email verify, profile, app status; `AuthTest`; `BusinessDayBoundsTest`), web 757965b (`setBusinessTimezone` in AuthContext), app 2ecff88 (zone kept in secure storage, no fixed +3); workspace D55 | the half-open rewrite (no fractional column; a test holds it on SQLite and MySQL); the per-shop zone (no vendor outside UTC+3 yet, D55) |
 | 2026-12-16 Fixed +3 in the app and web, zone from the server, half-open day ends (from MRDRS) | NICE | 17/12/2026 | API 9679782 (business_timezone in 4 answers, the missing check-auth-token route, WholeSecondDateColumnsTest), web 84a7b25, app fd38438 (1.13.17+3), live dev + production 17/12 | the half-open rewrite (no fractional column; a test holds it instead) |
+| 2026-12-22 Stop paying for SMS nobody reads (from SMS Portal) | NICE | | | |
 | 2026-12-22 The SMS gateway answers 200 to errors (from SMS Portal) | NICE | | | |
 | 2026-12-22 The SMS gateway answers 200 to errors (from SMS Portal) | GiftNest | | | |
 | 2026-12-22 The SMS gateway answers 200 to errors (from SMS Portal) | Letshego | | | |

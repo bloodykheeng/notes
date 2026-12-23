@@ -27,3 +27,15 @@ contribution's reference in the item name and find it by that, matched whole (`\
 
 Add `received` to `PAID`: it means the money came. Checked on 23/12/2026 with a prompt that was cancelled on the phone: it was
 never in the list, neither while it waited nor after.
+
+## Two more ways a paid gift can be missed
+
+OlyCash rings the phone again after a cancel, once or twice (seen on Airtel, 23/12/2026).
+
+1. **Failed, then approved.** If OlyCash reports `fail` for the first prompt and `success` for the second, the success is ignored:
+   `PaymentService` lets one land only on a pending payment or on one we gave up on ourselves. SMS Portal believes it once the
+   sale is in the list.
+2. **No callback at all.** `payments:expire-stale` asks the list once and never again. SMS Portal asks about failed payments
+   every hour for three days (`payments:recheck`). This one needs the fix above first.
+
+A callback that is only late, by an hour or a day, is handled in both already.

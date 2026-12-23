@@ -1793,6 +1793,33 @@ the toggle on or off (§17), and DEVICE/STRONG can't pass on an unlocked S10 wit
   hold 1 s = reject, swipes = track/volume, **palm cover = mic mute**. That palm gesture is the most likely cause of the
   "they can't hear me" calls above (mic muted while the user swapped the cups); wearing L/R swapped also hurts call quality.
 
+### 24. Heat check 2026-12-23: a log flood + our own logger
+
+Phone felt hot even after gaming (AP 43-47 °C, thermal status 1-2 while charging). Cumulative CPU since boot (4.8 days,
+`ps -A -o TIME,PID,NAME --sort=-time`): system_server 15.7 h, **logcat 13.0 h (our rotation logger v1/v2)**,
+surfaceflinger 12.3 h, SystemUI 6.3 h, audioserver 3.9 h, sensors HAL 3.5 h, GSA hotword process 2.8 h,
+artisan-control 2.8 h, logd 2.7 h.
+- **Log flood:** `logcat -d -b main` held 692,725 lines covering only 558 s (~1,240 lines/s), 429k of them
+  `MDX.CastSdkClient` stack traces + 56k `GmsDynamiteLoaderImpl: ... Cast API wil not be functional!` from one pid =
+  **ReVanced YouTube Music** (`app.revanced.android.apps.youtube.music` 9.35.54). ReVanced GmsCore (0.3.13.2, latest stable;
+  0.3.13.3 prerelease has no Cast change) doesn't provide the `cast.framework.dynamite` module, so YT Music's Cast client
+  retries and logs in a loop, even while cached in the background; ActivityManager killed it with
+  `excessive cpu 95170 during 300041` (32 % of a core). Find such floods with
+  `logcat -d -b main | awk '{print $6}' | sort | uniq -c | sort -rn | head` and map the pid via `am_kill`/`am_proc_start`.
+- **Lesson: never run a long-lived `logcat -e <regex>` watcher.** The regex runs in the logcat client on every line, so a
+  flood makes the watcher itself a heater. Rotation watcher v3 (`/data/adb/service.d/rotwatch.sh`) instead runs
+  `busybox inotifyd <handler> /data/system/users/0:wy` (event-driven, 0 CPU idle). On a write to
+  `settings_system.xml` it compares `settings get system accelerometer_rotation` with the last value and logs changes
+  with the foreground activity to `/data/local/tmp/rotwatch/rot3.log`. Tested: an on/off toggle produced two lines.
+  (SettingsProvider writes the file atomically via rename, so watch the folder for `w`/`y`, not the file.)
+- Other steady costs, by design: software "Hey Google" keeps an `AudioIn` wakelock and the GSA hotword process running
+  (s10-hey-google-software-hotword); `textcall_uplink`'s own `logcat -s SCallUI` used 29 min CPU in 4.8 days (fine).
+- Snapchat's stuck "posting" notification with an endless progress bar: an app-side story upload that never finished
+  (`com.snap.mushroom.startup.BackgroundService` startRequested), not the ROM.
+- **XDA "banking works" posts (#944, 2026-12-20):** screenshots show Google Wallet + Play Integrity
+  MEETS_BASIC/DEVICE/STRONG. On an unlocked S10 the TEE signs "unlocked" and patch 2023-03 (§17), so DEVICE/STRONG only
+  comes from Tricky Store + a leaked keybox (forged hardware attestation); those keys get revoked. Not used here (§17).
+
 ## Battery: "drained overnight", empty usage chart, standby (2026-12-05)
 
 **"Charged overnight, 9% at noon" = it never charged.** `dumpsys batterystats --history` (reset at the last unplug)

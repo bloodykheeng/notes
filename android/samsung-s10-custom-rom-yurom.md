@@ -2001,6 +2001,22 @@ still looped). The ExtremeXT TWRP plus the patched installer is what worked.
 
 ## Lessons
 
+### How to decide: real fixes, not workarounds (2026-12-23)
+
+The YT Music heat loop (§24) went through three wrong answers before the right one: "swipe it away", "use the stock app",
+then a multi-step ReVanced mount install. The real fix was an official update that already existed. Rules from that:
+
+1. **Root cause first.** Read the whole error, not its first line. The `DexPathList` inside the ClassNotFoundException named
+   Google Play services' APK, and that one path explained everything.
+2. **Verify claims in code, not in release notes.** "v0.3.13.3 has no Cast fix" came from notes that list no fixes at all.
+   `https://api.github.com/repos/<owner>/<repo>/compare/<old>...<new>` showed PR #308, which names the exact bug.
+3. **The smallest real fix wins:** an official update beats our own module, and our own module beats a pile of workarounds.
+   Only offer a workaround as a stopgap, and say it's one.
+4. **Ask people who report it working** (forum users, maintainers) what they did before judging it. They may know something
+   new. Keep only the hard limits we set ourselves (no keybox acquisition, §17).
+5. **Report upstream with evidence, then report back the fix** (issue + follow-up comment), so others benefit.
+6. **Say plainly when an earlier answer was wrong**, and fix the notes.
+
 ### Don't give up early: what it looked like on this phone
 
 Three times something looked "impossible" or "the dev's problem" and wasn't. What worked each time:

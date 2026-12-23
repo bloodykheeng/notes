@@ -63,6 +63,7 @@ Every note starts with a header block:
 | SDS | [2026-12-14 Inline rate limits share one counter](sds/2026-12-14-from-kheengz-rate-limits-share-one-counter.md) | Kheengz |
 | NICE | [2026-12-22 Stop paying for SMS nobody reads](nice/2026-12-22-from-smsportal-stop-paying-for-sms-nobody-reads.md) | SMS Portal |
 | NICE | [2026-12-22 The SMS gateway answers 200 to errors](nice/2026-12-22-from-smsportal-sms-gateway-answers-200-to-errors.md) | SMS Portal |
+| GiftNest | [2026-12-23 A lost OlyCash callback is never recovered](giftnest/2026-12-23-from-smsportal-olycash-sales-list-never-finds-a-payment.md) | SMS Portal |
 | GiftNest | [2026-12-22 The SMS gateway answers 200 to errors](giftnest/2026-12-22-from-smsportal-sms-gateway-answers-200-to-errors.md) | SMS Portal |
 | Letshego | [2026-12-22 The SMS gateway answers 200 to errors](letshego/2026-12-22-from-smsportal-sms-gateway-answers-200-to-errors.md) | SMS Portal |
 | Alpha | [2026-12-22 The SMS gateway answers 200 to errors](alpha/2026-12-22-from-smsportal-sms-gateway-answers-200-to-errors.md) | SMS Portal |

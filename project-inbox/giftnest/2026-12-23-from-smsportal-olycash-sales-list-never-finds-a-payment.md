@@ -25,5 +25,5 @@ The only thing of ours in a row is `details`, the `item_name` we send, and the l
 contribution's reference in the item name and find it by that, matched whole (`\b`), with the exact amount. SMS Portal's
 `app/Payments/Gateways/OlyCashGateway.php` and `tests/Feature/Money/PaymentsTest.php` have it.
 
-Do not read `received` as paid before seeing that a prompt nobody approved is **not** listed as `received`: SMS Portal
-keeps that behind `OLYCASH_TRUST_RECEIVED`, off until it is checked.
+Add `received` to `PAID`: it means the money came. Checked on 23/12/2026 with a prompt that was cancelled on the phone: it was
+never in the list, neither while it waited nor after.

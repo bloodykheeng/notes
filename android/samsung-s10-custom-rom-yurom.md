@@ -1801,16 +1801,24 @@ surfaceflinger 12.3 h, SystemUI 6.3 h, audioserver 3.9 h, sensors HAL 3.5 h, GSA
 artisan-control 2.8 h, logd 2.7 h.
 - **Log flood:** `logcat -d -b main` held 692,725 lines covering only 558 s (~1,240 lines/s), 429k of them
   `MDX.CastSdkClient` stack traces + 56k `GmsDynamiteLoaderImpl: ... Cast API wil not be functional!` from one pid =
-  **ReVanced YouTube Music** (`app.revanced.android.apps.youtube.music` 9.35.54). ReVanced GmsCore (0.3.13.2, latest stable;
-  0.3.13.3 prerelease has no Cast change) doesn't provide the `cast.framework.dynamite` module, so YT Music's Cast client
-  retries and logs in a loop, even while cached in the background; ActivityManager killed it with
-  `excessive cpu 95170 during 300041` (32 % of a core). Root of it: GmsCore logs `No such module known:
-  com.google.android.gms.cast.framework.dynamite` -> "temp fix" version -> YT Music gets `ClassNotFoundException:
-  com.google.android.gms.cast.framework.internal.CastDynamiteModuleImpl` -> `Error fetching CastContext.` and retries ~20/s.
-  Reported as [ReVanced/GmsCore#430](https://github.com/ReVanced/GmsCore/issues/430) (2026-12-23). The upstream fix candidate
-  is [microg/GmsCore#3554](https://github.com/microg/GmsCore/pull/3554) (adds the module descriptor, open). On a rooted
-  phone with real Play services, a cleaner route is a ReVanced **mount install** (patch without "GmsCore support",
-  mounted over the stock Play Store YT Music), which uses Google's own Cast module. Find such floods with
+  **ReVanced YouTube Music** (`app.revanced.android.apps.youtube.music` 9.35.54) on ReVanced GmsCore 0.3.13.2. YT Music's
+  Cast client retried and logged in a loop, even while cached in the background; ActivityManager killed it with
+  `excessive cpu 95170 during 300041` (32 % of a core). Chain: `No such module known:
+  com.google.android.gms.cast.framework.dynamite` -> "temp fix" version -> `ClassNotFoundException:
+  com.google.android.gms.cast.framework.internal.CastDynamiteModuleImpl` -> `Error fetching CastContext.` -> retry ~20/s.
+  **The real cause is in the full exception:** the class was searched `on path: DexPathList[[zip file
+  ".../com.google.android.gms-.../base.apk"]]`, i.e. in **Google Play services**, not GmsCore. The class does exist in
+  GmsCore (`classes3.dex`), but with real Play services installed side by side, 0.3.13.2's DynamiteContextFactory targeted the
+  hardcoded `com.google.android.gms` package. **Fixed by [ReVanced/GmsCore#308](https://github.com/ReVanced/GmsCore/pull/308)
+  ("Target own package for side by side installations", names the YT Music / DynamiteContextFactory issue), shipped in
+  v0.3.13.3.250932** (pre-release because the patch's GmsCore check doesn't handle the `-user` suffix; the note says
+  ignore any downgrade prompt). Installed 2026-12-23 in place (`...-250932006-user-signed.apk`, same cert SHA-256
+  `d732e405...`, `adb install -r`, sign-ins kept). Result: module loads once ("Created and cached a new ClassLoader"),
+  `MDX.CastSdkClient` 0 lines, YT Music 0.9 s CPU per minute in the background, whole-device log rate ~1,240 -> ~24 lines/s.
+  The one-time "temp fix" line remains (descriptor missing; [microg/GmsCore#3554](https://github.com/microg/GmsCore/pull/3554)).
+  Reported + resolved in [ReVanced/GmsCore#430](https://github.com/ReVanced/GmsCore/issues/430). Lesson: read the
+  `DexPathList` in a ClassNotFoundException; it tells you which APK was searched. (My first read, "0.3.13.3 has no Cast
+  change", was wrong: the release notes don't list the fixes, so compare tags with `/compare/A...B`.) Find such floods with
   `logcat -d -b main | awk '{print $6}' | sort | uniq -c | sort -rn | head` and map the pid via `am_kill`/`am_proc_start`.
 - **Lesson: never run a long-lived `logcat -e <regex>` watcher.** The regex runs in the logcat client on every line, so a
   flood makes the watcher itself a heater. Rotation watcher v3 (`/data/adb/service.d/rotwatch.sh`) instead runs

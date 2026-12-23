@@ -1804,7 +1804,13 @@ artisan-control 2.8 h, logd 2.7 h.
   **ReVanced YouTube Music** (`app.revanced.android.apps.youtube.music` 9.35.54). ReVanced GmsCore (0.3.13.2, latest stable;
   0.3.13.3 prerelease has no Cast change) doesn't provide the `cast.framework.dynamite` module, so YT Music's Cast client
   retries and logs in a loop, even while cached in the background; ActivityManager killed it with
-  `excessive cpu 95170 during 300041` (32 % of a core). Find such floods with
+  `excessive cpu 95170 during 300041` (32 % of a core). Root of it: GmsCore logs `No such module known:
+  com.google.android.gms.cast.framework.dynamite` -> "temp fix" version -> YT Music gets `ClassNotFoundException:
+  com.google.android.gms.cast.framework.internal.CastDynamiteModuleImpl` -> `Error fetching CastContext.` and retries ~20/s.
+  Reported as [ReVanced/GmsCore#430](https://github.com/ReVanced/GmsCore/issues/430) (2026-12-23). The upstream fix candidate
+  is [microg/GmsCore#3554](https://github.com/microg/GmsCore/pull/3554) (adds the module descriptor, open). On a rooted
+  phone with real Play services, a cleaner route is a ReVanced **mount install** (patch without "GmsCore support",
+  mounted over the stock Play Store YT Music), which uses Google's own Cast module. Find such floods with
   `logcat -d -b main | awk '{print $6}' | sort | uniq -c | sort -rn | head` and map the pid via `am_kill`/`am_proc_start`.
 - **Lesson: never run a long-lived `logcat -e <regex>` watcher.** The regex runs in the logcat client on every line, so a
   flood makes the watcher itself a heater. Rotation watcher v3 (`/data/adb/service.d/rotwatch.sh`) instead runs

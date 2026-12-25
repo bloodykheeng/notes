@@ -67,6 +67,8 @@ Every note starts with a header block:
 | GiftNest | [2026-12-22 The SMS gateway answers 200 to errors](giftnest/2026-12-22-from-smsportal-sms-gateway-answers-200-to-errors.md) | SMS Portal |
 | Letshego | [2026-12-22 The SMS gateway answers 200 to errors](letshego/2026-12-22-from-smsportal-sms-gateway-answers-200-to-errors.md) | SMS Portal |
 | Alpha | [2026-12-22 The SMS gateway answers 200 to errors](alpha/2026-12-22-from-smsportal-sms-gateway-answers-200-to-errors.md) | SMS Portal |
+| Letshego | [2026-12-25 With Reverb down, a stored save answers 500](letshego/2026-12-25-from-smsportal-reverb-down-breaks-a-save.md) | SMS Portal |
+| GiftNest | [2026-12-25 With Reverb down, a stored save answers 500](giftnest/2026-12-25-from-smsportal-reverb-down-breaks-a-save.md) | SMS Portal |
 
 ## Done (kept for reference)
 
@@ -127,3 +129,6 @@ recorded why not); a row is never deleted.
 | 2026-12-22 The SMS gateway answers 200 to errors (from SMS Portal) | GiftNest | | | |
 | 2026-12-22 The SMS gateway answers 200 to errors (from SMS Portal) | Letshego | | | |
 | 2026-12-22 The SMS gateway answers 200 to errors (from SMS Portal) | Alpha | | | |
+| 2026-12-25 With Reverb down, a stored save answers 500 (from SMS Portal) | Letshego | | | |
+| 2026-12-25 With Reverb down, a stored save answers 500 (from SMS Portal) | GiftNest | | | |
+| 2026-12-25 With Reverb down, a stored save answers 500 (from SMS Portal) | SDS, MRDRS | 25/12/2026 (checked by SMS Portal, read-only) | | did not apply: SDS wraps an event that does not wait for the commit, MRDRS sends after the answer |

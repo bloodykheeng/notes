@@ -19,7 +19,7 @@ look I had to teach in three rounds).
 | 2 | **"View" opens the person**, never one of their sub-records. | "Opening the view from patient flow you go to visits." |
 | 3 | **The work happens inside the person's page**: the current step and the buttons for what comes next (triage, lab, bill...). | "Why can't I do activities from here within the patient?" |
 | 4 | **Related records are chips** on the record page ("Visits · 3", "Orders · 12"); the page they open shows **the person's bar on top**, not a bare list. | NICE's "Customer visits" chip, then a bar with the customer. |
-| 5 | **The sidebar keeps the section you came from** while you go deeper (patient > visit > lab result keeps "Patients" lit). | "Clicking a visit in the patient's Visits tab, the sidebar doesn't remember I am on Patients." |
+| 5 | **The sidebar keeps the section you came from** while you go deeper (patient > visit > lab result keeps "Patients" lit). | "Clicking a visit in the patient's Visits tab, the sidebar doesn't remember I am on Patients." And **its row is scrolled into view**: "it doesn't bring this in view" ([how](../nextjs/dashboard-sidebar-groups.md)). |
 | 6 | **Names in tables are plain text; the eye (View) opens the row.** One way to open, a pointer cursor only on what is clickable. | "The cursor shows the wrong one on clickables." |
 | 7 | **Every list has View details**, even when the row has no page of its own (users, audit entries): a details dialog. | "Why doesn't user have view details?" |
 | 8 | **Back returns where you were**: the list's page, filters and tab (each list remembers its state). | Letshego: "page 3, open someone, back, I'm on page 1." |

@@ -45,6 +45,9 @@ one "MAIN MENU" heading said nothing.
     the lit row for screen readers and the handle the e2e spec checks.
 11. **Read this note before adding a page to the menu.** Menus grow one flat row per feature unless each new page
     is placed in a group or folder when it is added (Kheengz reached 16 rows in six steps).
+12. **The lit row is always in sight.** The menu keeps its own scroll, and pages are opened from cards, notices, links
+    and the address bar, not only from the menu. Lighting a row nobody can see tells nobody where they are (SMS Portal,
+    25 Dec 2026). See "Bring the lit row into view" below.
 
 ## The shape of the data
 
@@ -68,6 +71,66 @@ SDS and GiftNest keep the menu as data with `permission` / `capability` keys and
 (`lib/sdsMenuItems.ts`, `components/dashboard/layout/AppSidebar/`); NICE builds it in a function
 (`layout/MenuItems.tsx`) and renders it in `layout/AppSidebar.tsx`. Same rules either way.
 
+## Bring the lit row into view
+
+What I said: *"When I click from my dashboard to this section, the sidebar doesn't bring it in view."* I pressed a card on
+the Overview, landed on `/dashboard/organisations/<id>`, and Organisations lit up below the edge of the menu.
+
+```ts
+import { useEffect, useRef } from "react";
+
+/**
+ * Brings the lit row of the menu into view, when it is out of it, by scrolling the menu alone.
+ *
+ * A page is often opened from somewhere else (a card on the Overview, a notice, a link, the address bar), and the menu
+ * keeps its own scroll: the lit row can then sit above or below what is seen. On the row itself, not once for the menu:
+ * a row in a closed folder is only drawn after the folder has opened, and the effect runs when it is.
+ *
+ * Not `scrollIntoView`: it scrolls everything around the row too, the page with it.
+ */
+export function useKeepInView<T extends HTMLElement>(lit: boolean, ...again: unknown[]) {
+  const row = useRef<T>(null);
+  useEffect(() => {
+    const menu = lit ? row.current?.closest("nav") : null;
+    if (!menu || !row.current) return;
+    const box = menu.getBoundingClientRect();
+    const at = row.current.getBoundingClientRect();
+    // In view already: it stays where the person left it.
+    if (at.top >= box.top && at.bottom <= box.bottom) return;
+    menu.scrollTo({
+      // To the middle, so that its neighbours are seen too.
+      top: menu.scrollTop + at.top - box.top - (menu.clientHeight - at.height) / 2,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `again` is what else moves the row: the page, the rail, a menu that grew
+  }, [lit, ...again]);
+  return row;
+}
+```
+
+```tsx
+// in the menu's row component
+const link = useKeepInView<HTMLAnchorElement>(active && !hasChildren, pathname, isExpanded, size);
+const folder = useKeepInView<HTMLButtonElement>(active && hasChildren && isCollapsed, pathname, size); // the icon rail
+<Link ref={link} aria-current={active ? "page" : undefined} ...>
+```
+
+What goes wrong otherwise:
+
+- **One effect on the whole menu, on `pathname`,** runs before the folder has opened, so a page inside a folder has no row
+  to scroll to yet. Put it on the row: it runs when the row is drawn.
+- **A menu that grows after the profile loads.** Rows that need no permission (User manual) are drawn first and are in sight;
+  then the rest arrives above and pushes them out. Our own test caught it on a reload. So `size`, the number of entries, is
+  a dependency too. Not a ResizeObserver: it would also pull the menu back when somebody opens a folder to look around.
+- **`element.scrollIntoView()`** also scrolls every scrolling box around it. Scroll the menu's own box.
+- **Always centring** makes the menu jump under the pointer when somebody clicks in it. In sight already means do nothing.
+- **Active by prefix** (`/organisations/<id>` lights Organisations), or there is no row to bring into view.
+- **The rail** shows no page rows: bring the folder's icon into view there.
+
+Flutter has the same trap with another cause (a lazy `ListView` never builds the row):
+[flutter-phones-dialogs-navigation-lessons.md](../flutter/flutter-phones-dialogs-navigation-lessons.md), section 5.
+Checked 25 Dec 2026: the web menus of **NICE and Letshego do not do this yet**. Add it when you next work there.
+
 ## Prove it in a browser
 
 A Playwright spec at a laptop viewport (1366 x 768), signed in as the user who sees the most:
@@ -81,4 +144,7 @@ A Playwright spec at a laptop viewport (1366 x 768), signed in as the user who s
 
 NICE's: `nice-next-js-phase-two/e2e/admin/sidebar.spec.ts`. Kheengz's (`kheengz-nextjs/e2e/admin/sidebar.spec.ts`)
 adds: the nav has no scroll (`scrollHeight - clientHeight <= 0`), a folder opens itself when the page is opened from
-the address bar, and docked, a folder's icon opens the sidebar with its pages.
+the address bar, and docked, a folder's icon opens the sidebar with its pages. SMS Portal's (`e2e/app/sidebar.spec.ts`), in
+a window low enough that the menu does not fit (and it asserts that, or it proves nothing): open a record from an Overview
+card and the lit row is `toBeInViewport({ ratio: 1 })`; the same for a page in a folder from the address bar; click a row
+that is in sight and `scrollTop` has not changed. Take the hook out once and see it fail.

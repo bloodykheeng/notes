@@ -452,6 +452,8 @@ Each repo has its own `CLAUDE.md` / `AGENTS.md` and `.claude/skills`; the worksp
 - Laravel Reverb with Sanctum-authorised private and presence channels; `laravel-echo` in `lib/echo.ts`.
 - Broadcast **ids only**, after the database commit; the browser refetches through its query keys. One "ledger
   changed" style event per aggregate, and every screen showing derived data listens.
+- **Such an event implements `ShouldRescue`**, or a save answers 500 after it is stored whenever Reverb is down; a `try` around
+  `broadcast()` does not help: [../laravel/reverb-down-must-not-break-a-save.md](../laravel/reverb-down-must-not-break-a-save.md).
 - Status changes that take time (an email queued → sent → failed) broadcast each step, the first one at the request.
 - Disconnect Echo on sign-out (or the user lingers in presence lists).
 - **Presence, three traps (Alpha, 12 Nov 2026):** mount the presence provider once at the root inside the auth

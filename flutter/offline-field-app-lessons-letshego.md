@@ -402,7 +402,95 @@ widget adds the symbols it draws by itself (your dot, clusters) so no screen for
   without uninstalling it once (unsent work goes with it); a second app id (`.dev`) avoids that but must be added in
   Firebase too.
 
-## 35. Agent habits
+## 35. Lessons from NICE's field app on the S10 (24 Dec 2026)
+
+The same rules, found broken in another team's Flutter app (NICE, sqflite + Provider):
+
+- **Never delete what the phone holds before the server has answered.** Its Customers list deleted the territory's
+  saved customers, then asked the server; opened offline, the list came back empty. The fix is section 34's rule as
+  stale-while-revalidate: show the saved page at once (a skeleton only when there is none), ask the server behind
+  it, upsert what comes back and show the server's page. Only the person's own refresh (pull down, the sync button)
+  may drop the saved rows a list covers, and only after the fresh page has arrived; a search never drops anything
+  (the server searches fields the phone cannot).
+- **One signed-in person per phone: a sign-in replaces, never appends.** It saved each sign-in as a new users row
+  and read the first at start-up. Once the server refused a token (401), every start loaded the old token and went
+  back to sign-in, for ever. Clear the saved user (and their channel, regions) in the sign-in itself; when it is a
+  different person, also drop the reference lists saved for the one before (agents, customers) with the paging
+  marks that would stop them loading again. Unsent work is a separate question: never send one person's unsent work
+  under another's sign-in, and never drop it silently (section 6).
+- **A "time is after now" refusal in a local test: check the test server's clock before touching the rule.** The
+  S10's check-in was refused by `before_or_equal:now`; the phone was right to the second and the PC serving the local
+  API was 33 seconds slow. "Set time automatically" was ON, yet Windows' last successful sync was 16 days old
+  (Settings, Time & language, Date & time, "Last successful time synchronization"): Windows syncs only about weekly,
+  the syncs had been failing, and a PC drifts a few seconds a day. **Sync now** on that screen fixed it at once.
+  Phones and real servers both take network time (the live API matched Google to the second), which is why no live
+  project ever hit it, and why it shows only when the laptop is the server and the request arrives within the drift.
+  A tolerance added for it was a false fix and was removed the same day. Check first, in PowerShell, with an outside
+  source: `(iwr -Method Head https://www.google.com -UseBasicParsing).Headers.Date` against
+  `(Get-Date).ToUniversalTime()`, and the same `Date` header of the API you test against.
+- **Whatever picks the current record, everything that depends on it must follow.** Choosing the agent from a new
+  list did not reload Home's target card, which only the old picker's callback refreshed. Listen to the provider and
+  reload when the id changes, instead of wiring each place that can change it.
+- **Driving a phone with adb**: `input text` goes to whatever has focus, and a field moves when the keyboard opens;
+  hide the keyboard (`keyevent BACK`) and read the boxes' bounds from `uiautomator dump /dev/tty` before each tap.
+  Flutter text fields ignore Ctrl+A: clear with `KEYCODE_MOVE_END` and enough `67` (DEL) presses. Point a debug
+  build at the PC's API through the cable with `adb reverse tcp:8000 tcp:8000` and `http://127.0.0.1:8000`; remove
+  the reverse to play "server unreachable" without losing adb. Press BACK only while the keyboard is up (`dumpsys
+  input_method | grep mInputShown=true`), or it leaves the screen. Read a debug build's SQLite to check what is really
+  saved: `adb exec-out run-as <package> cat app_flutter/<name>.db > phone.db`, then open it with Python's sqlite3.
+- **A list with filters is a cache keyed by the filter, like TanStack Query: never blank it on a filter change.** NICE's
+  lists (orders, stock counts, visits, expenses, days off) deleted their saved rows and showed a skeleton on every
+  open and every period chip, online or not, and the table only ever held the last answer. The pattern that fixed all
+  eight (one mixin, `SavedPeriod`): (1) the local read filters the saved rows by the same filter as the server (the
+  business day of each row's date; a row with several days, like a day off, by any of them) and shows them at once,
+  with a thin progress bar, a skeleton only when nothing is saved; (2) when page 1 arrives, delete only the saved rows
+  of that scope and period the answer proves gone: not in the answer and, unless the answer is the whole period, not
+  older than its oldest row (older ones belong to pages not fetched yet); upsert the answer, read again; (3) offline,
+  delete nothing; (4) the fetch remembers the filter it started with and deletes nothing if the user changed it
+  meanwhile. Watch for tables with no unique server id (visits, expenses here): an upsert there adds a duplicate, so
+  delete the saved copy of each answered row first, and never the phone's own unsent rows. A parent saved again gets
+  its children (items, dates, statuses) replaced, or the old ones stay ("1 item" showed 2).
+- **Dark mode comes from the app's own setting when MaterialApp has no dark theme.** NICE keeps dark mode in a
+  provider and builds one light ThemeData, so `Theme.of(context).brightness` is always light: every widget that asked
+  Theme (a no-connection card, a filter card, the toasts) stayed white on dark screens, and with no `darkTheme` Flutter
+  painted white behind every page as it opened or closed (white flashes on every Back). Give MaterialApp a `darkTheme`
+  built from the app's own palette (its page, surface and border colours in the ColorScheme, `canvasColor`,
+  `cardColor`, the dialog colour) and `themeMode` from the setting: Flutter's default dark greys made every unstyled
+  card and dropdown look foreign ("faint black"). Keep the light theme as it was.
+- **Shadows are neutral.** A brand-blue shadow at 40% is a halo on white and a glow on navy ("the shadows don't match
+  the cards"): one helper (NICE's `AppShadow.tint`) gives a soft slate in light mode and a soft black in dark mode, and
+  every card shadow goes through it.
+- **Nothing slow before the saved rows show.** Secure storage takes a few hundred milliseconds on Android: a screen that
+  cleared its paging marks there before reading SQLite showed a skeleton on every open. Show the saved rows first.
+- **"No connection" is news, not an error, when the work is saved.** A check-in saved on the phone showed a red "Sync
+  Error: Server is unreachable"; say "Saved on this phone, it goes when the connection is back". And say "could not
+  reach the server" once in a while (two minutes), not on every screen and send: the list already shows its card.
+- **Drive every screen and every action, not the ones you changed.** Driving Activity Log, More, Expenses, Days Off,
+  Surveys, notifications and settings one by one found: an Edit button that did not exist (its code did, unreachable,
+  and failed twice once reached), status chips that had never matched anything, an empty PDF field, a keyboard
+  popping up after a picker, "01 hrs ago", a warning icon over "nothing is wrong", em dashes on screen.
+- **Code stamped from a template needs its own check.** Four screens generated from one text template got paging keys
+  with a doubled underscore (`__KEY__` replaced inside `___KEY___`), so they never cleared their paging marks and
+  stopped asking the server; the analyzer cannot see a wrong string. After stamping, grep the result for the pattern
+  you meant, and look at what the app actually requests (here: the provider's "asked the server" log line was missing).
+- **A photo from the server is cached on the phone, or it is not there offline.** NICE's profile photo used
+  `Image.network`: with the server off (the laptop's API stopped when VS Code closed) Home showed the initials after
+  any navigation and the full-screen view a broken-image icon, and the owner read it as "the photo is not stable".
+  `cached_network_image` for every server picture (avatar, full screen, anything shown again): the same URL is one cache
+  entry, so a photo seen once shows offline and after a restart. Placeholder and error widget are the initials (small)
+  or a plain sentence ("The photo cannot be shown now: the server could not be reached"), never Flutter's broken icon.
+  Test it the way it fails: load once online, `adb reverse --remove`, force-stop, reopen, then open every place the
+  photo appears.
+- **"Could not reach the server" is not "the server failed".** My profile showed "Could not read your profile" when the
+  connection was refused: `http.ClientException` (refused), `SocketException` (no network), `TimeoutException` and
+  `HandshakeException` are all one case, no connection, and get the calm "No connection" card. Keep the red error for
+  an answer the server actually sent (4xx/5xx). Classify once in the API controller, not per screen.
+- **A profile screen saves through the same route as the dashboard**, asks for the current password on every save
+  (a wrong one is marked on its field, not a toast), sends a photo as multipart under the API's size limit (shrink with
+  the picker's `maxWidth`/`imageQuality`), and updates the saved signed-in user after a save so Home's name and photo
+  follow at once. Fixed lists (gender) are the API's enum values, never the app's own words.
+
+## 36. Agent habits
 
 - Writing multi-line Dart or Python through a Bash heredoc failed again and again on quotes; write the script with
   the file tool and run it.
@@ -410,3 +498,10 @@ widget adds the symbols it draws by itself (your dot, clusters) so no screen for
 - **Look before reseeding a local database.** `migrate:fresh --seed` for a browser test wiped five test accounts the
   user had made only locally (15 Dec); the setup file saved last time had gone with the old scratchpad. Before a
   reseed, list what is not from the seeders (users, branches) and save it somewhere that lasts.
+- **A batch of many changes is committed one change at a time, even when files mix them** (25 Dec, NICE: 59 + 230 +
+  104 files became 8 + 10 + 10 commits). Stage whole files where a file holds one change; where it holds two, stage
+  chosen hunks with `git diff -- <file>` filtered to those hunks and `git apply --cached --recount` (a small script;
+  `git add -p` is interactive). On Windows pass the patch as bytes: a text pipe turns LF into CRLF and the patch no
+  longer applies. Lint the staged copy (`git show :<file> > tmp; php -l tmp`), not the working file. Unstage anything an
+  earlier `git mv` left in the index before the first commit, or it rides along. Order commits so the shared helper
+  comes before its users.

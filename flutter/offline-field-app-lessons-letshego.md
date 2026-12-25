@@ -485,6 +485,30 @@ The same rules, found broken in another team's Flutter app (NICE, sqflite + Prov
   connection was refused: `http.ClientException` (refused), `SocketException` (no network), `TimeoutException` and
   `HandshakeException` are all one case, no connection, and get the calm "No connection" card. Keep the red error for
   an answer the server actually sent (4xx/5xx). Classify once in the API controller, not per screen.
+- **Viewing is a page, editing is a form: never the same screen, and never a form of disabled fields.** NICE's My
+  profile opened straight into the edit form. The owner: "view should not be the same as edit", as the dashboard's
+  Profile (name, role and status on top, labelled values in sections, an Edit Profile button). On the phone: My profile
+  is labelled values in cards (details, where you work, which messages reach you), the photo full screen on a tap, and
+  one Edit profile button that opens the form. A greyed-out form is not a view: it reads as "you cannot change this".
+- **A form starts from the record the page already holds, and shows nothing it does not know.** The edit form set its
+  SMS switch to On by default, fetched the profile again, and flipped it to Off seconds later: a lie on every open. Hand
+  the loaded record to the form (`EditProfileScreen(initial: me)`), no second fetch; a value not known yet (opened
+  offline) is null and shows a skeleton the shape of its control (a grey pill for a switch), never a default, and a
+  save leaves an unknown value out so the server keeps it. Same rule as the web's "a create form never waits on a fetch
+  for what its picker already loaded".
+- **A Save that stops on a field must say so.** The empty phone field was scrolled off-screen above the password, so
+  Save "did nothing". Any failed check shows "Check the fields in red." (and the field says what is wrong).
+- **An account the app cannot work with is refused by the server, in words the person can act on.** A field user with
+  no channel made the app's sign-in crash in red ("type 'Null' is not a subtype of type 'Map<String, dynamic>'"). The
+  server's app sign-in now answers 403 "Your account is not complete: it has no channel. Ask your administrator to open
+  your account in Users on the NICE dashboard, set the channel, then sign in again." (the same rules as the Users
+  form), so every app version already on phones shows it; the app also reads a missing field as empty, never crashes.
+  The account came from a seeder that ran before any channel existed: seeded demo accounts skip the form's rules, and
+  they must not be attached to real regions (their password sits in the repo).
+- **After touching sign-in, sign in fresh, with a test account built like a real one.** Every phone test reused the
+  session from before the sign-in code changed, and both throwaway accounts lacked the channel every real rep has; the
+  crash showed only on the dev server's first fresh sign-in. Give a test account the role's whole shape (channel,
+  region, agents, customers), clear the app's data (`pm clear`), and sign in once on every build that touches sign-in.
 - **A profile screen saves through the same route as the dashboard**, asks for the current password on every save
   (a wrong one is marked on its field, not a toast), sends a photo as multipart under the API's size limit (shrink with
   the picker's `maxWidth`/`imageQuality`), and updates the saved signed-in user after a save so Home's name and photo

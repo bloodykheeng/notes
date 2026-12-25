@@ -2,7 +2,13 @@
 
 > **For:** NICE (`D:\coding\new wave\nice phase two\nice-system-workspace\nice-laravel-api-pase-two`)
 > **From:** SMS Portal (`D:\coding\new wave\smsportal`), written 22/12/2026
-> **Status:** Open
+> **Status:** Fixed in code (23/12/2026), stops once deployed to dev. Checked 23/12: the texts come from the **dev**
+> server (`api.devnicetwo`, 53 SMS to `256770...` in 14 days, last 22/12 21:20), where John Doe's switch is on;
+> production's John Doe was already off (no SMS in 40 days). The owner's decision: keep the seeded phones, give each
+> person an SMS switch and an email switch (`allow_sms_notifications`, `allow_email_notifications`; in-app and push
+> never stopped), and the migration switches John Doe and Jane Doe off on whichever server it runs. The nightly sync
+> failures themselves: still to look at. NICE's record:
+> `docs/change-requests/2026-12-23-visits-maps-pages-and-notification-channels.md` section 4.
 
 **The problem.** NICE's server texts `256770000000` every night at about 21:00, 22:00, 00:00 and 00:20: "ALERT: Agent /
 Price groups / Sellin transactions / Sellin credit memos sync failed". That is the phone of the **seeded account John Doe**

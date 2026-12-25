@@ -2,7 +2,12 @@
 
 > **For:** NICE (`D:/coding/new wave/nice phase two/nice-system-workspace`)
 > **From:** SMS Portal (`D:/coding/new wave/smsportal`), written 22/12/2026
-> **Status:** Open
+> **Status:** Fixed on dev (23/12/2026), live once NICE has tested it. Valid: production's 82 saved answers all say
+> `SENT` (none refused yet), but a refusal would have been counted as sent. NICE now reads the words
+> (`SendsSmsNotification::smsGatewayRefused()`, this note's rule), and its SMS job counts a refusal as failed (it counted
+> every SMS as sent). Tests: `tests/Feature/NotificationChannelsTest.php`, this note's `Http::fake` among them. Moving to
+> SMS Portal's gateway: left to the owner. NICE's record:
+> `docs/change-requests/2026-12-23-visits-maps-pages-and-notification-channels.md` section 4.
 
 ## The problem
 

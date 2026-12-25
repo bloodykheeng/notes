@@ -522,6 +522,15 @@ The same rules, found broken in another team's Flutter app (NICE, sqflite + Prov
 - **Look before reseeding a local database.** `migrate:fresh --seed` for a browser test wiped five test accounts the
   user had made only locally (15 Dec); the setup file saved last time had gone with the old scratchpad. Before a
   reseed, list what is not from the seeders (users, branches) and save it somewhere that lasts.
+- **Never edit code through a double-quoted PowerShell string** (25/12, NICE, twice in one day). PowerShell reads
+  `${page}` and `$noun` inside "..." as its own (empty) variables: a Next.js link became `href={`?tab=uploads`}` and the
+  dashboard opened `/dashboard?tab=uploads`; a Dart help text lost its noun ("checked in at that  that day"). Write the
+  change with the file tool, a script file (Python, reading the file as bytes), or single-quoted PowerShell strings;
+  then grep the diff for empty interpolations (`{`?`, double spaces) before committing. A `.Replace()` on a line that
+  also appears with more indentation matches both copies: anchor on something unique.
+- **Before a rule refuses on missing data, count the missing data** (25/12, NICE): the sell-in check-in radius needs the
+  agent's saved location, and 2,048 of 2,056 active agents had none, so the rule as asked would have refused almost
+  every first check-in. Run the count on production read-only, before building, and put the number to the owner.
 - **A batch of many changes is committed one change at a time, even when files mix them** (25 Dec, NICE: 59 + 230 +
   104 files became 8 + 10 + 10 commits). Stage whole files where a file holds one change; where it holds two, stage
   chosen hunks with `git diff -- <file>` filtered to those hunks and `git apply --cached --recount` (a small script;

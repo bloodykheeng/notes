@@ -465,6 +465,9 @@ Each repo has its own `CLAUDE.md` / `AGENTS.md` and `.claude/skills`; the worksp
   "remove" button was missing whenever its request answered after the rows (25 Dec 2026). The test had only looked after a
   save, when the rows are read again; open the page afresh with that request delayed (`page.route`). Test it with
   two browser contexts: one watches the list, the other signs in with two tabs and signs out of one.
+- **Being seen is not a change:** `User::query()->whereKey($id)->update(['last_seen_at' => now()])` moves `updated_at` too, so
+  "Last updated" followed every click. Use `->toBase()->update(...)`, and `User::withoutTimestamps(...)` for the sign-in
+  stamp (SMS Portal, 25 Dec 2026; Letshego's `TouchLastSeen` has it).
 - Servers: Reverb under Supervisor with `stopwaitsecs=10` (workers 3600), proxied by nginx; restart it with the
   workers on deploy.
 

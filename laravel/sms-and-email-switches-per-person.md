@@ -10,6 +10,12 @@ senders checked. Every SMS costs money, and so does an email over a paid relay (
 who never reads them, or a test account with fake details, should be switched off, not deleted and not given a
 fake number to "fix" it.
 
+**A switch nothing reads is worse than none** (SMS Portal, 25/12/2026): `allow_notifications` came over with the copied
+foundation, stood on the profile as "Notifications to my devices", and no code looked at it. I asked "if I turn it off, do I
+still get the reminders?", and the answer was yes. After copying a foundation, grep each setting for the code that **reads**
+it. Show a switch only to people it stops something for, name it after what it stops ("Reminders by email"), and put it on
+the profile, the Users form **and** the details window.
+
 ## What the switches stop, and what they never stop
 
 | Switched off | Still goes |

@@ -30,5 +30,8 @@ without the interface.
 
 ## Also
 
+`app/Http/Middleware/TouchLastSeen.php:24` updates through Eloquent, so every use of the dashboard moves the account's
+`updated_at` ("Last updated"). `->toBase()->update(...)` leaves it alone; check the sign-in stamp (`lastlogin`) the same way.
+
 The web menu does not bring the lit row into view when a page is opened from a card or a link:
 [../../nextjs/dashboard-sidebar-groups.md](../../nextjs/dashboard-sidebar-groups.md), rule 12.

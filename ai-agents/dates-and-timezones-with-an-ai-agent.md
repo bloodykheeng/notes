@@ -136,6 +136,22 @@ timezone-free: leave them alone.
 5. **`new Date("2026-11-01")` in the browser is UTC midnight** (03:00 in Kampala): build
    `${day}T00:00:00+03:00` (and `T23:59:59.999` for an end).
 6. **Date pickers that snap on every change throw the chosen time away.** Snap only when the date changes.
+6a. **A date filter written into the address must keep its time, on the business clock** (NICE, 23/12/2026). The first
+   version of "filters in the URL" wrote `start_date=2026-08-02&end_date=2026-08-03`: the user's "02/08 1:00 PM to
+   03/08 11:59 PM" came back after a reload as "02/08 12:00 AM to 03/08 12:00 AM", and the whole last day was gone
+   (Total Visits: 0). The rule, both ways, in one helper:
+   - **Write:** a start at its day's first moment, or an end at its day's last, is the bare day (`2026-08-03`, the
+     whole day, as every link already writes it); any other time is written exactly, 24-hour, on the BUSINESS clock,
+     seconds only when not zero (`2026-08-02T13:00`, `2026-08-03T23:30:15`). Never AM/PM, never `toISOString()` (an
+     address in UTC confuses the reader), never the browser's own zone.
+   - **Read:** a bare day is the start (or, for an end key, the end) of that business day; a time is that wall-clock
+     time in the business zone, never `new Date("2026-08-02T13:00")` (that is the browser's zone).
+   - Which edge: the key says it (`end_date`, `endDate` are ends). An end exactly at midnight is a real choice and
+     stays `T00:00`, not "the whole day".
+   - Prove it with a round-trip unit test (pick, write, read, same instant) for midnight, a minute, seconds, an end of
+     day and an end at midnight, and a browser test that reloads and checks the request the API receives.
+   NICE: `lib/businessDate.ts` `businessDateToUrl` / `businessDayFromUrl` / `businessDayEndFromUrl`, used by
+   `lib/urlState.ts`; tests `e2e/logic/url-state.spec.ts`. Check every other project that puts dates in links the same way.
 7. **MySQL `TIMESTAMP` columns are converted with the session timezone**, on write and on read (`DATETIME` never is),
    and the session zone defaults to the SERVER's. `app.timezone` / `APP_TIMEZONE` is PHP's clock only: Laravel sets the
    session zone only when the connection has a `timezone` key (`MySqlConnector`). Written and read on one server a

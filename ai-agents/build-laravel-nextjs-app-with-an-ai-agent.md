@@ -263,6 +263,25 @@ Each repo has its own `CLAUDE.md` / `AGENTS.md` and `.claude/skills`; the worksp
   `?tab=fulfilment` on every tab. When the page is keyed by its query (to reset on a new link), write with
   `window.history.replaceState`, not `router.replace`, or every click starts the page again. Spec: click, assert
   `toHaveURL`, reload, assert the tab.
+- **A list's whole state is in its address: filters, page, rows per page, search, sort, view** (NICE visits maps,
+  23/12/2026: every reload went back to today with nothing picked, the page and the search gone, and a link could
+  not show someone the same map). The page passes its query down and keys the screen by it
+  (`key={searchParamsKey(query)}`, so the sidebar's plain link starts fresh); the screen builds its first state from
+  the query; every change is written back in place with `window.history.replaceState` (NICE `lib/urlState.ts`:
+  `replaceUrlQuery`, `listStateFromQuery` / `listStateToQuery`, `pickedFromQuery`...). Picked records go as `id:name`
+  so the chips show names on a reload without a fetch; leave defaults out. A page from a link past the end follows
+  the API's last page. **Dates keep their time on the business clock** (a bare day only for a whole day; see
+  [dates-and-timezones-with-an-ai-agent.md](dates-and-timezones-with-an-ai-agent.md) trap 6a: the first try cut
+  "1 pm on the 2nd to the end of the 3rd" to two midnights). Keep reading the old link formats (`channels=3,5`). A
+  "sync from the global filters" effect that runs on open must not wipe what the address brought. Dashboards with a
+  filter per chart keep those per tab (sessionStorage, restored after the first render so server and browser
+  agree) instead of a 37-chart address. Spec: open a link with everything in it, change page and search, reload,
+  assert the same and the request the API got; the sidebar link opens it plain. On NICE all 47 lists, reports and
+  maps (and 36 charts) were done in one pass with a script after a count (23/12/2026): do it once, everywhere, not screen by screen.
+- **A map shows only the people it was asked for.** While another page or filter loads, keep the map mounted (its
+  place and zoom), draw none of the last page's pins (they belong to other people), and show the loading card on
+  the map; the list beside it shows skeletons. Leaving the old pins up until the answer came was rejected (NICE,
+  23/12/2026).
 - Tables inside a page keep their page and size for the tab (`useTablePaging`, sessionStorage).
 - **No hidden default filters.** A list with no filter in the URL shows everyone; any narrowing is a visible,
   removable chip. Letshego's pipeline hid dropped clients by default with nothing showing and the user thought a
@@ -486,6 +505,11 @@ Each repo has its own `CLAUDE.md` / `AGENTS.md` and `.claude/skills`; the worksp
   none); Delete with an Active row ticked warns and sends nothing. A list whose only bulk action is Delete ticks only
   the rows Delete can take, a greyed box saying why. Messaging people reuses the announcement form (one engine, a
   record of who read it), with the channels as ticks: bell always, push (on by default), email, SMS.
+- **An app that sends SMS or email gives every person a By SMS and a By email switch** (NICE, 23/12/2026: the dev
+  server texted a seeded admin's fake number 53 times in 14 days). On the profile and on the admin's Users form, both
+  on by default, test accounts switched off; in-app, push and security messages (OTP, password reset) always go; a
+  gateway's "200 but ERROR" counts as failed. How, with the tests:
+  [laravel/sms-and-email-switches-per-person.md](../laravel/sms-and-email-switches-per-person.md).
 - **No browser `title=` tooltips anywhere: one hover layer, Material style** (Letshego `HintLayer`, 16/11/2026): any
   element with `data-hint="..."` shows a small dark-grey label on hover and keyboard focus, placed and kept inside the
   screen by one document listener (event delegation, so table rows drawn later get it). PrimeReact's own tooltips get

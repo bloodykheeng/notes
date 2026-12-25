@@ -461,7 +461,9 @@ Each repo has its own `CLAUDE.md` / `AGENTS.md` and `.claude/skills`; the worksp
   `/select-account`) counted as offline. **A sign-out must end every tab** of that browser (a `BroadcastChannel`
   posted from the same object that listens, so a tab never hears itself): another open tab's socket kept the person
   online. And a PrimeReact table with `cellMemo` (on by default in our wrapper) redraws a cell only when its row
-  changes, so an Online/Offline pill froze: `cellMemo={false}` on tables whose cells read live state. Test it with
+  changes, so an Online/Offline pill froze: `cellMemo={false}` on tables whose cells read live state, **or a second request**: SMS Portal's
+  "remove" button was missing whenever its request answered after the rows (25 Dec 2026). The test had only looked after a
+  save, when the rows are read again; open the page afresh with that request delayed (`page.route`). Test it with
   two browser contexts: one watches the list, the other signs in with two tabs and signs out of one.
 - Servers: Reverb under Supervisor with `stopwaitsecs=10` (workers 3600), proxied by nginx; restart it with the
   workers on deploy.
